@@ -366,12 +366,12 @@ function enDecorado(d, [pos, ver], corte = true) { plano([pos.clone().add(d.g.po
 const presos = [];
 const RECHAZOS = {
   async animal(p, a, c) {
-    c.expresion('triste'); await esperar(250); a.libre = true; audio.efecto('magia'); efectos.magia(V(X, 1.6, Z + 0.4)); await esperar(170); quitar(a); autos.delete(p.id);
+    plano('barrera', true); c.expresion('triste'); await esperar(250); a.libre = true; audio.efecto('magia'); efectos.magia(V(X, 1.6, Z + 0.4)); await esperar(170); quitar(a); autos.delete(p.id);
     const tipo = azar(ANIMALES); soltarAnimal(tipo, X, Z + 1.6, -13); await esperar(600); jefe.animo('risa'); jefe.pose('panza');
     await decir('jefe', azar(Math.random() < 0.65 ? frases.animal[tipo] : frases.animal.general)); hace('carcajada', 1.5);
   },
   async guante(p, a, c) {
-    c.expresion('sorpresa'); a.g.userData.gesto = 'reclama'; jefe.pose('senalar'); jefe.animo('orgulloso'); const g = crearGuante(); g.position.set(X, 1.9, 13); g.scale.setScalar(1.25); escena.add(g); plano('principal', false);
+    c.expresion('sorpresa'); a.g.userData.gesto = 'reclama'; jefe.pose('senalar'); jefe.animo('orgulloso'); const g = crearGuante(); g.position.set(X, 1.9, 13); g.scale.setScalar(1.25); escena.add(g); plano(PLANOS.principal[2], true);
     await animar(0.7, k => { g.position.z = 15 - k * 1.5; }); await animar(0.2, k => { g.position.z = 13.5 - k * 10.6; });
     audio.efecto('golpe'); efectos.temblor = 0.9; efectos.chispas(V(X, 2, 2.6), ['#ffffff', '#ffe94a', '#ff5a5a'], 40, 13); a.libre = true; a.retrato.visible = false;
     animar(0.9, k => { g.position.z = 2.9 + k * 14; }).then(() => { escena.remove(g); liberar(g); });

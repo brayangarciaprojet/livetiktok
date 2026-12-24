@@ -22,10 +22,18 @@ const ciudad = crearCiudad(escena, config), efectos = new Efectos(escena), audio
 const jefe = crearJefe(config.siglas); const PUESTO = V(3.55, 0.34, 3.5); jefe.grupo.position.copy(PUESTO);
 const carcel = crearCarcel(escena), banos = crearBanos(escena); jefe.gafas = config.gafasDelJefe ? 'puestas' : 0; escena.add(jefe.grupo);
 
+// calidad: 0 completa, 1 sin nitidez extra, 2 sin sombras. En "auto" baja sola si la PC va lenta
+let calidad = config.calidad === 'baja' ? 2 : 0, cuadros = 0, desde = 0;
+function medir(ts) {
+  if (config.calidad !== 'auto' || calidad > 1) return;
+  if (document.hidden || !desde || ts - desde > 8000) { desde = ts; cuadros = 0; return; }
+  if (++cuadros && ts - desde > 5000) { if (cuadros / (ts - desde) * 1000 < 32 && ts > 12000) { calidad++; ajustar(); } desde = ts; cuadros = 0; }
+}
 function ajustar() {
   const e = Math.min(innerWidth / 540, innerHeight / 960);
   $('#escenario').style.transform = `scale(${e}) translate(-50%,-50%)`;
-  render.setPixelRatio(Math.min(2, Math.max(1, e * devicePixelRatio))); render.setSize(540, 960, false);
+  sol.castShadow = calidad < 2;
+  render.setPixelRatio(calidad ? 1 : Math.min(2, Math.max(1, e * devicePixelRatio))); render.setSize(540, 960, false);
 }
 addEventListener('resize', ajustar); ajustar();
 
@@ -313,7 +321,7 @@ const animaciones = new Set(); let reloj = 0;
 function animar(seg, paso) { return new Promise(fin => animaciones.add({ e: 0, seg, paso, fin })); }
 const cronometro = new THREE.Timer(); cronometro.connect(document);
 render.setAnimationLoop(ts => {
-  cronometro.update(ts); const dt = Math.min(0.1, cronometro.getDelta()); reloj += dt; const t = reloj;
+  medir(ts); cronometro.update(ts); const dt = Math.min(0.1, cronometro.getDelta()); reloj += dt; const t = reloj;
   for (const a of animaciones) { a.e += dt; a.paso(Math.min(1, a.e / a.seg), dt); if (a.e >= a.seg) { animaciones.delete(a); a.fin(); } }
   ciudad.actualizar(dt, t); moverAutos(dt, t); moverAyudante(dt, t); moverAnimales(dt, t); efectos.actualizar(dt);
   jefe.boca = hablando === 'jefe' ? audio.nivel(t) : suave(jefe.boca, 0, 14, dt); jefe.actualizar(dt, t);
@@ -325,5 +333,5 @@ render.setAnimationLoop(ts => {
 const boton = $('#activar'), revisar = () => { boton.hidden = audio.activo; };
 addEventListener('pointerdown', () => audio.activar().then(revisar)); audio.ctx.onstatechange = revisar; revisar();
 (function conectar() { const w = new WebSocket(`ws://${location.host}/ws`); w.onmessage = e => { try { recibir(JSON.parse(e.data)); } catch (x) { console.error(x); } }; w.onclose = () => setTimeout(conectar, 1500); })();
-if (new URLSearchParams(location.search).has('pruebas')) window.juego = { plano, fila, autos, jefe, cam, cuenta, render, ver: () => ({ actual: actual?.nombre, ayudante: ayudante?.u.nombre }) };
+if (new URLSearchParams(location.search).has('pruebas')) window.juego = { plano, fila, autos, jefe, cam, cuenta, render, ver: () => ({ calidad, sombras: sol.castShadow, actual: actual?.nombre, ayudante: ayudante?.u.nombre }) };
 dirigir();

@@ -1,7 +1,7 @@
 // Voces neuronales en español (Microsoft Edge "Leer en voz alta", gratis y sin clave).
 // Cada frase se genera una sola vez y queda guardada como mp3 en datos/voces.
 import { createHash } from 'node:crypto';
-import { mkdirSync, existsSync, rmSync } from 'node:fs';
+import { mkdirSync, existsSync, rmSync, readFileSync } from 'node:fs';
 import { writeFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
@@ -20,8 +20,10 @@ export function actuar(v, texto) {
 }
 
 export class Voces {
-  constructor(carpeta, voces) {
+  // eleven: { clave, frases } solo hace falta si una voz usa ElevenLabs
+  constructor(carpeta, voces, eleven = {}) {
     this.voces = voces;
+    this.eleven = { frases: new Set(), url: 'https://api.elevenlabs.io', ...eleven };
     this.fijas = path.join(carpeta, 'voces');
     this.temporales = path.join(carpeta, 'voces-chat');
     rmSync(this.temporales, { recursive: true, force: true }); // lo dicho por espectadores no se conserva
@@ -39,23 +41,45 @@ export class Voces {
     return Array.isArray(v) ? v[Number(n || 0) % v.length] : v;
   }
 
-  ruta(rol, texto) {
-    const v = this.perfil(rol);
+  ruta(rol, texto, v = this.perfil(rol)) {
     const nombre = createHash('sha1').update(JSON.stringify([v, texto])).digest('hex') + '.mp3';
     return path.join(rol.startsWith('espectador') ? this.temporales : this.fijas, nombre);
   }
 
   async obtener(rol, texto) {
     if (!this.perfil(rol)) throw new Error('rol desconocido');
-    const archivo = this.ruta(rol, texto);
+    let v = this.perfil(rol);
+    if (v.elevenlabs) {
+      const propia = this.ruta(rol, texto, v);
+      if (existsSync(propia)) return propia;
+      // Cobra por letra: solo se graban las frases fijas, una vez. Si algo falla, sigue la voz gratis.
+      if (this.eleven.clave && this.eleven.frases.has(texto) && Date.now() >= (this.elevenHasta || 0)) {
+        if (!this.enCurso.has(propia)) this.enCurso.set(propia, this.generarEleven(v, texto, propia).finally(() => this.enCurso.delete(propia)));
+        try { return await this.enCurso.get(propia); } catch (e) { this.elevenHasta = Date.now() + 60000; console.error(`ElevenLabs: ${e.message}. Se usa la voz gratis.`); }
+      }
+      const { elevenlabs, modelo, estilo, ...gratis } = v; v = gratis;
+    }
+    const archivo = this.ruta(rol, texto, v);
     if (existsSync(archivo)) return archivo;
     if (this.enCurso.has(archivo)) return this.enCurso.get(archivo);
     if (Date.now() < this.pausaHasta) throw new Error('servicio de voz en pausa');
-    const tarea = this.generar(this.perfil(rol), texto, archivo)
+    const tarea = this.generar(v, texto, archivo)
       .catch(e => { this.pausaHasta = Date.now() + 15000; throw e; })
       .finally(() => this.enCurso.delete(archivo));
     this.enCurso.set(archivo, tarea);
     return tarea;
+  }
+
+  async generarEleven(v, texto, archivo) {
+    const r = await fetch(`${this.eleven.url}/v1/text-to-speech/${encodeURIComponent(v.elevenlabs)}?output_format=mp3_44100_128`, {
+      method: 'POST', signal: AbortSignal.timeout(40000), headers: { 'xi-api-key': this.eleven.clave, 'content-type': 'application/json' },
+      body: JSON.stringify({ text: v.estilo ? `${v.estilo} ${texto}` : texto, model_id: v.modelo || 'eleven_v3' }),
+    });
+    if (!r.ok) throw new Error(`respondió ${r.status}`);
+    const audio = Buffer.from(await r.arrayBuffer());
+    if (audio.length < 500) throw new Error('la voz llegó vacía');
+    await writeFile(archivo + '.tmp', audio); await rename(archivo + '.tmp', archivo);
+    return archivo;
   }
 
   async generar(v, texto, archivo) {
@@ -80,6 +104,11 @@ export class Voces {
       return archivo;
     } finally { tts.close(); }
   }
+}
+
+// La clave vive en clave-elevenlabs.txt, que git ignora
+export function claveEleven(raiz) {
+  try { return readFileSync(path.join(raiz, 'clave-elevenlabs.txt'), 'utf8').trim(); } catch { return ''; }
 }
 
 // Todas las frases fijas con el rol que las dice

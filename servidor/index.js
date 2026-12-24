@@ -5,7 +5,7 @@ import { stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { ConexionTikTok } from './tiktok.js';
-import { Voces } from './voz.js';
+import { Voces, claveEleven, frasesFijas } from './voz.js';
 
 const RAIZ = fileURLToPath(new URL('../', import.meta.url));
 const DATOS = path.join(RAIZ, 'datos');
@@ -17,7 +17,7 @@ const PUERTO = Number(process.env.PORT || config.puerto);
 let ajustes = {};
 try { ajustes = JSON.parse(readFileSync(AJUSTES, 'utf8')); } catch { /* primera vez */ }
 
-const voces = new Voces(DATOS, config.voces);
+const voces = new Voces(DATOS, config.voces, { clave: claveEleven(RAIZ), frases: new Set(frasesFijas(leer('frases.json')).map(f => f[1])) });
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.mp3': 'audio/mpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
 // Solo se descargan fotos desde los servidores de imágenes de TikTok
 export const HOST_FOTO = /(^|\.)(tiktokcdn(-[a-z]+)?|ttwstatic|ibyteimg|byteimg)\.com$/;

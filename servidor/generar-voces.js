@@ -1,12 +1,12 @@
 // npm run voces → graba por adelantado todas las frases de frases.json
 import { readFileSync } from 'node:fs';
-import { Voces, frasesFijas } from './voz.js';
+import { Voces, claveEleven, frasesFijas } from './voz.js';
 
 const raiz = new URL('../', import.meta.url);
 const leer = n => JSON.parse(readFileSync(new URL(n, raiz), 'utf8'));
 const { fileURLToPath } = await import('node:url');
-const voces = new Voces(fileURLToPath(new URL('datos', raiz)), leer('config.json').voces);
 const lista = frasesFijas(leer('frases.json'));
+const voces = new Voces(fileURLToPath(new URL('datos', raiz)), leer('config.json').voces, { clave: claveEleven(fileURLToPath(raiz)), frases: new Set(lista.map(f => f[1])) });
 let bien = 0;
 for (const [rol, texto] of lista) {
   try { await voces.obtener(rol, texto); bien++; process.stdout.write(`\rVoces listas: ${bien}/${lista.length}`); }

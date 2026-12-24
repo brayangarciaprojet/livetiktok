@@ -47,3 +47,16 @@ test('la voz actuada cambia de tono en cada oración', () => {
   assert.equal(actuar(v, '...').length, 1);
   assert.deepEqual(actuar({ velocidad: '+1%', tono: '+2Hz' }, 'A. B.'), [{ texto: 'A. B.', rate: '+1%', pitch: '+2Hz' }]);
 });
+
+test('ElevenLabs solo graba frases fijas, una vez, y no se lo pide al chat', async () => {
+  const pedidos = [];
+  const s = (await import('node:http')).createServer((q, r) => { let c = ''; q.on('data', d => { c += d; }).on('end', () => { pedidos.push([q.url, q.headers['xi-api-key'], JSON.parse(c)]); r.end(Buffer.alloc(900, 1)); }); });
+  await new Promise(r => s.listen(0, '127.0.0.1', r));
+  const v = new Voces(mkdtempSync(path.join(os.tmpdir(), 'voz-')), { jefe: { voz: 'x', elevenlabs: 'abc', estilo: '[laughs]' } }, { clave: 'k', url: `http://127.0.0.1:${s.address().port}`, frases: new Set(['Hola']) });
+  v.generar = async (perfil, texto, archivo) => { assert.equal(perfil.elevenlabs, undefined); return 'gratis:' + texto; };
+  const uno = await v.obtener('jefe', 'Hola');
+  assert.equal(await v.obtener('jefe', 'Hola'), uno);
+  assert.equal(await v.obtener('jefe', 'Texto del chat'), 'gratis:Texto del chat');
+  assert.deepEqual(pedidos, [['/v1/text-to-speech/abc?output_format=mp3_44100_128', 'k', { text: '[laughs] Hola', model_id: 'eleven_v3' }]]);
+  s.closeAllConnections(); s.close();
+});

@@ -62,9 +62,9 @@ export class Audio3 {
     const r = await fetch(`/voz?rol=${rol}&texto=${encodeURIComponent(texto)}`, { signal: AbortSignal.timeout(9000) });
     if (!r.ok) throw new Error('sin voz');
     const propia = r.headers.get('x-voz') === 'elevenlabs', audio = await this.ctx.decodeAudioData(await r.arrayBuffer());
-    return propia ? { audio, k: 1 } : { audio: sinSilencios(this.ctx, audio), k: this.perfil(rol).deforma || 1 };
+    return propia ? { audio, k: this.perfil(rol).agudo || 1 } : { audio: sinSilencios(this.ctx, audio), k: this.perfil(rol).deforma || 1 };
   }
-  // "deforma" acelera o frena la grabación: más de 1 suena a ardilla, menos de 1 a gigante
+  // "deforma" (voz gratis) y "agudo" (ElevenLabs) aceleran o frenan la grabación: más de 1 suena a ardilla, menos de 1 a gigante
   perfil(rol) { const v = this.config.voces?.[rol.replace(/\d+$/, '')]; return (Array.isArray(v) ? v[Number(rol.match(/\d+$/) || 0) % v.length] : v) || {}; }
   callar() { try { this.origen?.stop(); } catch { /* ya terminó */ } globalThis.speechSynthesis?.cancel(); }
   async decir(rol, texto, alEmpezar = () => {}) {

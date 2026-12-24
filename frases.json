@@ -1,6 +1,6 @@
 {
-  "aprobado": ["Está bien, pasa. Pero no toques nada.", "Eso no me lo esperaba. ¡Aprobado!", "Ese motivo me gusta. ¡Levanten la barrera!", "Es la mejor respuesta que escuché hoy.", "No entendí nada, pero suena bien. Pasa.", "Pasa rápido, antes de que me arrepienta.", "Con esa explicación, imposible decir que no.", "Raro, pero legal. Adelante."],
-  "rechazado": ["Con eso no basta. Fuera.", "El permiso dice que no. Y yo también.", "Ese motivo no lo cree ni tu abuelita.", "Lo leí dos veces. Sigue siendo no.", "Falta el formulario veintisiete. Qué pena.", "Buen intento. Pésimo resultado.", "¿Eso es un motivo? Eso es un suspiro.", "Mi sello rojo tenía ganas de trabajar."],
+  "aprobado": ["Está bien, pasa. Pero no toques nada en mi frontera.", "Eso no me lo esperaba. ¡Visa aprobada!", "Ese motivo de viaje me gusta. ¡Levanten la barrera!", "Es la mejor respuesta que escuché hoy en ventanilla.", "No entendí nada, pero suena bien. Pasa.", "Pasa rápido, antes de que me arrepienta del sello.", "Con esa explicación, imposible negarte la visa.", "Papeles raros, pero legales. Adelante."],
+  "rechazado": ["Con eso no se cruza una frontera. Fuera.", "Tu pasaporte dice que no. Y yo también.", "Ese motivo de viaje no lo cree ni tu abuelita.", "Lo leí dos veces. Visa negada.", "Falta el formulario veintisiete. Qué pena.", "Buen intento. Pésimo pasaporte.", "¿Eso es un motivo de viaje? Eso es un suspiro.", "Mi sello rojo tenía ganas de trabajar."],
   "porTema": [
     {
       "palabras": ["muerto", "muerta", "murio", "fallecio", "fallecida", "difunto", "cementerio", "luto"],
@@ -519,26 +519,8 @@
   "graciasPrimero": ["¡Abran paso! Este viene directo al frente.", "Regalo de lujo. Primero en la fila.", "¡Atención! Pasajero importante. ¡Todos a un lado!", "¡Al frente! Así se viaja en primera clase.", "¿Hacer cola? Este no sabe qué es eso. ¡Adelante!"],
   "destruir": ["Adiós a la fila. Qué paz.", "Se acabó la fila. Hoy salgo temprano.", "¡Fila limpia! Alguien tráigame una escoba."],
   "ayudanteLlega": ["Tenemos ayudante nuevo. ¡Ponte la gorra!", "¡Refuerzos! Bienvenido, colega. No toques mi café."],
-  "ayudanteSi": [
-    "¡Ese me cayó bien, jefe! ¡Otro igualito!",
-    "¡Bienvenido! Los baños están al fondo, y están sucios.",
-    "¡Jefe, hoy está usted muy bueno! ¿Se siente bien?",
-    "Yo también lo dejaba pasar. Bueno, yo dejo pasar a todos.",
-    "¡Eso! ¡Más vecinos! ¡Más gente para la fiesta!",
-    "¡Pasó! ¡Y yo que había apostado que no!",
-    "¿Vio la cara que puso? ¡Casi lloro, jefe!",
-    "¡Uno adentro! ¡Que siga la fiesta!"
-  ],
-  "ayudanteNo": [
-    "¡Uy! ¡Eso dolió hasta acá, jefe!",
-    "¡Pobrecito! Bueno, ya. ¡El siguiente!",
-    "Jefe, un día de estos nos van a denunciar.",
-    "¡Yo le dije que trajera un mejor motivo!",
-    "¿Y si lo dejamos volver mañana? ¿No? Bueno.",
-    "¡Tranquilo, amigo! ¡Escribe otro motivo y vuelves!",
-    "¡Qué carácter, jefe! Tome agüita.",
-    "Ese ya no vuelve. ¡Ah, mira, ya está en la cola!"
-  ],
+  "ayudanteSi": ["¡Ese me cayó bien, jefe! ¡Otro igualito!", "¡Bienvenido! Las visas de broma están al fondo.", "¡Jefe, hoy está usted muy bueno! ¿Se siente bien?", "Yo también lo dejaba pasar. Bueno, yo dejo pasar a todos.", "¡Sello verde! ¡Me encanta ese sello!", "¡Pasó! ¡Y yo que había apostado que no!", "¿Vio la foto de su pasaporte? ¡Casi lloro, jefe!", "¡Uno más en la ciudad! ¡Que siga la fiesta!"],
+  "ayudanteNo": ["¡Uy! ¡Ese sello rojo dolió hasta acá!", "¡Pobrecito! Bueno, ya. ¡El siguiente!", "Jefe, un día de estos nos cierran la oficina.", "¡Yo le dije que trajera un mejor motivo de viaje!", "¿Y si lo dejamos volver mañana? ¿No? Bueno.", "¡Tranquilo, viajero! ¡Escribe otro motivo y vuelves!", "¡Qué carácter, jefe! Tome agüita.", "Ese ya no vuelve. ¡Ah, mira, ya está en la cola!"],
   "ayudanteLikes": [
     "¡Oigan! ¡Tap, tap, tap! ¡Que mi jefe anda de mal humor!",
     "¡Si llenan la barra, yo bailo! ¡Lo prometo!",
@@ -547,21 +529,14 @@
     "¡A ver quién toca más rápido! ¡Yo voy ganando!",
     "¡Un corazoncito para el ayudante! ¡Uno solito!"
   ],
-  "ayudanteRelleno": [
-    "Jefe, ¿ya es hora de almorzar? ¿Y ahora? ¿Y ahora?",
-    "¡Escriban a qué vienen! ¡Es gratis y yo me aburro!",
-    "Jefe, no hay nadie. ¿Jugamos a las escondidas?",
-    "Una rosita y avanzan un puesto. ¡Yo les aviso nomás!",
-    "Jefe, ¿usted alguna vez sonríe con los dientes?",
-    "¡Pasen, pasen! ¡El jefe no muerde! Yo sí, pero poquito.",
-    "Yo aquí mando un poquito. Muy poquito. Casi nada.",
-    "¡Compartan el live, que quiero ser famoso!"
-  ],
+  "ayudanteRelleno": ["Jefe, ¿ya es hora de almorzar? ¿Y ahora? ¿Y ahora?", "¡Escriban a qué vienen! ¡Es gratis y yo me aburro!", "Jefe, no hay nadie en la frontera. ¿Jugamos a las escondidas?", "Una rosita y avanzan un puesto. ¡Yo les aviso nomás!", "Jefe, ¿en la foto de su pasaporte también salió enojado?", "¡Pasen, pasen! ¡El jefe no muerde! Yo sí, pero poquito.", "Yo aquí mando un poquito. Muy poquito. Casi nada.", "¡Compartan el live, que quiero ser famoso!"],
+  "ayudanteLlama": ["¡El siguiente! ¡Pasaporte en la mano!", "¡Pase, pase! ¡Sonría para la foto del pasaporte!", "¡Jefe, llegó otro! ¡Y trae cara de turista!", "¡Motor apagado y papeles listos, por favor!", "¡Siguiente en ventanilla! ¡Sin empujar!", "¡Atención, viajero nuevo! ¿Cuál es su motivo de viaje?", "¡Avance, avance! ¡La raya amarilla es para respetarla!"],
+  "ayudanteSalvar": ["¡Jefe, espere! ¡No le ponga el sello rojo!", "¡Rápido, corazones! ¡Que se nos va!", "¡Vamos, vamos! ¡Toquen la pantalla, que sí se puede!", "¡No lo dejen solito en la frontera! ¡Tap, tap, tap!"],
   "ayudanteResponde": ["¡A la orden, jefe! ¿Dónde está el café?", "¡Mucho! Me he ganado un café imaginario."],
   "ayudanteSeVa": ["Hora de fichar la salida, ayudante. Espero que te gustara la oficina."],
   "recorridoInicio": ["Cinco historias nuevas nos esperan.", "Veamos quién viene en la fila.", "A ver, ¿qué caras tenemos hoy en la fila?", "Voy a revisar la cola. ¡Todos derechitos!"],
   "recorridoFin": ["Bien, volvamos a la ventanilla.", "Ya los vi a todos. Uno me dio miedo.", "Muy bien. ¡A trabajar!"],
-  "relleno": ["Escribe tu motivo en el chat. Es gratis, como mi paciencia.", "¿Quién sigue? No me hagan salir a buscarlos.", "Aquí se entra con un buen motivo, o no se entra.", "Llevo dos horas de pie y nadie me trajo café.", "Este suéter no se plancha solo.", "Está muy tranquilo. Eso me da mala espina.", "Si nadie viene, me voy a poner a bailar solo.", "Cuéntenme, ¿a qué vienen? Prometo reírme bajito.", "Hoy amanecí de buenas. Aprovechen antes del almuerzo.", "Mi perro ya revisó más pasaportes que yo."],
+  "relleno": ["Escribe tu motivo de viaje en el chat. Es gratis, como mi paciencia.", "¿Quién sigue en la frontera? No me hagan salir a buscarlos.", "Aquí se entra con un buen motivo, o no se entra.", "Llevo dos horas sellando pasaportes y nadie me trajo café.", "Este suéter no se plancha solo.", "La frontera está muy tranquila. Eso me da mala espina.", "Si no viene ningún viajero, me voy a poner a bailar solo.", "Cuéntenme, ¿a qué vienen? Prometo reírme bajito.", "Hoy amanecí con ganas de dar visas. Aprovechen antes del almuerzo.", "Mi perro ya revisó más pasaportes que yo."],
   "seguidor": ["¡Nuevo seguidor! Ese sí sabe elegir.", "¡Bienvenido a la familia! Se sirve café a las cinco.", "¡Uno más que me sigue! Ya necesito guardaespaldas.", "Gracias por seguirme. Pero no me sigas hasta mi casa."],
   "carcel": ["Esa cara no me convence. ¡Directo a la cárcel!", "Cara no válida. ¡Llévenselo!", "Tu foto y tu cara no coinciden. ¡A la celda!"],
   "carcelDentro": ["Disfruta tu suite. No incluye desayuno.", "Aquí te quedas, por sospechoso y por guapo.", "La fianza cuesta una rosa. O dos."],

@@ -43,9 +43,9 @@ export function crearPerro() {
   const quijada = new THREE.Group(); quijada.position.set(0, 0.1, 0.2); cabeza.add(quijada); bloque(0.14, 0.05, 0.16, 0.8, B, quijada, 0, -0.03, 0.12, 12); const len = bloque(0.08, 0.02, 0.14, 0.85, '#ff6f86', quijada, 0, 0.015, 0.17, 12); len.castShadow = false; fusionar(quijada);
   const cola = new THREE.Group(); cola.position.set(0, 0.3, -0.62); g.add(cola); tuboVariable([[0, 0, 0], [0, 0.16, -0.14], [0, 0.42, -0.12], [0, 0.56, 0.02]], k => 0.085 * (1 - k * 0.55), P, cola, 14, 9); fusionar(cola); fusionar(craneo); fusionar(fijo);
   let animo = 'tranquilo', hasta = 0;
-  g.userData = { sentir(n, t, seg = 2.2) { animo = n; hasta = t + seg; }, actualizar(t, voz = null) { // voz: volumen de lo que está diciendo
+  g.userData = { sentir(n, t, seg = 2.2) { animo = n; hasta = t + seg; }, actualizar(t) {
     if (t > hasta) animo = 'tranquilo'; const f = animo === 'feliz', b = animo === 'ladra', a = b ? Math.max(0, Math.sin(t * 15)) : 0;
-    cola.rotation.z = Math.sin(t * (f ? 20 : 5)) * (f ? 0.75 : 0.3); fijo.position.y = f ? Math.abs(Math.sin(t * 9)) * 0.12 : 0; cabeza.position.y = 1.16 + fijo.position.y + a * 0.05; cabeza.rotation.set(-a * 0.35, Math.sin(t * 0.55) * 0.35 - 0.25, f ? Math.sin(t * 7) * 0.18 : Math.sin(t * 0.4) * 0.12); if (voz !== null) { cabeza.rotation.x = -0.08 + Math.sin(t * 8) * 0.09; cabeza.rotation.y = -0.3 + Math.sin(t * 2.3) * 0.16; cabeza.position.y += voz * 0.06; } quijada.rotation.x = voz !== null ? 0.1 + Math.min(1, voz * 1.3) * 0.75 : b ? 0.15 + a * 0.6 : 0.16 + (Math.sin(t * 9) + 1) * 0.07; orejas.forEach((o, i) => { o.rotation.z = (i ? 1 : -1) * (a * 0.7 + (f ? Math.abs(Math.sin(t * 9)) * 0.5 : 0)); });
+    cola.rotation.z = Math.sin(t * (f ? 20 : 5)) * (f ? 0.75 : 0.3); fijo.position.y = f ? Math.abs(Math.sin(t * 9)) * 0.12 : 0; cabeza.position.y = 1.16 + fijo.position.y + a * 0.05; cabeza.rotation.set(-a * 0.35, Math.sin(t * 0.55) * 0.35 - 0.25, f ? Math.sin(t * 7) * 0.18 : Math.sin(t * 0.4) * 0.12); quijada.rotation.x = b ? 0.15 + a * 0.6 : 0.16 + (Math.sin(t * 9) + 1) * 0.07; orejas.forEach((o, i) => { o.rotation.z = (i ? 1 : -1) * (a * 0.7 + (f ? Math.abs(Math.sin(t * 9)) * 0.5 : 0)); });
   } };
   return g;
 }

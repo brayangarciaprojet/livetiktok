@@ -106,6 +106,17 @@ test('encuentra la velocidad y los golpes de un audio cualquiera', () => {
   const [a] = recorte(pista(3, [1.2, 2], 9), sr); assert.ok(Math.abs(a - 1.2) < 0.05);
 });
 
+test('la batería solo acompaña a canciones con pulso parejo', async () => {
+  const { bateria, pulsoFirme } = await import('../public/js/ritmo.js'), sr = 22050;
+  const p = pulsoFirme(bateria(60, sr, { bpm: 144, desfase: 0.12 }), sr), T = 60 / 144, x = (p.desfase - 0.12) / T; assert.ok(Math.abs(p.bpm - 144) < 0.05, String(p.bpm)); assert.ok(Math.abs(x - Math.round(x)) * T < 0.02); assert.equal(Math.round(x) % 2, 0);
+  const a = bateria(30, sr, { bpm: 100, desfase: 0 }), b = bateria(30, sr, { bpm: 137, desfase: 0 }), mezcla = new Float32Array(sr * 60); mezcla.set(a); mezcla.set(b, a.length); assert.equal(pulsoFirme(mezcla, sr), null); assert.equal(pulsoFirme(new Float32Array(sr * 60), sr), null);
+});
+
+test('hay un archivo para cada sonido del público y de comedia', async () => {
+  const js = readFileSync(new URL('../public/js/audio.js', import.meta.url), 'utf8'), lista = n => js.match(new RegExp(`${n} = \\[([^\\]]+)\\]`))[1].match(/\w+/g);
+  for (const n of [...lista('MUESTRAS'), ...lista('PUBLICO')]) assert.ok(readFileSync(new URL(`../public/efectos/${n}.mp3`, import.meta.url)).length > 2000, n);
+});
+
 test('adivina hombre o mujer por el nombre', () => {
   for (const [g, lista] of [['mujer', ['Valeria', 'valeriaaaa 💕', '𝓥𝓪𝓵𝓮𝓻𝓲𝓪', 'ᴋɪᴀʀᴀ', 'María José', 'LuzMaria', 'La Chola', 'camilavirus']], ['hombre', ['José María', 'Diego Luna', 'jhon_perú', 'ElTigre', 'Marcoslive', 'papi rico']], ['', ['Pizza lover', 'user7283718', '💀', 'Alex', '']]])
     for (const n of lista) assert.equal(generoDe(n), g, n);

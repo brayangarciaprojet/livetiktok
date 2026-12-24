@@ -42,7 +42,7 @@ function palmera(padre, x, z, alto, giro) {
 }
 
 export function crearCiudad(escena, config) {
-  const fiestaV = { pulso: null }, animados = [], moviles = [], C = new THREE.Group(); escena.add(C);
+  const fiestaV = { pulso: null, ritmo: 0 }, animados = [], moviles = [], C = new THREE.Group(); escena.add(C);
   const cielo = escena.background = lienzo(512, 1024, (g, w, h) => {
     const d = g.createLinearGradient(0, 0, 0, h); [[0, '#1f74e0'], [0.3, '#55b2fb'], [0.5, '#b9e6ff'], [0.56, '#fff0cf'], [1, '#e8f5ff']].forEach(p => d.addColorStop(...p)); g.fillStyle = d; g.fillRect(0, 0, w, h);
     const s = g.createRadialGradient(150, 400, 10, 150, 400, 330); s.addColorStop(0, '#fffbe0ee'); s.addColorStop(0.2, '#fff2b888'); s.addColorStop(1, '#fff2b800'); g.fillStyle = s; g.fillRect(0, 0, w, h);
@@ -153,6 +153,12 @@ export function crearCiudad(escena, config) {
     const p = crearMuneco('peaton' + i, { piernas: true }), lado = i % 3 ? 1 : -1, x = lado > 0 ? 6.6 + (i % 3) * 0.9 : -12, dir = i % 2 ? 1 : -1, v = 1.2 + (i % 4) * 0.25; if (i % 2) { const m = new THREE.Group(); m.position.set(0.95, -0.55, -0.5); p.add(m); bloque(0.24, 0.42, 0.17, 0.5, ['#ff5a5a', '#2f9be6', '#2fb58c'][i % 3], m, 0, 0, 0, 14); aro(0.13, 0.025, '#2b3152', m, 0, 0.62, 0); fusionar(m); }
     p.position.set(x, 1.13, -12 - i * 8); p.rotation.y = dir > 0 ? 0 : Math.PI; C.add(p); moviles.push(p); sombraSuelo(p, 1.7, 1.4, -0.95); p.traverse(o => { o.castShadow = false; });
     animados.push((dt, t) => { if (fiestaV.pulso !== null) { p.rotation.y += (0.1 - p.rotation.y) * Math.min(1, dt * 5); p.userData.expresion('risa'); return bailar(p.userData, fiestaV.pulso, dt, 0, i % 2); } p.userData.expresion('feliz'); descansar(p.userData, dt); p.rotation.y = dir > 0 ? 0 : Math.PI; p.position.z += dir * v * dt; if (p.position.z > -9) p.position.z = -78; if (p.position.z < -78) p.position.z = -9; const s = Math.sin(t * 6 + i) * 0.55, u = p.userData; u.piernas[0].rotation.x = u.brazos[1].rotation.x = s; u.piernas[1].rotation.x = u.brazos[0].rotation.x = -s; u.torso.position.y = Math.abs(Math.sin(t * 6 + i)) * 0.05; });
+  }
+  // parlantes a los lados de la calle: los conos golpean con la música y el borde cambia de color
+  for (const [x, z, ry, s] of [[-5.6, 0.4, 0.42, 1.05], [-5.9, -9.5, 0.42, 1], [6.6, -1.2, -0.35, 1.15]]) {
+    const P = new THREE.Group(); P.position.set(x, 0.16, z); P.rotation.y = ry; P.scale.setScalar(s); C.add(P); moviles.push(P); caja(1.7, 3.5, 1.3, '#1d2447', P, 0, 1.75, 0, 0.14); caja(1.86, 0.16, 1.46, ORO, P, 0, 0.1, 0, 0.05); caja(1.86, 0.16, 1.46, ORO, P, 0, 3.46, 0, 0.05); sombraSuelo(P, 2.6, 2.2, 0.02); fusionar(P);
+    const neon = new THREE.MeshStandardMaterial({ color: '#201040', emissive: '#ff5cc0', emissiveIntensity: 1 }), conos = [[1.12, 0.6], [2.62, 0.42]].map(([y, r]) => { const g = new THREE.Group(); g.position.set(0, y, 0.66); P.add(g); pieza(new THREE.TorusGeometry(r + 0.07, 0.05, 8, 28), neon, g, 0, 0, 0.02, false); const c = new THREE.Group(); g.add(c); cilindro(r, r * 0.55, 0.14, '#39406e', c, 0, 0, 0, 24).rotation.x = Math.PI / 2; esfera(r * 0.42, '#e9ecfa', c, 0, 0, 0.04).scale.z = 0.5; return c; });
+    animados.push(() => { const b = fiestaV.ritmo, k = Math.exp(-(b - Math.floor(b)) * 5); for (const c of conos) { c.scale.setScalar(1 + k * 0.13); c.position.z = k * 0.12; } neon.emissive.setHSL((Math.floor(b) * 0.13 + 1) % 1, 0.95, 0.58); neon.emissiveIntensity = 0.7 + k * 1.7; P.scale.set(s * (1 + k * 0.02), s * (1 - k * 0.025), s * (1 + k * 0.02)); });
   }
   fusionar(brazo); fusionar(C, moviles); letrero();
   const infierno = degradado([[0, '#2a0606'], [0.4, '#8c1d0e'], [0.55, '#ff7a2a'], [1, '#ffc27a']]), fiesta = degradado([[0, '#3a1d9c'], [0.3, '#b53ad1'], [0.52, '#ff8fb0'], [1, '#ffe3a8']]);

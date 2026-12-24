@@ -52,10 +52,13 @@
   },
   "frasesElevenLabs": ["todas"],
   "volumenVoz": 1,
-  "volumenEfectos": 0.5,
-  "volumenMusica": 0.22,
-  "volumenBaile": 0.5,
-  "volumenHuss": 0.7,
+  "volumenMusica": 0.6,
+  "musicaAlHablar": 0.55,
+  "volumenBateria": 0.5,
+  "volumenPublico": 0.7,
+  "volumenEfectos": 0.55,
+  "volumenBaile": 0.8,
+  "volumenHuss": 0.75,
 
   "regalos": [
     { "accion": "adelantar", "puestos": 1, "desdeMonedas": 1, "icono": "🌹", "titulo": "ROSA", "texto": "Avanza 1 puesto" },

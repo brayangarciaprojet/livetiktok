@@ -4,6 +4,8 @@ import { createWriteStream, mkdirSync, readdirSync, readFileSync, renameSync, rm
 import { pipeline } from 'node:stream/promises';
 
 const NOMBRE = /^(fondo|cambio|baile)\.(mp3|m4a|aac|ogg|wav|mp4|webm)$/i, TOPE = 60 * 1024 * 1024;
+// Volúmenes que se mueven desde el panel, de 0 (apagado) a 1.5
+export const volumenes = v => Object.fromEntries(['Musica', 'Bateria', 'Voz', 'Publico', 'Efectos', 'Huss', 'Baile'].flatMap(n => { const x = v?.['volumen' + n]; return Number.isFinite(x) ? [['volumen' + n, Math.min(1.5, Math.max(0, x))]] : []; }));
 export class Sonidos {
   constructor(carpeta) { this.carpeta = path.join(carpeta, '/'); this.datos = path.join(carpeta, 'ajustes.json'); mkdirSync(carpeta, { recursive: true }); }
   ajustes() { try { return JSON.parse(readFileSync(this.datos, 'utf8')); } catch { return {}; } }

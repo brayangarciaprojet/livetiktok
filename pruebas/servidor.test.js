@@ -8,7 +8,7 @@ import { TikTokLiveConnection, WebcastEvent } from 'tiktok-live-connector';
 import { ConexionTikTok } from '../servidor/tiktok.js';
 import { Elegidor } from '../servidor/ia.js';
 import { Voces, frasesFijas, frasesPagadas, actuar } from '../servidor/voz.js';
-import { Sonidos } from '../servidor/sonidos.js';
+import { Sonidos, volumenes } from '../servidor/sonidos.js';
 import { Readable } from 'node:stream';
 
 test('los eventos de TikTok llegan una sola vez y en formato del juego', async t => {
@@ -84,6 +84,10 @@ test('ElevenLabs graba todo lo del oficial, sin pasar de los créditos previstos
   const suyas = frasesFijas(frases); assert.ok(suyas.some(([rol, f]) => rol === 'ayudante' && f === frases.ayudanteNo[0])); assert.ok(suyas.every(([, f]) => pagadas.has(f)));
   assert.ok(suyas.reduce((n, [, f]) => n + f.length, 0) < 26000);
   assert.deepEqual([...frasesPagadas({ risa: ['ja'], baile: ['a'] }, ['risa'])], ['ja']);
+});
+
+test('los volúmenes del panel no se salen de 0 a 1.5', () => {
+  assert.deepEqual(volumenes({ volumenMusica: 0.6, volumenVoz: 9, volumenHuss: -1, volumenBaile: 'x', claveEuler: 1 }), { volumenMusica: 0.6, volumenVoz: 1.5, volumenHuss: 0 }); assert.deepEqual(volumenes(null), {});
 });
 
 test('tus sonidos: se guardan, se reemplazan y se rechaza lo que no es audio', async () => {

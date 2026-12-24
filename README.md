@@ -45,6 +45,12 @@ Cada regalo cuenta por su precio en monedas: usa la fila más alta que alcance. 
 - **¡A bailar!**: bailan todos, oficial incluido, como premio de los me gusta, cada `bailarCadaPersonas` personas atendidas (con `0` se apaga) o con el botón del panel.
 - **Los más generosos**: podio con los tres que más regalaron.
 
+## Ritmo y ambiente
+
+- Al activar el sonido, el show **abre** con corneta, aplausos y confeti. También con el botón «Abrir el show» del panel.
+- El juego detecta el pulso de la música de fondo y le suma una **batería**. Los personajes, los carritos, los parlantes y la cámara se mueven a ese ritmo. Si la canción no tiene un pulso parejo, no pone batería.
+- Un **público** ríe, aplaude, abuchea o se asombra según lo que pasa, y salen emojis a los costados.
+
 ## Tus sonidos
 
 En el panel, sección **Tus sonidos**, sube tus audios (mp3, m4a, ogg, wav o el video mp4 descargado):
@@ -62,7 +68,7 @@ Ojo: la música con derechos de autor puede silenciar el live o limitarlo, sobre
 ## Personalizar
 
 - `config.json`: nombre de la ciudad, regalos y precios, probabilidad de aprobar, voces, volumen y palabras bloqueadas.
-- `volumenMusica`, `volumenBaile` y `volumenHuss`: volumen de la música de fondo, del baile y del cambio de carrito (0 a 1).
+- Los volúmenes se mueven con las barras **Volumen** del panel, en pleno live, y quedan guardados. `musicaAlHablar` es cuánto queda de la música mientras alguien habla (0 a 1).
 - `oficial`: `sueter` (pelo gris, suéter azul con cierre), `canoso` (uniforme y barba gris) o `bigotes` (uniforme, moreno). `nombreOficial` es el nombre bordado en el suéter y el que sale cuando habla.
 - `probabilidadAyudante`: cada cuánto opina el ayudante (0 a 1). Se llama Pipo (`nombreAyudante`) y está en su tarima, delante del jefe: reacciona a lo que dice cada persona, a los regalos, a los sellos y a los gritos del jefe, y cuando no pasa nada hace una de sus gracias (malabares, selfie, se duerme, imita al jefe…). Si alguien compra su puesto con un regalo de 200, le deja el lugar y habla esa persona. Sus frases están en los grupos `ayudante…` de `frases.json`.
 - `consejos`: los textos que rotan en la franja de abajo.
@@ -78,6 +84,7 @@ Reinicia el programa después de editar. Si TikTok limita la conexión, crea una
 
 ## Qué usa
 
+- **Público y sonidos de comedia** (`public/efectos/`): creados con ElevenLabs Sound Effects; las carcajadas llevan además «Group giggling», de AuraVoice (OpenGameArt, CC0).
 - **Música y gritos**: son propios, creados con `herramientas/musica.py` (necesita Python con numpy, y ffmpeg). No hace falta ejecutarlo para jugar.
 - **Fuentes**: Lilita One y Nunito, con licencia libre OFL (en `public/fuentes/`).
 - **three.js**: gráficos 3D. Toda la ciudad y los personajes se dibujan con código.

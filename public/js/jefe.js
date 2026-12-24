@@ -167,7 +167,7 @@ export function crearJefe(aspecto = 'sueter', nombre = '') {
   fusionar(cuerpo); fusionar(fijo); fusionar(g, [torso]);
 
   let pose = 'quieto', animo = 'serio', giro = 0, inclina = 0, parpadeo = 2, breve = null, hastaBreve = 0, salto = 0, reloj = 0; const a = { ...CERO }, v3 = new THREE.Vector3();
-  return { grupo: g, cabeza, boca: 0, gafas: false, compas: null, // compas: pulso de la música mientras todos bailan
+  return { grupo: g, cabeza, boca: 0, gafas: false, compas: null, bote: 0, vaiven: 0, // bote y vaiven: se mece con la música de fondo; compas: pulso de la música mientras todos bailan
    
     mirar(y, x = 0) { giro = y; inclina = x; }, pose(n) { pose = POSES[n] ? n : 'quieto'; }, animo(n) { animo = ANIMOS[n] ? n : 'serio'; },
     // cara pasajera que se impone unos segundos; "brinco" además lo hace saltar del susto
@@ -184,8 +184,8 @@ export function crearJefe(aspecto = 'sueter', nombre = '') {
       });
       pasaporte.visible = pose === 'leer'; sello.visible = pose.startsWith('sello'); taza.visible = pose === 'taza'; lupa.visible = pose === 'lupa';
       salto = Math.max(0, salto - dt * 2.6); const alza = Math.sin(Math.min(1, salto) * Math.PI) * 0.32, tiembla = a.tiembla * 0.028;
-      torso.position.set((Math.random() - 0.5) * tiembla + baila * Math.sin(w) * 0.14, 1.25 + rie * 0.09 + alza + baila * Math.abs(Math.sin(w)) * 0.13, 0); torso.scale.y = 1 + Math.sin(t * 2.1) * 0.009 + alza * 0.12 - rie * 0.03; torso.rotation.set(-a.bote * 0.1 - alza * 0.2, cabeza.rotation.y * 0.24 + baila * Math.sin(w / 2) * 0.22, baila * Math.sin(w) * 0.12);
-      cabeza.rotation.y += (giro - cabeza.rotation.y) * kp * 0.75; const px = inclina - a.bote * 0.16 + a.furia * 0.07 + (habla > 0.05 ? Math.sin(t * 7) * 0.045 : 0) + (pose === 'leer' ? 0.12 : 0) - (pose === 'taza' ? Math.max(0, Math.sin(t * 1.1)) * 0.2 : 0); cabeza.rotation.x += (px - cabeza.rotation.x) * k; cabeza.rotation.z += (Math.sin(t * 0.9) * 0.028 + a.asim * 0.9 + baila * Math.sin(w + 1) * 0.13 - cabeza.rotation.z) * k; gorra.position.y = 1.74 + alza * 0.55 + rie * 0.03;
+      torso.position.set((Math.random() - 0.5) * tiembla + baila * Math.sin(w) * 0.14, 1.25 + rie * 0.09 + alza + baila * Math.abs(Math.sin(w)) * 0.13 + (1 - baila) * this.bote * 0.06, 0); torso.scale.y = 1 + Math.sin(t * 2.1) * 0.009 + alza * 0.12 - rie * 0.03; torso.rotation.set(-a.bote * 0.1 - alza * 0.2, cabeza.rotation.y * 0.24 + baila * Math.sin(w / 2) * 0.22, baila * Math.sin(w) * 0.12 + (1 - baila) * this.vaiven * 0.022);
+      cabeza.rotation.y += (giro - cabeza.rotation.y) * kp * 0.75; const px = inclina - a.bote * 0.16 + a.furia * 0.07 + (habla > 0.05 ? Math.sin(t * 7) * 0.045 : 0) + (pose === 'leer' ? 0.12 : 0) - (pose === 'taza' ? Math.max(0, Math.sin(t * 1.1)) * 0.2 : 0); cabeza.rotation.x += (px - cabeza.rotation.x) * k; cabeza.rotation.z += (Math.sin(t * 0.9) * 0.028 + a.asim * 0.9 + baila * Math.sin(w + 1) * 0.13 - (1 - baila) * this.vaiven * 0.06 - cabeza.rotation.z) * k; gorra.position.y = 1.74 + alza * 0.55 + rie * 0.03;
       parpadeo -= dt; if (parpadeo < -0.13) parpadeo = 1.4 + Math.random() * 3; const cierra = parpadeo < 0 && !a.corazon;
       for (const e of ojos) {
         const s = cierra ? -0.18 : a.sup + (e.l < 0 ? a.asim * 1.6 : -a.asim * 0.6), i = cierra ? -0.2 : a.inf; e.sup.rotation.x = -Math.max(s, i + 0.02); e.inf.rotation.x = -i; e.sup.rotation.z += (e.l * a.tilt - e.sup.rotation.z) * k; e.inf.rotation.z = -e.l * Math.max(0, a.son) * 0.12;

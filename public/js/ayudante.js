@@ -80,7 +80,7 @@ const ACTOS = {
   baila(p, t, d, o) { const b = o.compas ?? t * 2.2, e = abs(sin(b * PI)); PASOS[floor(max(0, b) / 8) % PASOS.length](p, b); p.y = max(p.y, e * 0.2); p.sq = 0.1 - e * 0.2; p.ay = max(p.ay, p.y * 0.6); p.by = max(p.by, p.y * 0.6); },
 };
 const OBJETOS = { quieto: ['tabla'], susurra: ['tabla'], silbato: ['silbato'], megafono: ['megafono'], selfie: ['celular'], malabares: ['pelotas'], sello: ['sello'], corazon: ['corazon'] };
-const CARA_DE = { quieto: 'normal', explica: 'feliz', saluda: 'feliz', susurra: 'picaro', pase: 'feliz', festeja: 'risa', carcajada: 'carcajada', panza: 'risa', susto: 'susto', panico: 'susto', llora: 'llanto', ruega: 'triste', uy: 'asco', burla: 'picaro', imita: 'enojado', malabares: 'estrella', duerme: 'sueno', corazon: 'amor', tap: 'feliz', megafono: 'enojado', viento: 'apretado', selfie: 'feliz', piensa: 'duda', sello: 'orgulloso', firme: 'orgulloso', corre: 'risa', baila: 'risa' };
+const CARA_DE = { quieto: 'normal', explica: 'feliz', saluda: 'feliz', susurra: 'picaro', pase: 'feliz', festeja: 'risa', carcajada: 'carcajada', panza: 'risa', susto: 'susto', panico: 'susto', llora: 'llanto', ruega: 'triste', uy: 'asco', burla: 'picaro', imita: 'enojado', malabares: 'estrella', duerme: 'sueno', corazon: 'amor', tap: 'feliz', megafono: 'feliz', viento: 'apretado', selfie: 'feliz', piensa: 'duda', sello: 'orgulloso', firme: 'orgulloso', corre: 'risa', baila: 'risa' };
 // lo que hace solo, mientras atienden: [actuación, segundos]
 const OCIO = [['saluda', 1.9], ['malabares', 4], ['imita', 2.8], ['burla', 2], ['selfie', 1.9], ['piensa', 2.2], ['beso', 2.6], ['duerme', 4.5], ['corazon', 2], ['firme', 1.6], ['sello', 2.5], ['tap', 1.8]];
 
@@ -181,13 +181,13 @@ export function crearPipo(nombre = 'PIPO') {
     actuar(n, seg = 2, c = null) { if (Array.isArray(n)) { cola = n.slice(1); return u.actuarUna(...n[0]); } cola = []; u.actuarUna(n, seg, c); }, actuarUna(n, seg = 2, c = null) { cara = null; empezar(n, seg, c); proximo = reloj + seg + 3 + Math.random() * 3; },
     sentir(n, seg = 2) { cara = CARAS[n] ? n : null; caraHasta = reloj + seg; }, brinco() { s.sq.w -= 5; s.y.w += 4; empujeG += 4; },
     // voz: volumen de lo que dice (null si calla) · mira: hacia dónde gira la cabeza · compas: pulso de la música
-    actualizar(dt, t, { voz: v = null, mira = 0, compas = null, ocupado = false } = {}) {
+    actualizar(dt, t, { voz: v = null, mira = 0, compas = null, ocupado = false, bote = 0, vaiven = 0 } = {}) {
       reloj = t; const habla = v !== null; voz += ((habla ? min(1, v * 1.25) : 0) - voz) * min(1, dt * 26); let e = t - desde;
       if (compas !== null) { if (acto !== 'baila') empezar('baila', 1e9); } else if (acto === 'baila' && dura > 1e8) empezar('quieto', 1e9);
       if (e >= dura) { if (cola.length) { const x = cola.shift(); empezar(x[0], x[1], x[2]); } else empezar(habla ? 'explica' : 'quieto', 1e9); e = 0; } if (acto === 'quieto' && habla) { empezar('explica', 1e9); e = 0; } if (acto === 'explica' && !habla && dura > 1e8 && e > 0.3) { empezar('quieto', 1e9); e = 0; proximo = t + 2; }
       if (acto === 'quieto' && !ocupado && t > proximo) { const [n, d] = OCIO[floor(Math.random() * OCIO.length)]; u.actuarUna(n, d); e = 0; }
       Object.assign(p, REPOSO); const o = { voz, compas, semilla: floor(desde * 7) % 8, m: memoria, cara: null, moco: 0, avisar: (n, x) => u.avisar(n, x), gorra: f => { empujeG += f; } }; ACTOS[acto](p, e, dura, o);
-      if (acto === 'quieto' || acto === 'explica' || acto === 'susurra') { p.cy += mira; p.ty += mira * 0.35; } p.sq += sin(t * 2.6) * 0.018 - voz * 0.05; p.cx -= voz * 0.05;
+      if (acto === 'quieto' || acto === 'explica' || acto === 'susurra') { p.cy += mira; p.ty += mira * 0.35; } if (acto === 'quieto' || acto === 'explica') { p.y += bote * 0.11; p.sq += 0.05 - bote * 0.1; p.tz += vaiven * 0.07; p.cz -= vaiven * 0.1; } p.sq += sin(t * 2.6) * 0.018 - voz * 0.05; p.cx -= voz * 0.05;
       // resortes: cada parte persigue su lugar y rebota un poquito
       const n = max(1, Math.ceil(dt * 110)), h = dt / n; for (const k in s) { const c = s[k], [f, r] = c.r; if (k === 'ry' && abs(p.ry - c.v) > 5) c.v += Math.sign(p.ry - c.v) * DOS; for (let i = 0; i < n; i++) { c.w += ((p[k] - c.v) * f - c.w * r) * h; c.v += c.w * h; } }
       cuerpo.position.set(s.x.v, max(-0.4, s.y.v) + CADERA, s.z.v); cuerpo.rotation.set(s.rx.v, s.ry.v, s.rz.v); const sq = lim(s.sq.v, -0.32, 0.4); cuerpo.scale.set(1 + sq * 0.55, 1 - sq, 1 + sq * 0.55); torso.rotation.set(s.tx.v, s.ty.v, s.tz.v); cabeza.rotation.set(s.cx.v, s.cy.v, s.cz.v); cabeza.scale.set(1 + sq * 0.2, 1 - sq * 0.3, 1 + sq * 0.2);

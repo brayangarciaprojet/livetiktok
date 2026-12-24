@@ -2,7 +2,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { readFileSync, writeFileSync, mkdirSync, createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
-import { Sonidos } from './sonidos.js';
+import { Sonidos, volumenes } from './sonidos.js';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { ConexionTikTok } from './tiktok.js';
@@ -56,7 +56,7 @@ const servidor = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://localhost');
   const p = decodeURIComponent(u.pathname);
   if (p === '/config.json') {
-    const { claveEuler, ...publica } = leer('config.json');
+    const { claveEuler, ...publica } = { ...leer('config.json'), ...volumenes(ajustes.volumenes) }; // lo que se movió en el panel manda sobre config.json
     res.writeHead(200, { 'content-type': TIPOS['.json'], 'cache-control': 'no-store' });
     return res.end(JSON.stringify(publica));
   }
@@ -89,6 +89,7 @@ wss.on('connection', c => {
       writeFileSync(AJUSTES, JSON.stringify(ajustes));
       tiktok.conectar(ajustes.usuario);
     } else if (m.tipo === 'desconectar') tiktok.desconectar();
+    else if (m.tipo === 'volumenes') { const v = volumenes(m.valores); ajustes.volumenes = { ...ajustes.volumenes, ...v }; writeFileSync(AJUSTES, JSON.stringify(ajustes)); emitir({ tipo: 'volumenes', valores: v }); }
     else if (m.tipo === 'elegir' && Array.isArray(m.mensajes)) {
       const mensajes = m.mensajes.slice(0, 15).filter(x => typeof x?.id === 'string' && typeof x.texto === 'string').map(x => ({ id: x.id, texto: x.texto.slice(0, 120) }));
       ia.elegir(mensajes).then(elegidas => c.readyState === 1 && c.send(JSON.stringify({ tipo: 'elegidas', elegidas })));

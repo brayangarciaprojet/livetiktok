@@ -15,7 +15,7 @@ export function sinSilencios(ctx, audio) {
   return b;
 }
 export class Audio3 {
-  constructor(config) { this.config = config; this.ctx = new AudioContext(); this.fx = this.ctx.createGain(); this.fx.gain.value = config.volumenEfectos; this.fx.connect(this.ctx.destination); this.medidor = this.ctx.createAnalyser(); this.medidor.fftSize = 512; this.voz = this.ctx.createGain(); this.voz.gain.value = config.volumenVoz; this.voz.connect(this.medidor); this.medidor.connect(this.ctx.destination); this.datos = new Uint8Array(512); this.simulada = false; this.origen = null; this.fondo = this.ctx.createGain(); this.fondo.gain.value = config.volumenMusica ?? 0; this.fondo.connect(this.ctx.destination); this.pistas = new Map(); this.propios = {}; this.sonando = null; this.quiero = ''; }
+  constructor(config) { this.config = config; this.ctx = new AudioContext(); this.fx = this.ctx.createGain(); this.fx.gain.value = config.volumenEfectos; this.fx.connect(this.ctx.destination); this.medidor = this.ctx.createAnalyser(); this.medidor.fftSize = 512; this.voz = this.ctx.createGain(); this.voz.gain.value = config.volumenVoz; this.voz.connect(this.medidor); this.medidor.connect(this.ctx.destination); this.datos = new Uint8Array(512); this.simulada = false; this.origen = null; this.fondo = this.ctx.createGain(); this.fondo.gain.value = config.volumenMusica ?? 0; this.fondo.connect(this.ctx.destination); this.pistas = new Map(); this.listas = new Map(); this.propios = {}; this.sonando = null; this.quiero = ''; }
   get activo() { return this.ctx.state === 'running'; }
   activar() { return this.ctx.resume(); }
   // Música de fondo en bucle: cambia de pista con un fundido y baja sola cuando alguien habla
@@ -32,13 +32,13 @@ export class Audio3 {
         for (let k = 0; k < une; k++) { const q = k / une * Math.PI / 2; a2[k] = de[x0 + k] * Math.sin(q) + de[x1 - une + k] * Math.cos(q); } // el final se funde con el comienzo
         if (!une) for (let k = 0, m = Math.min(a2.length, Math.round(sr * 0.06)); k < m; k++) a2[a2.length - 1 - k] *= k / m;
       }
-      const d = b.getChannelData(0); nuevos[n] = { b, k: Math.min(3.5, Math.max(0.25, 0.2 / (volumen(d, sr) || 0.2))) * (a.volumen ?? 1), ...(n === 'cambio' ? { golpes: golpes(d, sr) } : n === 'baile' ? tempo(d, sr) : {}) };
+      const d = b.getChannelData(0); nuevos[n] = { b, k: Math.min(3.5, Math.max(0.25, 0.2 / (volumen(d, sr) || 0.2))) * (a.volumen ?? 1), ...(n === 'cambio' ? { golpes: golpes(d, sr) } : n === 'baile' ? { ...tempo(d, sr), golpes: golpes(d, sr, 99) } : {}) };
     } catch (e) { console.warn('No se pudo usar', a.archivo, e.message); }
     this.propios = nuevos; return nuevos;
   }
   propia(n) { return n === 'principal' ? this.propios.fondo : n === 'fiesta' ? this.propios.fondo : n === 'baile' ? this.propios.baile : null; }
   // cuántos pulsos dura el baile y a qué velocidad va
-  get baile() { const p = this.propios.baile; if (!p) return { bpm: BPM, desfase: 0, pulsos: PULSOS }; return { bpm: p.bpm, desfase: p.desfase, pulsos: Math.max(8, Math.floor((p.b.duration - p.desfase) * p.bpm / 60 / 4 + 0.1) * 4), propio: true }; }
+  get baile() { const p = this.propios.baile; if (!p) return { bpm: BPM, desfase: 0, pulsos: PULSOS }; return { bpm: p.bpm, desfase: p.desfase, pulsos: Math.max(8, Math.floor((p.b.duration - p.desfase) * p.bpm / 60 / 4 + 0.1) * 4), golpes: p.golpes }; }
   async musica(n, corte = false, otra = false) {
     this.quiero = n; if (!this.activo || !this.config.volumenMusica) return;
     const p = this.propia(n), b = p?.b || await this.pista(`${n}.ogg`); if (!b || this.quiero !== n || (this.sonando?.n === n && !otra)) return; if (this.sonando?.o.buffer === b) { this.sonando.n = n; return; }
@@ -58,7 +58,10 @@ export class Audio3 {
     this.medidor.getByteTimeDomainData(this.datos); let s = 0; for (const v of this.datos) s += (v - 128) ** 2;
     return Math.min(1, Math.sqrt(s / this.datos.length) / 26);
   }
-  async cargar(rol, texto) {
+  // pide una voz por adelantado, para que no haya silencio cuando le toque hablar
+  preparar(rol, texto) { const c = rol + texto; if (!this.activo || this.listas.has(c)) return; const q = this.traer(rol, texto); q.catch(() => this.listas.delete(c)); this.listas.set(c, q); if (this.listas.size > 8) this.listas.delete(this.listas.keys().next().value); }
+  cargar(rol, texto) { const c = rol + texto, q = this.listas.get(c); this.listas.delete(c); return q || this.traer(rol, texto); }
+  async traer(rol, texto) {
     const r = await fetch(`/voz?rol=${rol}&texto=${encodeURIComponent(texto)}`, { signal: AbortSignal.timeout(9000) });
     if (!r.ok) throw new Error('sin voz');
     const propia = r.headers.get('x-voz') === 'elevenlabs', audio = await this.ctx.decodeAudioData(await r.arrayBuffer());

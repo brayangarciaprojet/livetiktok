@@ -1,4 +1,5 @@
 // Autos descapotables de la fila, con equipaje de viaje. Todos dejan ver bien a quien maneja.
+import { esMujer } from './nombres.js';
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fusionar } from './fusion.js';
@@ -68,7 +69,7 @@ export function crearAuto(persona, siglas) {
     for (let i = 0; i < 5; i++) { const q = caja(0.05, 0.2, 0.075, jeep ? '#8a90a0' : '#f2f5fa', w, l * 0.105, Math.cos(i * 1.257) * 0.14, Math.sin(i * 1.257) * 0.14, 0.02); q.rotation.x = i * 1.257; } const t = cilindro(0.075, 0.075, 0.06, veloz ? color : '#f2f5fa', w, l * 0.13, 0, 0, 14); t.rotation.z = Math.PI / 2; ruedas.push(w);
   }
   ruedas.forEach(w => fusionar(w)); fusionar(c, [placa]); sombraSuelo(g, 3.5, 5.6);
-  const conductor = crearMuneco(persona.id); conductor.position.set(0.05, 1.1, -0.66); conductor.scale.setScalar(1.24); c.add(conductor);
+  const conductor = crearMuneco(persona.id, { mujer: esMujer(persona) }); conductor.position.set(0.05, 1.1, -0.66); conductor.scale.setScalar(1.24); c.add(conductor);
   conductor.userData.brazos[0].rotation.x = conductor.userData.brazos[1].rotation.x = -1.15;
   g.userData = { cuerpo: c, ruedas, conductor, placa, saluda: 0, fase: r() * 9, voz: null };
   return g;

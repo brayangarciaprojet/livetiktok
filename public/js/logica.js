@@ -107,9 +107,8 @@ export function fraseVeredicto(motivo, aprobado, frases) {
   return sinRepetir(tema?.[clave]?.length ? tema[clave] : frases[clave]);
 }
 
-// Hombre o mujer según su id: decide a la vez el muñeco y las dos voces, para que coincidan
+// un número fijo para cada persona: con él se sortea su muñeco y su voz
 export const numeroDe = id => [...String(id)].reduce((n, c) => (n * 31 + c.codePointAt(0)) % 997, 7);
-export const esMujer = id => numeroDe(id) % 2 === 0;
 
 // Suerte de quien está en la ventanilla: la base de config.json más el humor del oficial (0 a 100)
 export function probabilidad(base, humor = 50, modo = '') {

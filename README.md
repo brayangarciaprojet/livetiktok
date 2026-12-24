@@ -35,6 +35,8 @@ Cada regalo cuenta por su precio en monedas: usa la fila más alta que alcance. 
 ## Qué puede pasar
 
 - **Cambio de carrito**: cada vez que avanza la siguiente persona suena «¡HUSS! ¡HUSS! ¡HUSS!».
+- **Hombre o mujer**: el muñeco y sus voces salen del nombre (Valeria, Diego, «soycamila22»…). Si no se puede saber, se sortea y esa persona queda siempre igual. Los nombres están en `public/js/nombres.js`.
+- **Mucha gente en la cola**: con más de 2 esperando, las pausas se acortan y se saltan los adornos, para alcanzar a leer más mensajes.
 - **Aprobado**: se abre la barrera y entra a la ciudad con un oficio de broma.
 - **Rechazado**: cárcel, limpiar baños, guante de boxeo, convertirse en cerdo o en otro animal. Algunos motivos tienen su final propio: quien pide ser presidente suele limpiar baños.
 - **Me gusta (tap tap)**: llenan la barra de arriba. Cada `likesPorPremio` (250) llega un premio, en el orden de `premiosPorLikes`: lluvia, baile, pases gratis, baile, hora feliz, baile y vuelve a empezar. Con el orden de fábrica hay baile cada 500. Si hay mucha gente tocando, la meta sube sola para que salga más o menos un premio por minuto y dé tiempo de atender la cola. El oficial pide tap tap cada `pedirLikesCada` personas.
@@ -52,6 +54,8 @@ En el panel, sección **Tus sonidos**, sube tus audios (mp3, m4a, ogg, wav o el 
 - **Baile**: 12 a 20 segundos. El juego calcula la velocidad de la canción y todos bailan a ese ritmo.
 
 Con «Empieza en» y «Dura» eliges qué parte suena. Si un sonido no está, se usa el del juego. Se guardan en `mis-sonidos/`.
+
+La música de fondo que viene puesta es «Monkeys Spinning Monkeys», de Kevin MacLeod ([incompetech.com](https://incompetech.com)), con licencia [Creative Commons Atribución 4.0](http://creativecommons.org/licenses/by/4.0/). Es gratis, pero hay que nombrar al autor: por eso sale en la franja de abajo (`consejos` en `config.json`). Si la cambias, quita ese aviso.
 
 Ojo: la música con derechos de autor puede silenciar el live o limitarlo, sobre todo la de fondo, que suena todo el tiempo. Un efecto corto es menos riesgoso, pero no está garantizado.
 

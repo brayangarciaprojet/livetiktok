@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { elegirFinal, esMujer, FINALES, limpiar, Fila, filtrarMensaje, nombreSeguro, numeroDe, reglaRegalo, fraseVeredicto, siempreAprueba, siempreApruebaFrase, temaDe, probabilidad, azar } from './logica.js';
+import { elegirFinal, FINALES, limpiar, Fila, filtrarMensaje, nombreSeguro, numeroDe, reglaRegalo, fraseVeredicto, siempreAprueba, siempreApruebaFrase, temaDe, probabilidad, azar } from './logica.js';
 import { crearAuto, crearEtiqueta } from './autos.js';
+import { esMujer } from './nombres.js';
 import { crearJefe } from './jefe.js';
 import { crearMuneco } from './gente.js';
 import { crearAnimal, crearPerro, ANIMALES } from './animales.js';
@@ -31,7 +32,7 @@ const ciudad = crearCiudad(escena, config), efectos = new Efectos(escena), audio
 const jefe = crearJefe(config.oficial, config.nombreOficial), perro = crearPerro(); perro.position.set(4.78, 1.54, 4.95); perro.rotation.y = -0.3; perro.scale.setScalar(0.74); escena.add(perro); const PUESTO = V(3.4, 0.34, 3.5); jefe.grupo.position.copy(PUESTO);
 const pipo = crearPipo(config.nombreAyudante), CASA = V(0.85, 0.34, 4.4); pipo.position.copy(CASA); pipo.scale.setScalar(1.18); const tarima = crearTarima(CASA.y); tarima.position.set(CASA.x, 0, CASA.z); escena.add(pipo, tarima);
 // el ayudante y el perro reaccionan juntos a lo que pasa
-const equipo = (n, t, seg) => { perro.userData.sentir(n, t, seg); hace(n === 'ladra' ? 'susto' : 'festeja', Math.min(n === 'ladra' ? 1.8 : 3.8, seg)); };
+const equipo = (n, t, seg) => { perro.userData.sentir(n, t, seg); hace(n === 'ladra' ? 'susto' : 'festeja', seg); };
 const carcel = crearCarcel(escena), banos = crearBanos(escena); escena.add(jefe.grupo);
 
 // calidad: 0 completa, 1 sin nitidez extra, 2 sin sombras. En "auto" baja sola si la PC va lenta
@@ -53,12 +54,12 @@ addEventListener('resize', ajustar); ajustar();
 // Cada plano tiene varios ángulos [cámara, mira, inclinación]: nunca sale dos veces seguidas el mismo
 const PLANOS = {
   principal: [[V(1.0, 5.2, 20.3), V(0.9, 3.75, 0)], [V(2.6, 4.5, 19.8), V(0.85, 3.7, 0), 0.02], [V(-1.0, 5.9, 19.9), V(0.95, 3.65, 0), -0.02]],
-  cercana: [[V(0.7, 4.8, 18.8), V(0.85, 3.85, 0)], [V(2.6, 3.6, 18.2), V(0.9, 3.85, 0), -0.025]],
+  cercana: [[V(0.7, 4.8, 18.8), V(0.85, 3.85, 0)], [V(-0.6, 3.9, 18.4), V(0.7, 3.8, 0), 0.025]],
   jefe: [[V(2.75, 4.5, 11.9), V(3.35, 3.78, 3.5)], [V(4.7, 3.9, 11.0), V(3.35, 3.8, 3.5), -0.045], [V(3.2, 5.7, 10.9), V(3.4, 3.75, 3.5), 0.04]],
   jefeBajo: [[V(2.6, 2.7, 12.0), V(3.3, 3.7, 3.5), 0.03], [V(4.3, 2.1, 10.8), V(3.35, 3.85, 3.5), -0.06]], jefeCerca: [[V(3.0, 4.3, 9.7), V(3.4, 4.0, 3.5)], [V(4.4, 3.7, 9.5), V(3.4, 4.05, 3.5), 0.05]],
   duo: [[V(2.0, 4.3, 15.0), V(2.25, 3.45, 4)], [V(-0.4, 3.3, 14.4), V(2.15, 3.45, 4), 0.045], [V(4.9, 3.1, 14.0), V(2.15, 3.4, 4), -0.045]],
   pipo: [[V(0.7, 3.5, 13.4), V(1.0, 2.95, 4.5)], [V(3.2, 2.0, 12.6), V(1.0, 3.0, 4.5), 0.06], [V(-1.6, 4.8, 12.4), V(1.05, 2.9, 4.5), -0.055], [V(1.2, 3.4, 11.8), V(0.98, 3.15, 4.5), 0.02], [V(-0.6, 1.4, 12.8), V(1.0, 3.1, 4.5), -0.04]],
-  conductor: [[V(-1.0, 3.4, 6.6), V(-1.72, 2.7, -1)], [V(-3.5, 3.2, 6.5), V(-1.4, 2.7, -0.8), -0.045], [V(-1.75, 1.8, 6.6), V(-1.6, 2.8, -1), 0.03]], barrera: [[V(-5.0, 2.4, 14.5), V(-0.9, 3.6, 0)], [V(-4.0, 1.5, 15.5), V(-0.2, 3.5, 1), 0.05]],
+  conductor: [[V(-1.0, 3.4, 6.6), V(-1.72, 2.7, -1)], [V(-3.5, 3.2, 6.5), V(-1.4, 2.7, -0.8), -0.045], [V(-2.5, 2.7, 5.3), V(-1.6, 2.72, -1), 0.03]], barrera: [[V(-5.0, 2.4, 14.5), V(-0.9, 3.6, 0)], [V(-4.0, 1.5, 15.5), V(-0.2, 3.5, 1), 0.05]],
   altura: [[V(0.3, 15.5, 19), V(0.75, 0, -5)]], fila: [[V(-3.7, 4.7, 7.6), V(-1.0, 1.7, -14)], [V(-1.5, 5.6, 8.2), V(-1.5, 1.4, -14)]],
 };
 // movimientos lentos mientras dura la toma: [gira alrededor, se acerca, sube]
@@ -73,11 +74,12 @@ function plano(p, corte = false, vel = 3) {
   if (corte) { cam.pos.copy(cam.aPos); cam.ver.copy(cam.aVer); cam.giro = cam.aGiro; }
 }
 // Si alguien habla un buen rato, la cámara cambia sola de ángulo y a veces muestra la cara de Pipo escuchando
-const OYENDO = ['panza', 'imita', 'uy', 'firme', 'burla', 'piensa', 'malabares'];
+const OYENDO = ['imita', 'uy', 'firme', 'piensa'];
 function cine() {
   if (compas !== null || pausa) return;
-  if (cam.oye && cam.t > 1.35) { cam.oye = false; if (hablando === 'jefe') plano('jefeCerca', true); }
-  else if (hablando === 'jefe' && cam.t > 2.6 && cam.nombre.startsWith('jefe')) { if (cam.n++ % 2 === 0 && conPipo()) { plano('pipo', true); cam.oye = true; hace(azar(OYENDO), 1.9); } else plano(azar(['jefe', 'jefeBajo', 'jefeCerca']), true); }
+  if (cam.oye && cam.t > 1.3) { cam.oye = false; if (hablando === 'jefe') plano('jefeCerca', true); }
+  else if (callaEn - reloj < 1.2) return; // no corta si la frase ya se acaba
+  else if (hablando === 'jefe' && cam.t > 2.2 && cam.nombre.startsWith('jefe')) { if (cam.n++ % 2 === 0 && conPipo()) { plano('pipo', true); cam.oye = true; hace(azar(OYENDO), 1.3); } else plano(azar(['jefe', 'jefeBajo', 'jefeCerca']), true); }
   else if (hablando === 'ayudante' && cam.t > 2.4 && cam.nombre === 'pipo') plano('pipo', true);
 }
 const punto = V(0, 0, 0), mirar = V(0, 0, 0);
@@ -145,7 +147,7 @@ function franja(texto, clase = '', seg = 4) { const f = $('#franja'); if (!texto
 // uno de cada dos avisos dice cuánto falta para el premio; cuando falta poco, se queda pidiendo tap tap
 const faltan = () => `👆 ¡TAP TAP! Faltan ${meta - van} ❤️ ${premio().icono} ${premio().texto}`;
 setInterval(() => { if (META && van >= meta * 0.7) return franja(faltan(), 'tap', 4.6); franja(META && consejo++ % 2 ? faltan() : CONSEJOS[(consejo >> 1) % CONSEJOS.length]); }, 5200);
-let hablando = null;
+let hablando = null, callaEn = 0; // callaEn: segundo del reloj en que termina la frase
 // Subtítulos por palabras: salen en grupos cortos, al ritmo de la voz
 let letra = 0;
 function cantar(el, texto, dura) {
@@ -156,13 +158,13 @@ function cantar(el, texto, dura) {
 async function decir(rol, texto, sub = rol) {
   if (/^(espectador|persona)/.test(rol)) audio.callar();
   audio.bajarMusica(true); const s = $('#subtitulo');
-  await audio.decir(rol, texto, dura => { hablando = rol; if (rol === 'jefe' || rol === 'ayudante') golpe = 0.8; s.className = 'ver ' + sub; s.querySelector('em').textContent = { jefe: config.nombreOficial || 'OFICIAL', ayudante: ayudante && !ayudante.sale ? 'AYUDANTE' : config.nombreAyudante, persona: actual ? arroba(actual) : '' }[sub] || ''; if (sub === 'motivo') s.querySelector('p').textContent = `« ${texto} »`; else cantar(s.querySelector('p'), texto, dura); });
+  await audio.decir(rol, texto, dura => { hablando = rol; callaEn = reloj + dura; if (rol === 'jefe' || rol === 'ayudante') golpe = 0.8; s.className = 'ver ' + sub; s.querySelector('em').textContent = { jefe: config.nombreOficial || 'OFICIAL', ayudante: ayudante && !ayudante.sale ? 'AYUDANTE' : config.nombreAyudante, persona: actual ? arroba(actual) : '' }[sub] || ''; if (sub === 'motivo') s.querySelector('p').textContent = `« ${texto} »`; else cantar(s.querySelector('p'), texto, dura); });
   hablando = null; letra++; audio.bajarMusica(false); await esperar(180); s.className = '';
 }
 
 // Habla el ayudante: Pipo o, si alguien compró su puesto con un regalo, esa persona
 // lo que actúa Pipo según lo que va a decir: [actuación, segundos]; después sigue hablando con las manos
-const ACTUA = { ayudanteLlama: [['megafono', 9], ['silbato', 1.1], ['pase', 9]], ayudanteLikes: [['tap', 9], ['corazon', 2]], ayudanteSi: [['festeja', 1.9], ['corazon', 1.8], ['panza', 1.6]], ayudanteNo: [['llora', 1.9], ['uy', 1.8], ['burla', 1.8], ['carcajada', 2.2]], ayudanteSalvar: [['ruega', 9]], ayudanteRelleno: [['saluda', 1.4], ['susurra', 9], ['selfie', 1.7], ['imita', 2.2], ['sello', 1.7], ['malabares', 2.6]] };
+const ACTUA = { ayudanteLlama: [['megafono', 9], ['silbato', 1.1], ['pase', 9]], ayudanteLikes: [['tap', 9], ['corazon', 1.4]], ayudanteSi: [['festeja', 0.95], ['corazon', 1.3], ['saluda', 1.2]], ayudanteNo: [['llora', 1.3], ['uy', 1.1], ['burla', 1.2], ['panza', 1]], ayudanteSalvar: [['ruega', 9]], ayudanteRelleno: [['saluda', 1.4], ['susurra', 9], ['selfie', 1.7], ['imita', 1.6], ['sello', 1.7], ['malabares', 2]] };
 async function opina(grupo) { const solo = conPipo(), [n, seg] = azar(ACTUA[grupo] || [['saluda', 1.4]]); plano(solo ? 'pipo' : 'duo', true); if (solo) pipo.userData.actuar(n, seg); jefe.mirar(-0.8); await decir('ayudante', azar(frases[grupo])); if (solo && pipo.userData.acto === n) pipo.userData.actuar('quieto', 0.1); }
 
 /* ---------- autos en la fila ---------- */
@@ -184,7 +186,7 @@ function ordenar() {
     a.etiqueta.userData.pintar(i ? `#${i}` : ''); a.etiqueta.visible = etiquetas && i > 0 && i < 6;
   });
   for (const [id, a] of autos) if (!a.libre && !vivos.has(id)) { quitar(a); autos.delete(id); }
-  pintarCuenta();
+  pintarCuenta(); prepararVoces();
 }
 const suave = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 function moverAutos(dt, t) {
@@ -215,12 +217,14 @@ function animarConductor(u, t, dt) {
 let ayudante = null; const esperaAyudante = [];
 const LUGAR = V(CASA.x, CASA.y + 1.2, CASA.z);
 function ponerAyudante(u) {
-  const m = crearMuneco(u.id, { uniforme: true, piernas: true, ropa: '#2b4a9e', gafas: false, lentes: true }); m.position.copy(LUGAR); m.position.y = 13; m.scale.setScalar(1.22); escena.add(m);
+  const m = crearMuneco(u.id, { mujer: esMujer(u), uniforme: true, piernas: true, ropa: '#2b4a9e', gafas: false, lentes: true }); m.position.copy(LUGAR); m.position.y = 13; m.scale.setScalar(1.22); escena.add(m);
   const e = crearEtiqueta(u.nombre, '⏱️ 05:00', u.foto); e.position.y = 3.0; m.add(e);
   ayudante = { u, m, e, hasta: Date.now() + config.minutosAyudante * 60000, sale: false };
 }
 // Pipo: tiene su sitio delante del oficial, corre a donde haga falta y sale disparado si alguien compra su puesto
-let vuelo = 0, meta2 = null; const destino = CASA.clone(), conPipo = () => !(ayudante && !ayudante.sale), hace = (n, seg, cara) => { if (conPipo() && hablando !== 'ayudante' && compas === null) pipo.userData.actuar(n, seg, cara); };
+let vuelo = 0, meta2 = null; const destino = CASA.clone(), conPipo = () => !(ayudante && !ayudante.sale), hace = (n, seg, cara) => { if (conPipo() && hablando !== 'ayudante' && compas === null) pipo.userData.actuar(n, Math.min(seg, DURA[n] || 9), cara); };
+// una reacción es un golpe corto: lo más que dura cada una, en segundos (festeja: un salto cada 0.95)
+const DURA = { festeja: 1.9, carcajada: 1.5, panza: 1, llora: 1.4, uy: 1.1, burla: 1.2, imita: 1.6, corazon: 1.4, piensa: 1.4, susto: 1.3, beso: 1.9, panico: 2.4 };
 const cabezaPipo = (y = 4.6) => pipo.position.clone().add(V(0, y, 0.4));
 pipo.userData.avisar = n => {
   if (n === 'silbato') { audio.efecto('silbato'); golpe = 0.5; } else if (n === 'mazo') { audio.efecto('mazo'); efectos.temblor = 0.18; } else if (n === 'beso') { audio.efecto('beso'); efectos.emote(cabezaPipo(3).add(V(0.7, 0, 1)), '😘', 1.2); } else if (n === 'foto') { audio.efecto('foto'); if (cam.nombre === 'pipo') destello(); efectos.chispas(cabezaPipo(5).add(V(-1.2, 0, 1)), ['#ffffff', '#ffe94a'], 10, 4); }
@@ -229,7 +233,7 @@ pipo.userData.avisar = n => {
 // el grito del jefe despeina a Pipo
 function grito() { efectos.temblor = Math.max(efectos.temblor, 0.25); hace('viento', 1.6); }
 // va corriendo a un punto, actúa ahí y regresa
-async function correPipo(x, z, n, seg) { if (!conPipo() || meta2) return; meta2 = 1; destino.set(x, 0.02, z); await esperar(150); for (let i = 0; i < 30 && pipo.position.distanceTo(destino) > 0.2; i++) await esperar(80); hace(n, seg); await esperar(seg * 1000); destino.copy(CASA); meta2 = null; }
+async function correPipo(x, z, n, seg) { if (!conPipo() || meta2) return; meta2 = 1; destino.set(x, 0.02, z); await esperar(80); for (let i = 0; i < 30 && pipo.position.distanceTo(destino) > 0.2; i++) await esperar(80); hace(n, seg); await esperar(seg * 1000); destino.copy(CASA); meta2 = null; }
 function moverPipo(dt, t) {
   const lejos = !conPipo(), antes = vuelo; if (lejos && !vuelo) { audio.efecto('caida'); pipo.userData.actuar('panico', 9); }
   vuelo = lejos ? Math.min(14, vuelo + dt * (3 + vuelo * 3)) : Math.max(0, vuelo - dt * (2 + vuelo * 2.4)); pipo.visible = vuelo < 13.9; if (!pipo.visible) return;
@@ -237,7 +241,7 @@ function moverPipo(dt, t) {
   const p = pipo.position, dx = destino.x - p.x, dz = destino.z - p.z, d = Math.hypot(dx, dz), anda = d > 0.06, paso = Math.min(d, dt * Math.min(6.5, 1.5 + d * 5)); if (anda) { p.x += dx / d * paso; p.z += dz / d * paso; if (d > 0.5 && pipo.userData.acto !== 'corre' && compas === null) pipo.userData.actuar('corre', 0.5); }
   p.y = suave(p.y - antes, destino.y, 9, dt) + vuelo; const habla = hablando === 'ayudante' && !lejos, haciaCamara = Math.atan2(camara.position.x - p.x, camara.position.z - p.z);
   pipo.rotation.y = suave(pipo.rotation.y, anda && d > 0.5 ? Math.atan2(dx, dz) : (habla || cam.nombre === 'pipo' ? haciaCamara * 0.85 : cam.nombre === 'principal' ? haciaCamara * 0.6 : 0), 8, dt);
-  pipo.userData.actualizar(dt, t, { voz: habla ? audio.nivel(t) : null, compas, mira: habla ? 0 : hablando === 'jefe' ? 0.7 : actual ? -0.55 : 0, ocupado: Boolean(meta2) || (cam.nombre === 'pipo' && habla) });
+  pipo.userData.actualizar(dt, t, { voz: habla ? audio.nivel(t) : null, compas, mira: habla ? 0 : hablando === 'jefe' ? 0.7 : actual ? -0.55 : 0, ocupado: Boolean(meta2 || hablando || actual) });
 }
 function moverAyudante(dt, t) {
   if (!ayudante) return; const { m, e } = ayudante, d = m.userData, meta = ayudante.sale ? 10 : LUGAR.x, dx = meta - m.position.x, anda = Math.abs(dx) > 0.06;
@@ -284,6 +288,11 @@ function sobresalto(motivo) {
   jefe.gesto(cara, 1.5); emote(e); audio.efecto('pop'); if (cara === 'sorpresa') { jefe.brinco(); equipo('ladra', reloj, 0.9); audio.efecto('ladrido'); }
 }
 function echarHumo(n = 5) { for (let i = 0; i < n; i++) setTimeout(() => { for (const l of [-1, 1]) efectos.vapor(jefe.oreja(l), l); }, i * 130); }
+// Con mucha gente esperando, las pausas se acortan y se saltan los adornos: así alcanza para leer a más personas
+const prisa = () => Math.min(1, Math.max(0, (fila.personas.length - 2) / 8)), respiro = ms => esperar(ms * (1 - prisa() * 0.5)), adorno = p => Math.random() < p * (1 - prisa() * 0.75);
+// [reacciones, mensaje]: las dos voces de cada persona son de hombre o de mujer, igual que su muñeco
+function vocesDe(p) { const { persona, espectador } = config.voces, i = Math.max(0, persona.findIndex(v => v.genero === (esMujer(p) ? 'mujer' : 'hombre'))), n = numeroDe(p.id), suyas = espectador.flatMap((v, j) => v.genero === persona[i].genero ? [j] : []); return ['persona' + i, 'espectador' + (suyas.length ? suyas[Math.floor(n / 2) % suyas.length] : n)]; }
+const prepararVoces = () => { if (config.leerMotivoEnVoz) for (const p of fila.personas.slice(0, 2)) if (p.motivo) audio.preparar(vocesDe(p)[1], p.motivo); };
 function agradecer(clave) { if (gracias.length < 2 && !gracias.includes(clave)) gracias.push(clave); }
 const forzados = [];
 // La IA prepara las respuestas de quienes esperan; si no llega a tiempo, responde el banco por temas
@@ -311,22 +320,22 @@ function corazones(n, u) {
   if (u && Date.now() > chip) { chip = Date.now() + 650; const d = document.createElement('div'), f = document.createElement('span'), b = document.createElement('b'); f.className = 'foto'; ponerFoto(f, u); b.textContent = `+${n} ❤️`; d.append(f, b); d.style.left = `${350 + Math.random() * 60}px`; d.onanimationend = e => { if (e.target === d) d.remove(); }; c.append(d); }
 }
 async function premiar(s) {
-  const p = PREMIOS[s.cual], c = $('#cartel'); $('#ficha').classList.remove('ver'); plano('principal', true); jefe.animo('sorpresa'); jefe.brinco(); jefe.pose('celebrar'); equipo('feliz', reloj, 5); audio.efecto('aprobado'); efectos.confeti(V(0, 5, 4)); destello();
-  c.className = 'ver premio'; c.querySelector('b').textContent = `${p.icono} ${p.texto}`; c.querySelector('span').textContent = s.gracias.length ? `Gracias a ${s.gracias.join(', ')} ❤️` : '¡Lo lograron con sus me gusta! ❤️'; for (const a of autos.values()) { a.g.userData.saluda = 2.4; a.g.userData.brinca = 1; } await esperar(2300); c.className = '';
+  const p = PREMIOS[s.cual], c = $('#cartel'); $('#ficha').classList.remove('ver'); plano('principal', true); jefe.animo('sorpresa'); jefe.brinco(); jefe.pose('celebrar'); equipo('feliz', reloj, 2); audio.efecto('aprobado'); efectos.confeti(V(0, 5, 4)); destello();
+  c.className = 'ver premio'; c.querySelector('b').textContent = `${p.icono} ${p.texto}`; c.querySelector('span').textContent = s.gracias.length ? `Gracias a ${s.gracias.join(', ')} ❤️` : '¡Lo lograron con sus me gusta! ❤️'; for (const a of autos.values()) { a.g.userData.saluda = 2.4; a.g.userData.brinca = 1; } await esperar(1700); c.className = '';
   if (s.cual === 'baile') return bailen(); if (s.cual === 'feliz' && !modo && config.humorDelOficial) return entrarModo('feliz'); if (s.cual !== 'libres') return lluvia();
   libres += config.pasesLibres; plano('duo', true); jefe.animo('feliz'); jefe.pose('senalar'); ciudad.letrero('¡PASE LIBRE!', '#5cf08a'); await decir('jefe', azar(frases.barreraLibre)); plano('principal', true);
 }
 async function pedirLikes() {
-  const m = $('#mano'); $('#ficha').classList.remove('ver'); if (Math.random() < config.probabilidadAyudante) { m.className = 'ver'; await opina('ayudanteLikes'); } plano('jefeBajo', true, 1); jefe.mirar(0); jefe.animo(azar(['feliz', 'orgulloso', 'enojado'])); jefe.pose('tap'); hace('tap', 6); m.className = 'ver'; const voz = decir('jefe', azar(frases.pideLikes)); await voz; await esperar(900); m.className = ''; plano('principal', true);
+  const m = $('#mano'); $('#ficha').classList.remove('ver'); if (Math.random() < config.probabilidadAyudante) { m.className = 'ver'; await opina('ayudanteLikes'); } plano('jefeBajo', true, 1); jefe.mirar(0); jefe.animo(azar(['feliz', 'orgulloso', 'enojado'])); jefe.pose('tap'); hace('tap', 6); m.className = 'ver'; const voz = decir('jefe', azar(frases.pideLikes)); await voz; await esperar(400); m.className = ''; plano('principal', true);
 }
 // Antes de rechazar, a veces decide el público: si llegan los me gusta a tiempo, la persona pasa
 let pedirSalvar = false;
 async function votar(p, u, c) {
   const s = $('#salvar'), t = config.segundosParaSalvar || 14, piden = Math.round(Math.min(300, Math.max(15, likesPorSegundo() * t * 1.4)) / 5) * 5; plano('duo', true); jefe.mirar(-0.2); jefe.animo('orgulloso'); jefe.pose('dedo'); u.gesto = 'ruega'; c.expresion('triste');
   s.querySelector('b').textContent = `¡SALVA A ${p.nombre.toUpperCase()}!`; const pinta = k => { s.style.setProperty('--k', `${Math.min(100, salvando.van / piden * 100)}%`); s.querySelector('u').textContent = `${Math.min(piden, salvando.van)}/${piden} ❤️`; s.querySelector('i').textContent = Math.ceil(t * (1 - k)); };
-  salvando = { van: 0 }; pinta(0); s.className = 'ver'; $('#mano').className = 'ver chica'; let voz = decir('jefe', azar(frases.salvar)), seg = -1, toma = 0;
-  await animar(t, k => { pinta(k); const q = Math.floor(k * t); if (q !== seg) { seg = q; audio.efecto('tic'); if (q === 4 || q === 8) plano(toma++ ? 'duo' : 'conductor', true); if (q === 6 && !hablando) { plano('pipo', true); voz = opina('ayudanteSalvar'); } if (q >= 8) jefe.pose('reloj'); } return salvando.van >= piden; });
-  const bien = salvando.van >= piden; salvando = null; await voz; s.className = bien ? 'ver bien' : 'ver mal'; audio.efecto(bien ? 'aprobado' : 'fallo'); if (bien) { efectos.confeti(V(0, 5, 3)); c.expresion('risa'); u.gesto = 'festeja'; } $('#mano').className = ''; await esperar(900); s.className = ''; return bien;
+  salvando = { van: 0 }; pinta(0); s.className = 'ver'; $('#mano').className = 'ver chica'; let voz = decir('jefe', azar(frases.salvar)), seg = -1, toma = 0, pidio = false;
+  await animar(t, k => { pinta(k); const q = Math.floor(k * t); if (q !== seg) { seg = q; audio.efecto('tic'); if (q === 3 || q === t - 2) plano(toma++ ? 'duo' : 'conductor', true); if (q >= t - 3) jefe.pose('reloj'); } if (!pidio && k * t > 4.5 && k * t < t - 3 && !hablando) { pidio = true; voz = opina('ayudanteSalvar'); } return salvando.van >= piden; });
+  const bien = salvando.van >= piden; salvando = null; await voz; s.className = bien ? 'ver bien' : 'ver mal'; audio.efecto(bien ? 'aprobado' : 'fallo'); if (bien) { efectos.confeti(V(0, 5, 3)); c.expresion('risa'); u.gesto = 'festeja'; } $('#mano').className = ''; await esperar(700); s.className = ''; return bien;
 }
 const grandes = []; let mostrando = false;
 async function anunciar(u, r) {
@@ -357,40 +366,40 @@ function enDecorado(d, [pos, ver], corte = true) { plano([pos.clone().add(d.g.po
 const presos = [];
 const RECHAZOS = {
   async animal(p, a, c) {
-    c.expresion('triste'); await esperar(500); a.libre = true; audio.efecto('magia'); efectos.magia(V(X, 1.6, Z + 0.4)); await esperar(170); quitar(a); autos.delete(p.id);
-    const tipo = azar(ANIMALES); soltarAnimal(tipo, X, Z + 1.6, -13); await esperar(900); jefe.animo('risa'); jefe.pose('panza');
-    await decir('jefe', azar(Math.random() < 0.65 ? frases.animal[tipo] : frases.animal.general));
+    c.expresion('triste'); await esperar(250); a.libre = true; audio.efecto('magia'); efectos.magia(V(X, 1.6, Z + 0.4)); await esperar(170); quitar(a); autos.delete(p.id);
+    const tipo = azar(ANIMALES); soltarAnimal(tipo, X, Z + 1.6, -13); await esperar(600); jefe.animo('risa'); jefe.pose('panza');
+    await decir('jefe', azar(Math.random() < 0.65 ? frases.animal[tipo] : frases.animal.general)); hace('carcajada', 1.5);
   },
   async guante(p, a, c) {
     c.expresion('sorpresa'); a.g.userData.gesto = 'reclama'; jefe.pose('senalar'); jefe.animo('orgulloso'); const g = crearGuante(); g.position.set(X, 1.9, 13); g.scale.setScalar(1.25); escena.add(g); plano('principal', false);
     await animar(0.7, k => { g.position.z = 15 - k * 1.5; }); await animar(0.2, k => { g.position.z = 13.5 - k * 10.6; });
     audio.efecto('golpe'); efectos.temblor = 0.9; efectos.chispas(V(X, 2, 2.6), ['#ffffff', '#ffe94a', '#ff5a5a'], 40, 13); a.libre = true; a.retrato.visible = false;
     animar(0.9, k => { g.position.z = 2.9 + k * 14; }).then(() => { escena.remove(g); liberar(g); });
-    let vy = 17; const vuelo = animar(2.5, (k, dt) => { vy -= 8 * dt; a.g.position.y += vy * dt; a.g.position.z -= dt * 34; a.g.position.x += dt * 1.2; a.g.rotation.x -= dt * 7; a.g.rotation.z += dt * 3; });
-    jefe.animo('risa'); jefe.pose('panza'); hace('carcajada', 2.8); await decir('jefe', azar(frases.guante)); await vuelo; efectos.bocanada(a.g.position, { n: 5, radio: 2.5, vida: 0.7, colores: ['#ffffff', '#ffe94a'] });
+    let vy = 17; const vuelo = animar(2.2, (k, dt) => { vy -= 8 * dt; a.g.position.y += vy * dt; a.g.position.z -= dt * 34; a.g.position.x += dt * 1.2; a.g.rotation.x -= dt * 7; a.g.rotation.z += dt * 3; });
+    jefe.animo('risa'); jefe.pose('panza'); hace('panza', 1); await decir('jefe', azar(frases.guante)); await vuelo; efectos.bocanada(a.g.position, { n: 5, radio: 2.5, vida: 0.7, colores: ['#ffffff', '#ffe94a'] });
   },
   async cerdo(p, a, c) {
-    c.expresion('triste'); plano('conductor', true, 1); await esperar(500); audio.efecto('magia'); efectos.magia(a.g.position.clone().add(V(0, 3, 0.2))); await esperar(180);
+    c.expresion('triste'); plano('conductor', true, 1); await esperar(500); audio.efecto('magia'); efectos.magia(a.g.position.clone().add(V(0, 3, 0.2))); await esperar(160);
     a.g.userData.conductor.visible = false; const cerdo = crearAnimal('cerdo'); cerdo.position.set(0, 1.0, -0.9); cerdo.scale.setScalar(1.15); a.g.userData.cuerpo.add(cerdo); a.retrato.visible = false; await esperar(500); audio.efecto('cerdo'); jefe.animo('risa'); jefe.pose('panza');
-    await decir('jefe', azar(frases.cerdo)); plano('principal', true); a.retrato.visible = true; audio.efecto('motor'); a.libre = true; let v = 1;
-    await animar(1.9, (k, dt) => { v += dt * 9; a.g.rotation.y = -Math.min(1, k * 2) * 1.35; a.g.position.x -= Math.sin(-a.g.rotation.y) * v * dt; a.g.position.z += Math.cos(a.g.rotation.y) * v * dt * 0.35; cerdo.rotation.z = Math.sin(reloj * 14) * 0.1; });
+    await decir('jefe', azar(frases.cerdo)); plano('barrera', true); a.retrato.visible = true; audio.efecto('motor'); a.libre = true; let v = 2;
+    await animar(1.4, (k, dt) => { v += dt * 14; a.g.rotation.y = -Math.min(1, k * 2) * 1.35; a.g.position.x -= Math.sin(-a.g.rotation.y) * v * dt; a.g.position.z += Math.cos(a.g.rotation.y) * v * dt * 0.35; cerdo.rotation.z = Math.sin(reloj * 14) * 0.1; });
   },
   async carcel(p, a, c) {
-    const e = $('#escaner'); $('#ficha').classList.remove('ver'); a.retrato.visible = false; plano([V(X, 3.5, 6.2), V(X + 0.05, 3.15, -0.6)], true, 1); e.className = 'ver'; e.querySelector('em').textContent = 'ESCANEANDO…'; audio.efecto('escaner'); await esperar(1500);
+    const e = $('#escaner'); $('#ficha').classList.remove('ver'); a.retrato.visible = false; plano([V(X, 3.5, 6.2), V(X + 0.05, 3.15, -0.6)], true, 1); e.className = 'ver'; e.querySelector('em').textContent = 'ESCANEANDO…'; audio.efecto('escaner'); await esperar(1000);
     e.className = 'ver mal'; e.querySelector('em').textContent = 'CARA NO VÁLIDA'; audio.efecto('error'); c.expresion('sorpresa'); await decir('jefe', azar(frases.carcel)); e.className = '';
     const t = crearTrampilla(); t.position.set(X, 0.03, Z); escena.add(t); plano('altura', true, 1); plano([V(-1.2, 9, 10.5), V(X, 0.5, 0)], true, 1); a.libre = true; await esperar(350); audio.efecto('caida'); await animar(0.9, k => { a.g.position.y = -k * k * 8; a.g.rotation.x = k * 0.5; a.g.scale.setScalar(1 - k * 0.45); }); a.g.visible = false; escena.remove(t); liberar(t);
-    const m = crearMuneco(p.id, { piernas: true, ropa: '#ff7a1a', preso: true }), r = crearRetrato(p, `PRESO ${p.placa}`), n = presos.length; carcel.g.add(m); m.scale.setScalar(1.35); r.position.set(0, 3.75, 0); r.scale.multiplyScalar(0.66); m.add(r);
+    const m = crearMuneco(p.id, { mujer: esMujer(p), piernas: true, ropa: '#ff7a1a', preso: true }), r = crearRetrato(p, `PRESO ${p.placa}`), n = presos.length; carcel.g.add(m); m.scale.setScalar(1.35); r.position.set(0, 3.75, 0); r.scale.multiplyScalar(0.66); m.add(r);
     presos.forEach((q, i) => { q.m.position.set([-4.7, 4.7, -2.6][i % 3], 1.32, -2.7 - (i > 1 ? 0.6 : 0)); q.r.scale.set(1.5, 1.86, 1); q.r.position.y = 3.2; }); presos.push({ m, r }); if (presos.length > 3) { const v = presos.shift(); carcel.g.remove(v.m); v.r.userData.soltar(); liberar(v.m); }
     m.position.set(0, 12, 0); m.userData.expresion('sorpresa'); carcel.reja.position.x = 14; jefe.grupo.position.copy(carcel.g.position).add(V(2.75, 0.1, 0.6)); jefe.mirar(-0.7); jefe.pose('cruzado'); enDecorado(carcel, [V(0.9, 5.2, 16), V(0.25, 3.5, -1)]);
     jefe.animo('orgulloso'); await animar(0.55, k => { m.position.y = 12 - k * k * 10.68; }); audio.efecto('sello'); efectos.temblor = 0.6; efectos.bocanada(carcel.g.position.clone().add(V(0, 0.4, 0.3)), { n: 12, radio: 1.3, vida: 0.8, colores: ['#d5d8df'] });
-    await animar(0.5, k => { carcel.reja.position.x = 14 * (1 - k * k); }); audio.efecto('reja'); efectos.temblor = 0.5; jefe.animo('risa'); m.userData.expresion('triste'); const llora = animar(4, () => { const b = m.userData.brazos; b[0].rotation.x = b[1].rotation.x = -1.7 + Math.sin(reloj * 9) * 0.35; m.userData.cabeza.rotation.z = Math.sin(reloj * 5) * 0.08; });
+    await animar(0.5, k => { carcel.reja.position.x = 14 * (1 - k * k); }); audio.efecto('reja'); efectos.temblor = 0.5; jefe.animo('risa'); m.userData.expresion('triste'); const llora = animar(2.6, () => { const b = m.userData.brazos; b[0].rotation.x = b[1].rotation.x = -1.7 + Math.sin(reloj * 9) * 0.35; m.userData.cabeza.rotation.z = Math.sin(reloj * 5) * 0.08; });
     await decir('jefe', azar(frases.carcelDentro)); await llora; jefe.grupo.position.copy(PUESTO); plano('principal', true);
   },
   async banos(p, a, c) {
     c.expresion('sorpresa'); plano('duo', true); jefe.pose('hablar'); jefe.animo('orgulloso'); await decir('jefe', azar(frases.banos)); a.retrato.visible = false; destello(); a.libre = true; a.g.visible = false;
-    const m = crearMuneco(p.id, { piernas: true }), r = crearRetrato(p, 'LIMPIABAÑOS'), z = crearCepillo(); banos.g.add(m); m.scale.setScalar(1.4); m.position.set(1.15, 1.36, 0.6); r.position.set(-1.75, 2.3, 0.2); r.scale.multiplyScalar(0.78); m.add(r); z.position.set(0, -1.0, 0.25); z.rotation.x = 0.5; m.userData.brazos[1].add(z);
+    const m = crearMuneco(p.id, { mujer: esMujer(p), piernas: true }), r = crearRetrato(p, 'LIMPIABAÑOS'), z = crearCepillo(); banos.g.add(m); m.scale.setScalar(1.4); m.position.set(1.15, 1.36, 0.6); r.position.set(-1.75, 2.3, 0.2); r.scale.multiplyScalar(0.78); m.add(r); z.position.set(0, -1.0, 0.25); z.rotation.x = 0.5; m.userData.brazos[1].add(z);
     m.userData.expresion('triste'); enDecorado(banos, LAR); audio.efecto('burbujas'); $('#ficha').classList.remove('ver'); let resto = 0;
-    const frota = animar(5.2, (k, dt) => { m.userData.brazos[1].rotation.x = -1.1 + Math.sin(reloj * 13) * 0.45; m.userData.brazos[1].rotation.z = Math.sin(reloj * 7) * 0.3; m.rotation.y = Math.sin(reloj * 1.6) * 0.35; resto += dt; if (resto > 0.13) { resto = 0; burbuja(banos.g.position.clone().add(V((Math.random() - 0.5) * 9, 0.3, 1 + Math.random() * 3))); } });
+    const frota = animar(3.6, (k, dt) => { m.userData.brazos[1].rotation.x = -1.1 + Math.sin(reloj * 13) * 0.45; m.userData.brazos[1].rotation.z = Math.sin(reloj * 7) * 0.3; m.rotation.y = Math.sin(reloj * 1.6) * 0.35; resto += dt; if (resto > 0.13) { resto = 0; burbuja(banos.g.position.clone().add(V((Math.random() - 0.5) * 9, 0.3, 1 + Math.random() * 3))); } });
     await decir('jefe', azar(frases.banosDentro)); m.userData.expresion('aburrido'); audio.efecto('burbujas'); await frota; banos.g.remove(m); r.userData.soltar(); liberar(m); plano('principal', true);
   },
 };
@@ -401,7 +410,7 @@ function burbuja(pos) { const m = new THREE.Mesh(esferaB, new THREE.MeshStandard
 async function lluvia(que) {
   const e = que || azar(['🍟', '🍕', '🍩', '💵', '🌹']); plano('principal', true); jefe.animo('sorpresa'); jefe.brinco(); jefe.pose('celebrar'); jefe.mirar(-0.2, -0.2); equipo('feliz', reloj, 7); setTimeout(() => jefe.animo('risa'), 1300); audio.efecto('aprobado');
   for (const a of autos.values()) { a.g.userData.saluda = 6; a.g.userData.conductor.userData.expresion('risa'); } let resto = 0;
-  const cae = animar(6, (k, dt) => { resto += dt; while (resto > 0.045 && k < 0.8) { resto -= 0.045; const s = crearEmoji(e, 0.9 + Math.random() * 0.7); s.position.set(-9 + Math.random() * 16, 13, -14 + Math.random() * 24); let vy = -4; efectos.agregar(s, 2.6, (q, d) => { vy -= 12 * d; s.position.y += vy * d; if (s.position.y < 0.5) { s.position.y = 0.5; vy *= -0.45; } s.material.rotation += d * 2; s.material.opacity = q > 0.8 ? (1 - q) * 5 : 1; }); } });
+  const cae = animar(4.6, (k, dt) => { resto += dt; while (resto > 0.045 && k < 0.8) { resto -= 0.045; const s = crearEmoji(e, 0.9 + Math.random() * 0.7); s.position.set(-9 + Math.random() * 16, 13, -14 + Math.random() * 24); let vy = -4; efectos.agregar(s, 2.6, (q, d) => { vy -= 12 * d; s.position.y += vy * d; if (s.position.y < 0.5) { s.position.y = 0.5; vy *= -0.45; } s.material.rotation += d * 2; s.material.opacity = q > 0.8 ? (1 - q) * 5 : 1; }); } });
   await decir('jefe', azar(frases.lluvia)); plano('altura', false, 1); await cae;
 }
 async function podio() {
@@ -412,13 +421,14 @@ async function podio() {
 /* ---------- todos a bailar ---------- */
 const COLORES = ['#ff9ad8', '#9ad0ff', '#ffe58a', '#b6ffb0', '#d3b0ff'];
 async function bailen() {
-  const antes = $('#cartel'); $('#ficha').classList.remove('ver'); ciudad.cielo('fiesta'); ciudad.letrero('¡A BAILAR!', '#ff9ae0'); await audio.musica('baile', true); const { bpm, pulsos } = audio.baile; destello(); antes.className = 'ver baile'; antes.querySelector('b').textContent = '¡A BAILAR!'; antes.querySelector('span').textContent = '¡Todos de pie!';
-  const inicio = reloj, fuera = etiquetas; etiquetas = false; ordenar(); jefe.animo('risa'); equipo('feliz', reloj, 16); let corchea = -1, toma = -1; const n = Math.min(VISIBLES, fila.personas.length), z = Z - Math.min(3, n) * PASO, dir = decir('jefe', azar(frases.baile));
+  const antes = $('#cartel'); $('#ficha').classList.remove('ver'); ciudad.cielo('fiesta'); ciudad.letrero('¡A BAILAR!', '#ff9ae0'); await audio.musica('baile', true); const { bpm, pulsos, golpes, desfase } = audio.baile; let golpeN = 0; destello(); antes.className = 'ver baile'; antes.querySelector('b').textContent = '¡A BAILAR!'; antes.querySelector('span').textContent = '¡Todos de pie!';
+  const inicio = reloj, fuera = etiquetas; etiquetas = false; ordenar(); jefe.animo('risa'); perro.userData.sentir('feliz', reloj, 16); let corchea = -1, toma = -1; const n = Math.min(VISIBLES, fila.personas.length), z = Z - Math.min(3, n) * PASO, dir = decir('jefe', azar(frases.baile));
   // cada 4 pulsos cambia la cámara; con poca gente se queda cerca del oficial
   const tomas = ['principal', 'duo', n ? [V(X - 3.0, 4.4, Z + 6.6), V(X + 0.2, 3.0, Z - 6)] : 'jefeBajo', 'jefe', n > 2 ? [V(X - 4.4, 4.4, z + 6.5), V(X + 0.4, 3.0, z - 4)] : 'duo', 'altura', 'jefeBajo', 'principal'];
   await animar(pulsos * 60 / bpm + 3, () => {
     compas = Math.max(0, audio.pulso() ?? (reloj - inicio) * bpm / 60); if (compas >= pulsos) return true; jefe.compas = ciudad.fiesta.pulso = compas; jefe.pose(['baile', 'celebrar', 'puno', 'baile'][Math.floor(compas / 4) % 4]);
-    const c = Math.floor(compas * 2), q = Math.floor(compas / 4); if (c !== corchea) { corchea = c; if (PATRON.has(c % 16)) salta(gritos[c % 3]); if (c % 2 === 0) { sol.color.set(COLORES[c / 2 % COLORES.length]); golpe = 1; } }
+    const c = Math.floor(compas * 2), q = Math.floor(compas / 4); if (c !== corchea) { corchea = c; if (!golpes && PATRON.has(c % 16)) salta(gritos[c % 3]); if (c % 2 === 0) { sol.color.set(COLORES[c / 2 % COLORES.length]); golpe = 1; } }
+    if (golpes) { const s = compas * 60 / bpm + desfase; let hay = false; while (golpeN < golpes.length && golpes[golpeN] <= s) { golpeN++; hay = true; } if (hay) salta(gritos[golpeN % 3]); }
     if (q !== toma) { toma = q; const cual = tomas[(q + 1) * 4 >= pulsos ? 7 : q % 7]; plano(cual, true, 1.2); if (q === 1) antes.className = ''; efectos.confeti(typeof cual === 'string' && cual.startsWith('jefe') ? PUESTO.clone().add(V(-1.5, 4.5, -3)) : V(X + 1, 5, typeof cual === 'string' ? 2 : z)); }
   }).finally(() => { compas = null; jefe.compas = ciudad.fiesta.pulso = null; });
   antes.className = ''; etiquetas = fuera; for (const a of autos.values()) a.g.userData.conductor.userData.expresion('feliz'); ambiente(); ordenar(); plano('principal', true); jefe.animo('feliz'); jefe.pose('panza'); await dir;
@@ -427,33 +437,37 @@ let golpe = 0; // zoom corto con cada pulso
 
 /* ---------- director: decide qué escena toca ---------- */
 async function atender(p) {
-  actual = p; ordenar(); huss(); const a = autos.get(p.id), motivo = p.motivo || 'Vengo con un regalo'; a.etiqueta.visible = false; const retrato = crearRetrato(p); retrato.position.set(0, 6.1, -0.7); retrato.visible = false; a.g.add(retrato); a.retrato = retrato; const azarU = numeroDe(p.id), generos = config.voces.persona, vozP = Math.max(0, generos.findIndex(v => v.genero === (esMujer(p.id) ? 'mujer' : 'hombre'))), tema = temaDe(motivo, frases), [cara, dibujo] = tema?.reaccion?.split(' ') || ['duda', '🤔'], triste = cara === 'triste';
-  const suyas = config.voces.espectador.flatMap((v, i) => v.genero === generos[vozP].genero ? [i] : []), vozU = 'espectador' + (suyas.length ? suyas[Math.floor(azarU / 2) % suyas.length] : azarU);
+  actual = p; ordenar(); huss(); const a = autos.get(p.id), motivo = p.motivo || 'Vengo con un regalo'; a.etiqueta.visible = false; const retrato = crearRetrato(p); retrato.position.set(0, 6.1, -0.7); retrato.visible = false; a.g.add(retrato); a.retrato = retrato; const [vozP, vozU] = vocesDe(p), tema = temaDe(motivo, frases), [cara, dibujo] = tema?.reaccion?.split(' ') || ['duda', '🤔'], triste = cara === 'triste';
   plano(azar(['principal', 'cercana', 'barrera']), Math.random() < 0.35); jefe.mirar(-0.55, 0.05); jefe.pose(azar(['taza', 'reloj', 'cruzado', 'quieto'])); jefe.animo(azar(['serio', 'aburrido', 'duda'])); ciudad.letrero('SIGUIENTE', '#5fe9ff');
   const f = $('#ficha'), s = $('#sello'); s.className = ''; f.classList.remove('libre'); ponerFoto(f.querySelector('.foto'), p); f.querySelector('header em').textContent = `N.º ${p.placa}`; f.querySelector('.datos b').textContent = arroba(p); const dm = f.querySelector('.datos span'); dm.textContent = `« ${motivo} »`; dm.className = motivo.length > 55 ? 'largo' : '';
-  for (let i = 0; i < 40 && a.g.position.z < Z - 0.5; i++) await esperar(100); if (Math.random() < config.probabilidadAyudante) { await opina('ayudanteLlama'); plano('principal', true); } else if (Math.random() < 0.5) correPipo(0.2, 2.9, azar(['piensa', 'saluda', 'pase', 'selfie']), 1.7); else hace(...azar([['silbato', 1.6], ['pase', 2.2]]));
+  // suena el HUS y el carrito avanza; mientras llega, Pipo lo llama o le hace señas
+  if (adorno(config.probabilidadAyudante)) { await esperar(700); await opina('ayudanteLlama'); plano('principal', true); } else if (adorno(0.4)) correPipo(0.2, 2.9, azar(['saluda', 'pase']), 0.8); else hace(...azar([['silbato', 1.1], ['pase', 1.3], ['saluda', 1.1]]));
+  for (let i = 0; i < 60 && a.g.position.z < Z - 0.5; i++) await esperar(60);
   f.classList.add('ver'); const u = a.g.userData, c = u.conductor.userData; u.gesto = 'pasaporte'; c.expresion('habla'); audio.efecto('papel');
-  await esperar(650); u.gesto = ''; u.saluda = 1.6; jefe.pose('leer'); jefe.animo('serio'); const deCerca = Math.random() < 0.5; if (deCerca) { plano('conductor', true); cam.vel = 1; retrato.visible = false; }
-  // mientras habla, el oficial reacciona al tema: se le cae la baba, se asusta, se enamora...
-  setTimeout(() => { if (actual !== p) return; jefe.gesto(cara, 2.6); hace(...({ sorpresa: ['susto', 1.7], risa: ['carcajada', 2.6], amor: ['corazon', 2.4], triste: ['llora', 2.6], enojado: ['uy', 2], asco: ['uy', 2], feliz: ['festeja', 2] }[cara] || ['piensa', 2.4])); if (cara === 'sorpresa') jefe.brinco(0.8); emote(dibujo, 1.3); audio.efecto('pop'); }, 900); if (deCerca && motivo.length > 22) setTimeout(() => { if (actual === p && hablando?.startsWith('espectador')) plano(azar(['jefe', 'duo']), true); }, 1500);
+  await respiro(480); u.gesto = ''; u.saluda = 1.2; jefe.pose('leer'); jefe.animo('serio'); plano('conductor', true); cam.vel = 1; retrato.visible = false; // la cámara va siempre con quien habla
+  // todos escuchan a quien habla; si se alarga, la cámara muestra al oficial oyendo
+  if (motivo.length > 45) setTimeout(() => { if (actual === p && hablando?.startsWith('espectador')) plano('duo', true); }, 2200);
   if (config.leerMotivoEnVoz) await decir(vozU, motivo, 'motivo'); else { const q = $('#subtitulo'); q.className = 'ver motivo'; q.querySelector('em').textContent = ''; q.querySelector('p').textContent = `« ${motivo} »`; await esperar(2200); q.className = ''; }
-  const forzado = forzados.shift(); let si = !forzado && (libres > 0 || siempreAprueba(motivo, frases) || siempreApruebaFrase(p.elegida?.si, frases) || Math.random() < probabilidad(config.probabilidadAprobar, humor, modo)); c.expresion('sorpresa'); let votada = false; if (libres > 0 && !forzado) libres--; if (pedirSalvar || (!si && !forzado && META && Math.random() < config.probabilidadSalvar)) { pedirSalvar = false; votada = true; f.classList.remove('ver'); si = await votar(p, u, c); f.classList.add('ver'); u.gesto = ''; }
-  if (!votada && Math.random() < 0.3) { plano('jefe', true); jefe.animo('duda'); jefe.pose('lupa'); jefe.mirar(-0.25, 0.12); audio.efecto('redoble'); await esperar(1100); } // suspenso
+  // cuando termina, reaccionan los dos a la vez: se asustan, se enamoran, se les cae la baba...
+  plano('duo', true); jefe.gesto(cara, 1.5); hace(...({ sorpresa: ['susto', 1], risa: ['panza', 1], amor: ['corazon', 1.1], triste: ['llora', 1.2], enojado: ['uy', 1], asco: ['uy', 1], feliz: ['festeja', 0.95] }[cara] || ['piensa', 1])); if (cara === 'sorpresa') jefe.brinco(0.8); emote(dibujo, 1.3); audio.efecto('pop'); await esperar(700);
+  const forzado = forzados.shift(); let si = !forzado && (libres > 0 || siempreAprueba(motivo, frases) || siempreApruebaFrase(p.elegida?.si, frases) || Math.random() < probabilidad(config.probabilidadAprobar, humor, modo)); c.expresion('sorpresa'); let votada = false; if (libres > 0 && !forzado) libres--; if (pedirSalvar || (!si && !forzado && META && adorno(config.probabilidadSalvar))) { pedirSalvar = false; votada = true; f.classList.remove('ver'); si = await votar(p, u, c); f.classList.add('ver'); u.gesto = ''; }
+  if (!votada && adorno(0.25)) { plano('jefe', true); jefe.animo('duda'); jefe.pose('lupa'); jefe.mirar(-0.25, 0.12); audio.efecto('redoble'); await esperar(900); } // suspenso
   const listo = !si && config.gafasDelJefe && Math.random() < 0.3;
-  plano(azar(['jefe', 'jefe', 'jefeBajo']), true); jefe.pose(si ? 'hablar' : 'dedo'); jefe.mirar(-0.15); jefe.gesto('', 0); jefe.animo(triste ? 'triste' : si ? azar(['feliz', 'orgulloso', ['amor', 'risa'].includes(cara) ? cara : 'feliz']) : listo ? 'orgulloso' : 'enojado'); retrato.visible = false; await esperar(300);
-  const final = si ? 'pasa' : forzado || elegirFinal(motivo, frases);
-  await decir('jefe', votada ? azar(si ? frases.salvado : frases.noSalvado) : p.elegida?.[si ? 'si' : 'no'] || fraseVeredicto(motivo, si, frases)); if (listo) { jefe.gafas = true; jefe.pose('cruzado'); audio.efecto('fallo'); await esperar(700); }
-  jefe.pose('selloArriba'); if (Math.random() < 0.4) hace('sello', 1.6); if (!si && !listo) { jefe.animo('furioso'); echarHumo(); perro.userData.sentir('ladra', reloj, 1); grito(); } await esperar(420); jefe.pose('selloAbajo'); audio.efecto('mazo'); await esperar(110);
-  s.textContent = si ? 'APROBADO' : 'RECHAZADO'; s.className = `ver ${si ? 'si' : 'no'}`; audio.efecto('sello'); efectos.temblor = si ? 0.2 : 0.4; if (!si) setTimeout(() => audio.efecto('fallo'), 250); cuenta[si ? 'si' : 'no']++; hace(...(si ? ['festeja', 2.8] : azar([['uy', 2], ['llora', 2.4], ['carcajada', 2.6], ['burla', 2]]))); cambiarHumor(si ? -1 : -7); pintarCuenta(); ciudad.letrero(si ? '¡BIENVENIDO!' : 'RECHAZADO', si ? '#5cf08a' : '#ff4a3a'); if (!si) ciudad.alarma(2.5); if (!si && !listo && Math.random() < 0.5) { await esperar(250); plano('duo', true); } await esperar(750); jefe.gafas = false;
-  plano('principal', true); jefe.mirar(-0.6); jefe.pose(si ? (triste ? 'hablar' : azar(['senalar', 'celebrar'])) : 'cruzado'); jefe.animo(triste ? 'triste' : si ? 'feliz' : 'risa'); c.expresion(si ? 'habla' : azar(['triste', 'enojado', 'sorpresa'])); u.gesto = si ? (triste ? '' : 'festeja') : azar(['reclama', 'llora']); const reaccion = decir('persona' + vozP, azar(si ? frases.personaSi : frases.personaNo), 'persona'); if (!si) await reaccion;
+  plano(azar(['jefe', 'jefe', 'jefeBajo']), true); jefe.pose(si ? 'hablar' : 'dedo'); jefe.mirar(-0.15); jefe.gesto('', 0); jefe.animo(triste ? 'triste' : si ? azar(['feliz', 'orgulloso', ['amor', 'risa'].includes(cara) ? cara : 'feliz']) : listo ? 'orgulloso' : 'enojado'); retrato.visible = false; await esperar(120);
+  let final = si ? 'pasa' : forzado || elegirFinal(motivo, frases); if (!si && !forzado && ['carcel', 'banos'].includes(final) && Math.random() < prisa() * 0.6) final = azar(['guante', 'animal']); // con mucha cola, un final corto
+  await decir('jefe', votada ? azar(si ? frases.salvado : frases.noSalvado) : p.elegida?.[si ? 'si' : 'no'] || fraseVeredicto(motivo, si, frases)); if (listo) { jefe.gafas = true; jefe.pose('cruzado'); audio.efecto('fallo'); await esperar(600); }
+  jefe.pose('selloArriba'); if (!si && !listo) { jefe.animo('furioso'); echarHumo(); perro.userData.sentir('ladra', reloj, 1); grito(); } await esperar(340); jefe.pose('selloAbajo'); audio.efecto('mazo'); await esperar(110);
+  s.textContent = si ? 'APROBADO' : 'RECHAZADO'; s.className = `ver ${si ? 'si' : 'no'}`; audio.efecto('sello'); efectos.temblor = si ? 0.2 : 0.4; if (!si) setTimeout(() => audio.efecto('fallo'), 250); cuenta[si ? 'si' : 'no']++; hace(...(si ? ['festeja', 0.95] : azar([['uy', 1], ['llora', 1.1], ['panza', 1], ['burla', 1]]))); cambiarHumor(si ? -1 : -7); pintarCuenta(); ciudad.letrero(si ? '¡BIENVENIDO!' : 'RECHAZADO', si ? '#5cf08a' : '#ff4a3a'); if (!si) ciudad.alarma(2.5); if (!si && !listo && Math.random() < 0.5) { await esperar(200); plano('duo', true); } await respiro(800); jefe.gafas = false;
+  plano('conductor', true); // ahora habla la persona: se le ve la cara y los demás escuchan
+  jefe.mirar(-0.6); jefe.pose(si ? (triste ? 'hablar' : azar(['senalar', 'celebrar'])) : 'cruzado'); jefe.animo(triste ? 'triste' : si ? 'feliz' : 'risa'); c.expresion(si ? 'habla' : azar(['triste', 'enojado', 'sorpresa'])); u.gesto = si ? (triste ? '' : 'festeja') : azar(['reclama', 'llora']); const reaccion = decir(vozP, azar(si ? frases.personaSi : frases.personaNo), 'persona'); if (!si) await reaccion;
   if (si) {
-    c.expresion(triste ? 'feliz' : 'risa'); ciudad.barrera.abierta = 1; audio.efecto('aprobado'); if (!triste) { jefe.pose('baile'); franja(`🏙️ Nuevo vecino: ${p.nombre} · ${azar(frases.oficios)}`, 'vecino', 5); } if (!triste) { efectos.confeti(V(X, 3, 3)); equipo('feliz', reloj, 3); } await esperar(700); audio.efecto('motor'); a.libre = true; retrato.visible = true;
-    let v = 2; await animar(2.1, (k, dt) => { v += dt * 9; a.g.position.z += v * dt; a.g.position.x -= dt * k * 3.4; a.g.rotation.y = -k * 0.22; u.ruedas.forEach(r => { r.rotation.x += v * dt * 2; }); });
+    c.expresion(triste ? 'feliz' : 'risa'); ciudad.barrera.abierta = 1; audio.efecto('aprobado'); if (!triste) { jefe.pose('baile'); franja(`🏙️ Nuevo vecino: ${p.nombre} · ${azar(frases.oficios)}`, 'vecino', 5); efectos.confeti(V(X, 3, 3)); perro.userData.sentir('feliz', reloj, 2); } await esperar(850); plano('principal', true); hace('pase', 1.5); audio.efecto('motor'); a.libre = true; retrato.visible = true;
+    let v = 2; await animar(1.7, (k, dt) => { v += dt * 14; a.g.position.z += v * dt; a.g.position.x -= dt * k * 3.4; a.g.rotation.y = -k * 0.22; u.ruedas.forEach(r => { r.rotation.x += v * dt * 2; }); });
     ciudad.barrera.abierta = 0; await reaccion;
     const llueve = Object.entries(COMIDAS).find(([k]) => limpiar(motivo).includes(k)); if (/lluev|lluvia/.test(limpiar(motivo))) situaciones.push({ tipo: 'lluvia', que: llueve?.[1] });
-  } else { await RECHAZOS[final](p, a, c); if (Math.random() < 0.35) { plano(azar(['jefe', 'jefeBajo']), true); jefe.mirar(-0.1); jefe.animo('risa'); jefe.pose('panza'); emote('😂', 1.3); await decir('jefe', azar(frases.risa)); plano('principal', true); } }
+  } else { plano('principal', true); await RECHAZOS[final](p, a, c); if (adorno(0.25)) { plano(azar(['jefe', 'jefeBajo']), true); jefe.mirar(-0.1); jefe.animo('risa'); jefe.pose('panza'); emote('😂', 1.3); await decir('jefe', azar(frases.risa)); plano('principal', true); } }
   if (a.g.parent) quitar(a); if (autos.get(p.id) === a) autos.delete(p.id);
-  if (Math.random() < config.probabilidadAyudante) { jefe.pose('cruzado'); jefe.animo(si ? 'orgulloso' : 'duda'); await opina(si ? 'ayudanteSi' : 'ayudanteNo'); plano('principal', true); }
+  if (adorno(config.probabilidadAyudante * 0.7)) { jefe.pose('cruzado'); jefe.animo(si ? 'orgulloso' : 'duda'); await opina(si ? 'ayudanteSi' : 'ayudanteNo'); plano('principal', true); }
   actual = null; f.classList.remove('ver'); ciudad.letrero(NOCHE[modo][3], NOCHE[modo][4]); ordenar(); guardar();
 }
 async function destruir(u) {
@@ -470,12 +484,12 @@ async function destruir(u) {
   await esperar(1700); ambiente(); jefe.mirar(-0.4); jefe.pose(azar(['encoger', 'panza'])); jefe.animo('risa'); plano('principal', true); await decir('jefe', azar(frases.destruir)); escena.remove(crater); crater.material.map.dispose(); crater.material.dispose(); ordenar(); guardar(); plano('principal');
 }
 async function recorrido() {
-  $('#ficha').classList.remove('ver'); jefe.animo('orgulloso'); jefe.pose('lupa'); plano('fila', true, 1.5); const voz = decir('jefe', azar(frases.recorridoInicio)); await esperar(1100); $('#proximos').classList.add('ver');
-  const n = Math.min(5, fila.personas.length), t = $('#turno'); etiquetas = false; ordenar();
+  $('#ficha').classList.remove('ver'); jefe.animo('orgulloso'); jefe.pose('lupa'); plano('fila', true, 1.5); const voz = decir('jefe', azar(frases.recorridoInicio)); await esperar(900); $('#proximos').classList.add('ver');
+  const n = Math.min(4, fila.personas.length), t = $('#turno'); etiquetas = false; ordenar();
   for (let i = 0; i < n; i++) {
     const p = fila.personas[i], a = p && autos.get(p.id); if (!a) continue; const z = a.z;
     plano([V(X + 3.3, 3.8, z + 6.1), V(X + 0.1, 3.05, z - 0.6)], i === 0, 5); audio.efecto(i % 2 ? 'bocina' : '');
-    const c = a.g.userData.conductor.userData; c.expresion('sorpresa'); ponerFoto(t.querySelector('.foto'), p); t.querySelector('i').textContent = `#${i + 1}`; t.querySelector('b').textContent = p.nombre; await esperar(420); t.classList.add('ver'); c.expresion('risa'); a.g.userData.saluda = 1.6; await esperar(1500); t.classList.remove('ver'); c.expresion('feliz');
+    const c = a.g.userData.conductor.userData; c.expresion('sorpresa'); ponerFoto(t.querySelector('.foto'), p); t.querySelector('i').textContent = `#${i + 1}`; t.querySelector('b').textContent = p.nombre; await esperar(300); t.classList.add('ver'); c.expresion('risa'); a.g.userData.saluda = 1.4; await esperar(1150); t.classList.remove('ver'); c.expresion('feliz');
   }
   $('#proximos').classList.remove('ver'); etiquetas = true; ordenar(); await voz; plano('fila', false, 3); await decir('jefe', azar(frases.recorridoFin)); plano('principal', false, 2.4);
 }
@@ -492,7 +506,7 @@ async function toma() {
   $('#ficha').classList.remove('ver'); for (const x of autos.values()) x.g.userData.saluda = seg; if (Math.random() < 0.5) audio.efecto('bocina');
   const p = V(0, 0, 0), v = V(0, 0, 0); await animar(seg, k => { const q = k * k * (3 - 2 * k); p.lerpVectors(de[0], a[0], q); v.lerpVectors(de[1], a[1], q); plano([p.clone(), v.clone()], true); }); plano('principal', true);
 }
-async function animalCruza() { const t = azar(ANIMALES); soltarAnimal(t, 1.6, 7.3, -13, 0.5); plano('barrera', true, 1.5); await esperar(700); jefe.mirar(-0.4); jefe.animo('sorpresa'); jefe.brinco(); jefe.pose('cachetes'); perro.userData.sentir('ladra', reloj, 3); hace(...azar([['panico', 2.6], ['carcajada', 2.6], ['susto', 2]])); audio.efecto('ladrido'); await decir('jefe', azar([...frases.animal[t], ...frases.animal.general])); await esperar(900); plano('principal'); }
+async function animalCruza() { const t = azar(ANIMALES); soltarAnimal(t, 1.6, 7.3, -13, 0.5); plano('barrera', true, 1.5); await esperar(700); jefe.mirar(-0.4); jefe.animo('sorpresa'); jefe.brinco(); jefe.pose('cachetes'); perro.userData.sentir('ladra', reloj, 3); hace(...azar([['panico', 1.8], ['susto', 1.2]])); audio.efecto('ladrido'); await decir('jefe', azar([...frases.animal[t], ...frases.animal.general])); hace('carcajada', 1.5); await esperar(700); plano('principal'); }
 async function cambioAyudante() {
   if (ayudante && (Date.now() >= ayudante.hasta)) { plano('duo', true, 2); jefe.mirar(-0.9); jefe.pose('senalar'); jefe.animo('triste'); ayudante.m.userData.expresion('triste'); await decir('jefe', azar(frases.ayudanteSeVa)); ayudante.m.userData.expresion('habla'); await decir('ayudante', azar(frases.ayudanteResponde)); ayudante.sale = true; await esperar(2700); escena.remove(ayudante.m); liberar(ayudante.m); ayudante.e.userData.soltar(); ayudante = null; plano('principal'); }
   if (ayudante && esperaAyudante[0]?.id === ayudante.u.id) { esperaAyudante.shift(); ayudante.hasta += config.minutosAyudante * 60000; }
@@ -516,9 +530,9 @@ async function dirigir() {
     if (s?.tipo === 'toma') { await toma(); continue; }
     if (s?.tipo === 'recorrido' && fila.personas.length) { await recorrido(); continue; }
     if (gracias.length) { jefe.pose(azar(['hablar', 'celebrar'])); jefe.animo(azar(['amor', 'feliz', 'sorpresa'])); jefe.mirar(-0.1); const g = gracias.shift(); plano(azar(g.startsWith('graciasRosa') && fila.personas.length > 2 ? ['altura', 'principal'] : ['principal', 'cercana', 'duo'])); await decir('jefe', azar(frases[g])); }
-    if (casos >= config.casosEntreRecorridos) { casos = 0; if (fila.personas.length >= 2) { await recorrido(); if (++vueltas % 2 === 0) await podio(); continue; } }
+    if (casos >= config.casosEntreRecorridos + Math.round(prisa() * 3)) { casos = 0; if (fila.personas.length >= 2) { await recorrido(); if (++vueltas % 2 === 0) await podio(); continue; } }
     const p = fila.siguiente();
-    if (p) { casos++; ocio = 0; await atender(p); if (META && config.pedirLikesCada && ++sinPedir >= config.pedirLikesCada && !situaciones.some(s => s.tipo === 'premio')) { sinPedir = 0; await pedirLikes(); } if (config.bailarCadaPersonas && ++desdeBaile >= config.bailarCadaPersonas) pedirBaile(); if (Math.random() < 0.12) await animalCruza(); else if (casos < config.casosEntreRecorridos && Math.random() < config.probabilidadToma) await toma(); }
+    if (p) { casos++; ocio = 0; await atender(p); if (META && config.pedirLikesCada && ++sinPedir >= config.pedirLikesCada && !situaciones.some(s => s.tipo === 'premio')) { sinPedir = 0; await pedirLikes(); } if (config.bailarCadaPersonas && ++desdeBaile >= config.bailarCadaPersonas) pedirBaile(); if (adorno(0.12)) await animalCruza(); else if (casos < config.casosEntreRecorridos && adorno(config.probabilidadToma)) await toma(); }
     else { $('#ficha').classList.add('libre', 'ver'); $('#sello').className = ''; { const [q, n] = azar([['taza', 'feliz'], ['reloj', 'aburrido'], ['cruzado', 'aburrido'], ['baile', 'feliz'], ['lupa', 'duda'], ['encoger', 'duda']]); jefe.pose(q); jefe.animo(n); } jefe.mirar(Math.random() - 0.6); if (ocio++ % 6 === 0) { if (ocio % 12 > 6) { await opina('ayudanteRelleno'); plano('cercana', true); } else { plano(azar(['principal', 'cercana', 'jefeBajo', 'jefe', 'duo'])); jefe.pose('hablar'); await decir('jefe', azar(frases.relleno)); } } await esperar(2300); }
   } catch (e) { console.error(e); if (actual) { const a = autos.get(actual.id); if (a) { quitar(a); autos.delete(actual.id); } actual = null; } for (const q of ['#ficha', '#escaner', '#galaxia', '#podio', '#proximos', '#turno', '#salvar', '#mano']) $(q).classList.remove('ver'); jefe.grupo.position.copy(PUESTO); jefe.gafas = false; compas = null; salvando = null; jefe.compas = ciudad.fiesta.pulso = null; etiquetas = true; $('#cartel').className = ''; ambiente(); plano('principal', true); await esperar(500); }
 }

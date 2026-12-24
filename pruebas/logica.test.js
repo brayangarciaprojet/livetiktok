@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { elegirFinal, probabilidad, FINALES, Fila, filtrarMensaje, nombreSeguro, reglaRegalo, fraseVeredicto, siempreAprueba, temaDe } from '../public/js/logica.js';
+import { esMujer, generoDe } from '../public/js/nombres.js';
 import { golpes, recorte, tempo } from '../public/js/ritmo.js';
 import { ContadorRachas, normalizarUsuario } from '../servidor/tiktok.js';
 import { frasesFijas } from '../servidor/voz.js';
@@ -103,4 +104,13 @@ test('encuentra la velocidad y los golpes de un audio cualquiera', () => {
   for (const bpm of [100, 128, 150]) { const t = tempo(pista(14, Array.from({ length: 40 }, (_, i) => 0.3 + i * 60 / bpm)), sr); assert.ok(Math.abs(t.bpm - bpm) < 0.5, `${bpm}: ${t.bpm}`); assert.ok(Math.abs(t.desfase - 0.3) < 0.04, `${bpm}: ${t.desfase}`); }
   const g = golpes(pista(2, [0, 0.25, 0.5, 1]), sr); assert.equal(g.length, 4); assert.ok(Math.abs(g[3] - 1) < 0.03);
   const [a] = recorte(pista(3, [1.2, 2], 9), sr); assert.ok(Math.abs(a - 1.2) < 0.05);
+});
+
+test('adivina hombre o mujer por el nombre', () => {
+  for (const [g, lista] of [['mujer', ['Valeria', 'valeriaaaa 💕', '𝓥𝓪𝓵𝓮𝓻𝓲𝓪', 'ᴋɪᴀʀᴀ', 'María José', 'LuzMaria', 'La Chola', 'camilavirus']], ['hombre', ['José María', 'Diego Luna', 'jhon_perú', 'ElTigre', 'Marcoslive', 'papi rico']], ['', ['Pizza lover', 'user7283718', '💀', 'Alex', '']]])
+    for (const n of lista) assert.equal(generoDe(n), g, n);
+  assert.equal(generoDe('💀', 'soycamila22'), 'mujer');
+  assert.equal(esMujer({ id: '1', nombre: 'Valeria' }), true);
+  assert.equal(typeof esMujer({ id: '1', nombre: '💀' }), 'boolean'); // si no se sabe, siempre sale lo mismo para esa persona
+  assert.equal(esMujer({ id: '77', nombre: '💀' }), esMujer({ id: '77', nombre: 'x' }));
 });

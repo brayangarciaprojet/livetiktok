@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { fusionar } from './fusion.js';
 import { aro, azarSemilla, bloque, bloqueGeo, caja, capsula, cilindro, CROMO, esfera, geo, lienzo, mat, ORO, pieza, tubo } from './formas.js';
-import { esMujer } from './logica.js';
+import { numeroDe } from './logica.js';
 
 const PIEL = ['#f7d0aa', '#eab588', '#cf935f', '#ad6f43', '#84522f', '#fbe0c8'], SOMBRA_PIEL = { '#f7d0aa': '#eeb48a', '#eab588': '#dc9b6c', '#cf935f': '#b97a48', '#ad6f43': '#935a33', '#84522f': '#6d4124', '#fbe0c8': '#f3c4a6' };
 const PELO = ['#1b1614', '#5b3219', '#a24f20', '#e9702f', '#f0cb62', '#ff7fb6', '#3a2a1f', '#7d57d1', '#2f9fc4'];
@@ -102,7 +102,8 @@ const PEINADOS = {
   afro(c, p) { const m = bloque(0.86, 0.72, 0.62, 0.95, p, c, 0, 0.86, -0.22); m.castShadow = true; for (let i = 0; i < 9; i++) esfera(0.17, p, c, -0.48 + i * 0.12, 1.0 + Math.sin(i / 8 * Math.PI) * 0.13, 0.33); },
   cresta(c, p) { pieza(casquete(0.33, -0.05, 1.03), '#2a2320', c, 0, 0.55, -0.02); for (let i = 0; i < 7; i++) mechon(0.09, 0.3 - Math.abs(i - 2) * 0.02, 0.14, p, c, 0, 1.2 - Math.max(0, i - 3) * 0.13, 0.36 - i * 0.16, 0.2 - i * 0.24); },
   calvo(c, p) { pieza(geo('calva', () => bloqueGeo(A * 1.06, B * 1.06, C * 1.07, 0.85, q => { const s = Math.min(1, Math.max(0, (q.z + 0.02) / 0.16)); q.y = Math.max(-0.28 + s * 0.4, Math.min(0.14, q.y)); if (s > 0.6) q.multiplyScalar(0.9); }, 32)), p, c, 0, 0.55, 0); },
-  largo(c, p) { pieza(casquete(0.24, -0.3), p, c, 0, 0.55, -0.02); for (const l of [-1, 1]) { mechon(0.13, 0.56, 0.26, p, c, l * 0.56, 0.36, -0.06, 0, 0, l * 0.06); mechon(0.26, 0.14, 0.1, p, c, l * 0.26, 0.93, 0.43, 0.3, 0, l * -0.42); } mechon(0.54, 0.62, 0.17, p, c, 0, 0.26, -0.46); },
+  largo(c, p) { pieza(casquete(0.24, -0.3), p, c, 0, 0.55, -0.02); for (const l of [-1, 1]) mechon(0.26, 0.14, 0.1, p, c, l * 0.26, 0.93, 0.43, 0.3, 0, l * -0.42); PEINADOS.melena(c, p); },
+  melena(c, p) { for (const l of [-1, 1]) mechon(0.13, 0.56, 0.26, p, c, l * 0.56, 0.36, -0.06, 0, 0, l * 0.06); mechon(0.54, 0.62, 0.17, p, c, 0, 0.26, -0.46); }, // también sale por debajo de la gorra
   coleta(c, p, k) { pieza(casquete(0.25, -0.14), p, c, 0, 0.55, -0.02); for (let i = 0; i < 4; i++) mechon(0.17, 0.12, 0.09, p, c, -0.36 + i * 0.22, 0.91, 0.43, 0.35, 0, -0.45); esfera(0.15, k, c, 0.1, 1.17, -0.36); for (let i = 0; i < 4; i++) mechon(0.19 - i * 0.03, 0.2, 0.19 - i * 0.03, p, c, 0.2 + i * 0.14, 1.27 - i * i * 0.07, -0.52, 0, 0, -0.7); },
   monos(c, p, k) { pieza(casquete(0.25, -0.16), p, c, 0, 0.55, -0.02); for (const l of [-1, 1]) { esfera(0.27, p, c, l * 0.42, 1.17, -0.06); aro(0.16, 0.045, k, c, l * 0.37, 1.02, -0.06).rotation.set(Math.PI / 2, l * 0.5, 0); mechon(0.26, 0.12, 0.09, p, c, l * 0.24, 0.92, 0.43, 0.3, 0, l * -0.35); } },
   trenzas(c, p, k) { pieza(casquete(0.24, -0.16), p, c, 0, 0.55, -0.02); for (let i = 0; i < 6; i++) mechon(0.13, 0.13, 0.09, p, c, -0.42 + i * 0.168, 0.9, 0.42, 0.35); for (const l of [-1, 1]) { for (let i = 0; i < 4; i++) esfera(0.14 - i * 0.012, p, c, l * (0.6 + i * 0.03), 0.3 - i * 0.19, 0.04 + i * 0.03); esfera(0.08, k, c, l * 0.72, -0.44, 0.14); } },
@@ -138,7 +139,7 @@ function numeros(n) { if (!nums.has(n)) nums.set(n, new THREE.MeshStandardMateri
 
 /* ---------- persona ---------- */
 export function crearMuneco(id, op = {}) {
-  const r = azarSemilla(id), de = l => l[Math.floor(r() * l.length)], mujer = esMujer(id);
+  const r = azarSemilla(id), de = l => l[Math.floor(r() * l.length)], mujer = op.mujer ?? numeroDe(id) % 2 === 0;
   // Se sortea todo siempre en el mismo orden: así la persona es la misma con cualquier uniforme
   const s = { piel: de(PIEL), pelo: de(PELO), ropa: de(ROPA), n2: r(), ojos: de(OJOS), gafas: r(), tipo: de(mujer ? DE_MUJER : DE_HOMBRE), prenda: de(PRENDAS), barba: r(), extra: r(), numero: 1 + Math.floor(r() * 11) };
   const { piel, pelo, tipo } = s, ropa = op.ropa || s.ropa, otras = ROPA.filter(c => c !== ropa), ropa2 = otras[Math.floor(s.n2 * otras.length)], ceja = CEJA[pelo] || (pelo === '#1b1614' ? '#1b1614' : '#4a2c1a'), oscura = SOMBRA_PIEL[piel];
@@ -158,6 +159,7 @@ export function crearMuneco(id, op = {}) {
   const mOjos = pieza(calco('ojos', 0.94, 0.5, 0.08), ojos('feliz', s.ojos, mujer, ceja), cabeza, 0, 0.63, 0, false), mBoca = pieza(calco('boca', 0.5, 0.3125, -0.27), boca('sonrisa'), cabeza, 0, 0.28, 0, false);
   mOjos.receiveShadow = mBoca.receiveShadow = false;
   if (op.uniforme) { PEINADOS.base(cabeza, pelo); gorraOficial(cabeza, 1); } else PEINADOS[tipo](cabeza, tipo === 'calvo' ? '#3a2a1f' : pelo, tipo === 'gorra' || tipo === 'lana' ? ropa : ropa2, tipo === 'lana' ? '#ffffff' : ropa);
+  if (mujer && (op.uniforme || tipo === 'gorra' || tipo === 'paja')) PEINADOS.melena(cabeza, pelo);
   if (!mujer && s.barba < 0.42 && !op.uniforme) {
     if (s.barba < 0.16) { for (const l of [-1, 1]) mechon(0.15, 0.055, 0.06, pelo, cabeza, l * 0.12, 0.375, 0.5, 0, 0, l * -0.25); }
     else { for (const l of [-1, 1]) mechon(0.08, 0.27, 0.2, pelo, cabeza, l * 0.545, 0.27, 0.1); mechon(0.47, 0.12, 0.17, pelo, cabeza, 0, 0.03, 0.31); for (const l of [-1, 1]) mechon(0.14, 0.05, 0.05, pelo, cabeza, l * 0.12, 0.385, 0.5, 0, 0, l * -0.2); }

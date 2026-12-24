@@ -1,5 +1,6 @@
 // Autos descapotables de la fila, con equipaje de viaje. Todos dejan ver bien a quien maneja.
 import * as THREE from 'three';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fusionar } from './fusion.js';
 import { aro, azarSemilla, bloque, caja, capsula, cilindro, CROMO, esfera, geo, lienzo, luz, mat, pieza, sombraSuelo, tubo } from './formas.js';
 import { crearMuneco } from './gente.js';
@@ -7,12 +8,12 @@ import { crearMuneco } from './gente.js';
 const COLORES = ['#6d63ea', '#1fc4ab', '#f23c33', '#a045dd', '#ffc71f', '#2796f0', '#ff7a2b', '#7c9a3a', '#ff66a6', '#4bc35c', '#f3f1ea', '#23326b'];
 const RUEDAS = [[-1.3, 0.46], [1.32, 0.46]], NEGRO = '#17181f';
 // Perfil lateral con los huecos de las ruedas. alto(z) da la línea de arriba
-function perfil(z0, z1, puntos, base = 0.36, r = 0.58) {
+function perfil(z0, z1, puntos, base = 0.36, r = 0.62) {
   const s = new THREE.Shape(); s.moveTo(z0, base + 0.1);
   for (const [z, y] of RUEDAS) { const a = Math.asin((base - y) / r); s.lineTo(z - Math.cos(a) * r, base); s.absarc(z, y, r, Math.PI - a, a, true); }
   s.lineTo(z1, base); puntos.forEach(p => p.length === 2 ? s.lineTo(...p) : s.quadraticCurveTo(...p)); s.closePath(); return s;
 }
-const extruir = (k, forma, ancho, b) => geo(k, () => { const g = new THREE.ExtrudeGeometry(forma(), { depth: ancho - b * 2, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 3, curveSegments: 10 }); g.translate(0, 0, -(ancho - b * 2) / 2); g.rotateY(-Math.PI / 2); return g; });
+const extruir = (k, forma, ancho, b) => geo(k, () => { const g = new THREE.ExtrudeGeometry(forma(), { depth: ancho - b * 2, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 4, curveSegments: 10 }); g.translate(0, 0, -(ancho - b * 2) / 2); g.rotateY(-Math.PI / 2); return toCreasedNormals(g, 0.75); }); // bordes redondos y sin facetas
 const MODELOS = {
   // techo del capó, línea de puertas y cola: [z, y] o curva [cz, cy, z, y]
   clasico: { fondo: [[2.0, 0.62], [2.08, 1.02, 1.72, 1.16], [1.2, 1.3, 0.52, 1.3], [0.5, 1.0], [-1.5, 1.0], [-1.52, 1.27], [-1.85, 1.27, -2.0, 0.95]], lado: [[2.0, 0.62], [2.06, 1.0, 1.75, 1.1], [1.2, 1.24, 0.52, 1.27], [-0.4, 1.36, -1.3, 1.34], [-1.9, 1.3, -2.02, 0.95]] },
@@ -24,13 +25,13 @@ export function crearAuto(persona, siglas) {
   const r = azarSemilla(persona.id + 'auto'), g = new THREE.Group(), de = l => l[Math.floor(r() * l.length)];
   const color = de(COLORES), modelo = de(['clasico', 'clasico', 'todoterreno', 'deportivo']), taxi = color === '#ffc71f' && modelo === 'clasico', M = MODELOS[modelo], jeep = modelo === 'todoterreno', veloz = modelo === 'deportivo';
   const c = new THREE.Group(); g.add(c); const pintura = mat(color, { roughness: 0.2, metalness: 0.12 }), detalle = color === '#f3f1ea' ? '#d8322f' : '#fdfdf8';
-  pieza(extruir('fondo' + modelo, () => perfil(-2.02, 1.98, M.fondo), 1.98, 0.09), pintura, c);
-  const lado = extruir('lado' + modelo, () => perfil(-2.02, 1.98, M.lado), 0.24, 0.08); for (const l of [-1, 1]) pieza(lado, pintura, c, l * 1.03);
+  pieza(extruir('fondo' + modelo, () => perfil(-2.02, 1.98, M.fondo), 1.98, 0.13), pintura, c);
+  const lado = extruir('lado' + modelo, () => perfil(-2.02, 1.98, M.lado), 0.27, 0.12); for (const l of [-1, 1]) pieza(lado, pintura, c, l * 1.03);
   caja(1.7, 0.06, 1.95, '#33241f', c, 0, 1.1, -0.5, 0.02); caja(1.75, 0.34, 0.3, '#2a2c38', c, 0, 1.28, 0.42, 0.1); caja(0.5, 0.14, 0.05, luz('#7fe3ff', 0.7), c, 0.05, 1.38, 0.26, 0.02);
   // guardabarros, puertas y molduras
   for (const l of [-1, 1]) {
     for (const [z, y] of RUEDAS) { const a = aro(0.62, 0.075, jeep ? NEGRO : pintura, c, l * 1.12, y, z, Math.PI); a.rotation.y = Math.PI / 2; a.scale.z = 1.5; }
-    caja(0.03, 0.055, 2.05, jeep ? NEGRO : CROMO, c, l * 1.16, jeep ? 0.66 : 0.82, 0.0, 0.01); caja(0.022, 0.62, 0.03, '#23242c', c, l * 1.158, 1.0, 0.36, 0); caja(0.022, 0.62, 0.03, '#23242c', c, l * 1.158, 1.0, -0.78, 0); caja(0.05, 0.05, 0.24, CROMO, c, l * 1.17, 1.12, -0.6, 0.02);
+    caja(0.03, 0.055, 2.05, jeep ? NEGRO : CROMO, c, l * 1.178, jeep ? 0.66 : 0.82, 0.0, 0.01); caja(0.022, 0.62, 0.03, '#23242c', c, l * 1.166, 1.0, 0.36, 0); caja(0.022, 0.62, 0.03, '#23242c', c, l * 1.166, 1.0, -0.78, 0); caja(0.05, 0.05, 0.24, CROMO, c, l * 1.185, 1.12, -0.6, 0.02);
     const e = new THREE.Group(); e.position.set(l * 1.2, 1.5, 0.52); c.add(e); capsula(0.03, 0.12, NEGRO, e, -l * 0.05, -0.08, 0); bloque(0.15, 0.11, 0.07, 0.7, pintura, e, l * 0.07, 0.03, 0, 14); bloque(0.12, 0.085, 0.02, 0.7, mat('#cfe9fb', { roughness: 0.03, metalness: 0.9 }), e, l * 0.07, 0.03, -0.065, 14);
     // asientos
     bloque(0.4, 0.42, 0.14, 0.6, '#8d3a28', c, l * 0.47, 1.52, -1.27, 18); for (let i = -1; i < 2; i++) capsula(0.03, 0.42, '#a74a35', c, l * 0.47 + i * 0.18, 1.52, -1.14); bloque(0.2, 0.13, 0.1, 0.6, '#a74a35', c, l * 0.47, 2.0, -1.3, 14); bloque(0.42, 0.12, 0.4, 0.6, '#8d3a28', c, l * 0.47, 1.14, -0.85, 18);
@@ -41,7 +42,7 @@ export function crearAuto(persona, siglas) {
   }
   // parrilla, parachoques y capó
   if (jeep) { for (let i = 0; i < 7; i++) capsula(0.045, 0.34, '#101117', c, -0.42 + i * 0.14, 1.02, 2.12); caja(2.3, 0.24, 0.26, '#23252e', c, 0, 0.56, 2.14, 0.08); caja(2.2, 0.22, 0.22, '#23252e', c, 0, 0.56, -2.12, 0.08); for (const l of [-1, 1]) aro(0.09, 0.035, '#f23c33', c, l * 0.7, 0.56, 2.3); }
-  else { bloque(0.46, veloz ? 0.1 : 0.17, 0.06, 0.6, CROMO, c, 0, veloz ? 0.72 : 0.9, 2.02, 20); for (let i = 0; i < (veloz ? 2 : 4); i++) caja(0.8, 0.028, 0.04, '#12131a', c, 0, (veloz ? 0.69 : 0.8) + i * 0.065, 2.075, 0.01); for (const z of [2.1, -2.1]) { const p = capsula(0.115, 1.95, veloz ? pintura : CROMO, c, 0, 0.53, z); p.rotation.z = Math.PI / 2; } if (!veloz) for (const l of [-1, 1]) capsula(0.07, 0.2, CROMO, c, l * 0.52, 0.6, 2.19); }
+  else { bloque(0.46, veloz ? 0.1 : 0.17, 0.06, 0.6, CROMO, c, 0, veloz ? 0.72 : 0.9, 2.1, 20); for (let i = 0; i < (veloz ? 2 : 4); i++) caja(0.8, 0.028, 0.04, '#12131a', c, 0, (veloz ? 0.69 : 0.8) + i * 0.065, 2.155, 0.01); for (const z of [2.1, -2.1]) { const p = capsula(0.115, 1.95, veloz ? pintura : CROMO, c, 0, 0.53, z); p.rotation.z = Math.PI / 2; } if (!veloz) for (const l of [-1, 1]) capsula(0.07, 0.2, CROMO, c, l * 0.52, 0.6, 2.19); }
   const cap = bloque(0.62, 0.09, 0.62, 0.7, pintura, c, 0, veloz ? 1.13 : jeep ? 1.34 : 1.24, 1.12, 20); cap.rotation.x = veloz ? 0.22 : jeep ? 0.03 : 0.12;
   if (r() < 0.55 && !taxi) for (const l of [-1, 1]) { const t = caja(0.17, 0.03, 1.12, detalle, c, l * 0.2, veloz ? 1.2 : jeep ? 1.42 : 1.315, 1.12, 0.01); t.rotation.x = cap.rotation.x; } else esfera(0.07, CROMO, c, 0, veloz ? 1.1 : jeep ? 1.42 : 1.3, 1.62);
   if (veloz) { for (const l of [-1, 1]) caja(0.08, 0.34, 0.2, NEGRO, c, l * 0.72, 1.5, -1.85, 0.02); const a = bloque(1.12, 0.05, 0.24, 0.6, pintura, c, 0, 1.7, -1.88, 20); a.rotation.x = 0.12; }

@@ -10,7 +10,7 @@ const ROPA = ['#ffd23f', '#2f9be6', '#343a4a', '#f4f4ee', '#f0564a', '#2fb58c', 
 const OJOS = ['#2f8f4e', '#3a78dd', '#7a4a26', '#2ba3b3'], CEJA = { '#f0cb62': '#a97f28', '#e9702f': '#9c4316', '#a24f20': '#7a3814' };
 
 /* ---------- caras: dos calcomanías curvas (ojos y boca) ---------- */
-const A = 0.57, B = 0.54, C = 0.5, EX = 0.66; // medidas de la cabeza
+const A = 0.61, B = 0.56, C = 0.53, EX = 0.84; // medidas de la cabeza
 const frente = (x, y) => C * Math.max(0, 1 - Math.abs(x / A) ** (2 / EX) - Math.abs(y / B) ** (2 / EX)) ** (EX / 2);
 const calco = (clave, w, h, y0) => geo(clave, () => { const g = new THREE.PlaneGeometry(w, h, 14, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, frente(p.getX(i), p.getY(i) + y0) + 0.008); g.computeVertexNormals(); return g; });
 const caras = new Map();
@@ -85,14 +85,14 @@ function tela(tipo, c1, c2) {
 }
 const torsoGeo = uv => geo('torso' + uv, () => {
   const forma = q => { const k = 1 - Math.max(0, q.y) * 0.26 + Math.max(0, -q.y) * 0.06; q.x *= k; q.z *= k; };
-  if (!uv) return bloqueGeo(0.54, 0.56, 0.35, 0.62, forma);
-  const g = new THREE.SphereGeometry(1, 26, 20), p = g.attributes.position, t = g.attributes.uv, f = v => Math.sign(v) * Math.abs(v) ** 0.62, q = new THREE.Vector3();
-  for (let i = 0; i < p.count; i++) { q.set(f(p.getX(i)) * 0.54, f(p.getY(i)) * 0.56, f(p.getZ(i)) * 0.35); forma(q); p.setXYZ(i, q.x, q.y, q.z); t.setXY(i, q.x * 1.15 * (q.z < 0 ? -1 : 1), q.y * 1.15); }
+  if (!uv) return bloqueGeo(0.56, 0.57, 0.37, 0.74, forma, 26);
+  const g = new THREE.SphereGeometry(1, 26, 20), p = g.attributes.position, t = g.attributes.uv, f = v => Math.sign(v) * Math.abs(v) ** 0.74, q = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { q.set(f(p.getX(i)) * 0.56, f(p.getY(i)) * 0.57, f(p.getZ(i)) * 0.37); forma(q); p.setXYZ(i, q.x, q.y, q.z); t.setXY(i, q.x * 1.15 * (q.z < 0 ? -1 : 1), q.y * 1.15); }
   g.computeVertexNormals(); return g;
 });
 
 /* ---------- peinados y sombreros ---------- */
-const casquete = (alto, nuca, k = 1.09) => geo(`casco${alto},${nuca},${k}`, () => bloqueGeo(A * k, B * k, C * (k + 0.02), 0.7, q => { const s = Math.min(1, Math.max(0, (q.z + 0.12) / 0.3)); q.y = Math.max(q.y, nuca + (alto - nuca) * s); }, 32));
+const casquete = (alto, nuca, k = 1.09) => geo(`casco${alto},${nuca},${k}`, () => bloqueGeo(A * k, B * k, C * (k + 0.02), 0.86, q => { const s = Math.min(1, Math.max(0, (q.z + 0.12) / 0.3)); q.y = Math.max(q.y, nuca + (alto - nuca) * s); }, 32));
 const mechon = (a, b, c, color, p, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = bloque(a, b, c, 0.85, color, p, x, y, z, 12); m.rotation.set(rx, ry, rz); return m; };
 const PEINADOS = {
   corto(c, p) { pieza(casquete(0.27, -0.16), p, c, 0, 0.55, -0.02); for (let i = 0; i < 6; i++) mechon(0.13, 0.12, 0.09, p, c, -0.42 + i * 0.168, 0.9 + (i % 2) * 0.03, 0.42, 0.4, 0, 0.35); },
@@ -101,7 +101,7 @@ const PEINADOS = {
   rizado(c, p) { pieza(casquete(0.26, -0.2), p, c, 0, 0.55, -0.02); for (let i = 0; i < 26; i++) { const a = i * 2.4, y = 1 - i / 26 * 1.15, r = Math.sqrt(1 - Math.min(1, y * y)); const z = Math.sin(a) * r; if (z > 0.55 && y < 0.55) continue; esfera(0.16, p, c, Math.cos(a) * r * 0.55, 0.62 + y * 0.52, z * 0.5 - 0.02); } },
   afro(c, p) { const m = bloque(0.86, 0.72, 0.62, 0.95, p, c, 0, 0.86, -0.22); m.castShadow = true; for (let i = 0; i < 9; i++) esfera(0.17, p, c, -0.48 + i * 0.12, 1.0 + Math.sin(i / 8 * Math.PI) * 0.13, 0.33); },
   cresta(c, p) { pieza(casquete(0.33, -0.05, 1.03), '#2a2320', c, 0, 0.55, -0.02); for (let i = 0; i < 7; i++) mechon(0.09, 0.3 - Math.abs(i - 2) * 0.02, 0.14, p, c, 0, 1.2 - Math.max(0, i - 3) * 0.13, 0.36 - i * 0.16, 0.2 - i * 0.24); },
-  calvo(c, p) { pieza(geo('calva', () => bloqueGeo(A * 1.06, B * 1.06, C * 1.07, 0.68, q => { const s = Math.min(1, Math.max(0, (q.z + 0.02) / 0.16)); q.y = Math.max(-0.28 + s * 0.4, Math.min(0.14, q.y)); if (s > 0.6) q.multiplyScalar(0.9); }, 32)), p, c, 0, 0.55, 0); },
+  calvo(c, p) { pieza(geo('calva', () => bloqueGeo(A * 1.06, B * 1.06, C * 1.07, 0.85, q => { const s = Math.min(1, Math.max(0, (q.z + 0.02) / 0.16)); q.y = Math.max(-0.28 + s * 0.4, Math.min(0.14, q.y)); if (s > 0.6) q.multiplyScalar(0.9); }, 32)), p, c, 0, 0.55, 0); },
   largo(c, p) { pieza(casquete(0.24, -0.3), p, c, 0, 0.55, -0.02); for (const l of [-1, 1]) { mechon(0.13, 0.56, 0.26, p, c, l * 0.56, 0.36, -0.06, 0, 0, l * 0.06); mechon(0.26, 0.14, 0.1, p, c, l * 0.26, 0.93, 0.43, 0.3, 0, l * -0.42); } mechon(0.54, 0.62, 0.17, p, c, 0, 0.26, -0.46); },
   coleta(c, p, k) { pieza(casquete(0.25, -0.14), p, c, 0, 0.55, -0.02); for (let i = 0; i < 4; i++) mechon(0.17, 0.12, 0.09, p, c, -0.36 + i * 0.22, 0.91, 0.43, 0.35, 0, -0.45); esfera(0.15, k, c, 0.1, 1.17, -0.36); for (let i = 0; i < 4; i++) mechon(0.19 - i * 0.03, 0.2, 0.19 - i * 0.03, p, c, 0.2 + i * 0.14, 1.27 - i * i * 0.07, -0.52, 0, 0, -0.7); },
   monos(c, p, k) { pieza(casquete(0.25, -0.16), p, c, 0, 0.55, -0.02); for (const l of [-1, 1]) { esfera(0.27, p, c, l * 0.42, 1.17, -0.06); aro(0.16, 0.045, k, c, l * 0.37, 1.02, -0.06).rotation.set(Math.PI / 2, l * 0.5, 0); mechon(0.26, 0.12, 0.09, p, c, l * 0.24, 0.92, 0.43, 0.3, 0, l * -0.35); } },
@@ -153,8 +153,8 @@ export function crearMuneco(id, op = {}) {
   const cabeza = new THREE.Group(); cabeza.position.y = 1.08; torso.add(cabeza);
   bloque(A, B, C, EX, piel, cabeza, 0, 0.55, 0, 32);
   for (const l of [-1, 1]) { const o = esfera(0.13, piel, cabeza, l * 0.575, 0.52, -0.02); o.scale.set(0.5, 1.05, 0.8); esfera(0.07, oscura, cabeza, l * 0.615, 0.52, 0.03).scale.set(0.4, 1, 0.8); }
-  bloque(0.075, 0.06, 0.07, 0.95, oscura, cabeza, 0, 0.45, 0.52, 14);
-  const cachete = mat('#ff6f6f', { transparent: true, opacity: 0.24, depthWrite: false }); for (const l of [-1, 1]) { const m = esfera(0.12, cachete, cabeza, l * 0.36, 0.34, 0.415); m.scale.set(1, 0.7, 0.3); m.castShadow = false; }
+  bloque(0.092, 0.075, 0.085, 0.95, oscura, cabeza, 0, 0.45, 0.535, 14);
+  const cachete = mat('#ff6f6f', { transparent: true, opacity: 0.24, depthWrite: false }); for (const l of [-1, 1]) { const m = esfera(0.12, cachete, cabeza, l * 0.36, 0.34, 0.41); m.scale.set(1.1, 0.8, 0.3); m.rotation.y = l * 0.6; m.castShadow = false; }
   const mOjos = pieza(calco('ojos', 0.94, 0.5, 0.08), ojos('feliz', s.ojos, mujer, ceja), cabeza, 0, 0.63, 0, false), mBoca = pieza(calco('boca', 0.5, 0.3125, -0.27), boca('sonrisa'), cabeza, 0, 0.28, 0, false);
   mOjos.receiveShadow = mBoca.receiveShadow = false;
   if (op.uniforme) { PEINADOS.base(cabeza, pelo); gorraOficial(cabeza, 1); } else PEINADOS[tipo](cabeza, tipo === 'calvo' ? '#3a2a1f' : pelo, tipo === 'gorra' || tipo === 'lana' ? ropa : ropa2, tipo === 'lana' ? '#ffffff' : ropa);

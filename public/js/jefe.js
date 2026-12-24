@@ -5,13 +5,13 @@ import { aro, bloque, bloqueGeo, caja, capsula, cilindro, CROMO, esfera, geo, li
 import { gorraOficial } from './gente.js';
 
 /* ---------- boca que se deforma ---------- */
-function crearBoca(padre) {
+export function crearBoca(padre, tono = '#c8604f') {
   const N = 20, L = 7, g = new THREE.Group(); padre.add(g);
   const cinta = color => { const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 6), 3)); const x = []; for (let i = 0; i < N - 1; i++) x.push(i * 2 + 1, i * 2 + 3, i * 2, i * 2, i * 2 + 3, i * 2 + 2); b.setIndex(x); const m = new THREE.Mesh(b, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })); m.frustumCulled = false; g.add(m); return m; };
   const hueco = cinta('#4a0d15'), lengua = cinta('#e8606c'), dientes = cinta('#fffdf6'), linea = cinta('#8d8578');
   const M = N * 2 - 2, b = new THREE.BufferGeometry(), pos = new Float32Array(M * L * 3), nor = new Float32Array(M * L * 3), x = [];
-  for (let i = 0; i < M; i++) for (let j = 0; j < L; j++) { const a = i * L + j, c = i * L + (j + 1) % L, d = ((i + 1) % M) * L + j, e = ((i + 1) % M) * L + (j + 1) % L; x.push(a, d, c, c, d, e); }
-  b.setAttribute('position', new THREE.BufferAttribute(pos, 3)); b.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); b.setIndex(x); const labio = new THREE.Mesh(b, mat('#c8604f', { roughness: 0.42 })); labio.frustumCulled = false; g.add(labio);
+  for (let i = 0; i < M; i++) for (let j = 0; j < L; j++) { const a = i * L + j, c = i * L + (j + 1) % L, d = ((i + 1) % M) * L + j, e = ((i + 1) % M) * L + (j + 1) % L; x.push(a, c, d, c, e, d); }
+  b.setAttribute('position', new THREE.BufferAttribute(pos, 3)); b.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); b.setIndex(x); const labio = new THREE.Mesh(b, mat(tono, { roughness: 0.42 })); labio.frustumCulled = false; g.add(labio);
   const sube = [], baja = [];
   const llenar = (m, f, dz) => { const p = m.geometry.attributes.position; for (let i = 0; i < N; i++) { const [px, y1, y2] = f(i); p.setXYZ(i * 2, px, y1, dz - px * px * 0.62); p.setXYZ(i * 2 + 1, px, y2, dz - px * px * 0.62); } p.needsUpdate = true; };
   // abre 0-1 · sonrisa -1 a 1 · redondo 0-1 (boca en O) · apretados 0-1 (enseña los dientes)

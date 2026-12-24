@@ -34,6 +34,13 @@ export function bloqueGeo(a, b, c, ex, deformar, n = 22) {
 }
 export const bloque = (a, b, c, ex, color, padre, x, y, z, n) => pieza(geo(`b${a},${b},${c},${ex},${n}`, () => bloqueGeo(a, b, c, ex, null, n)), color, padre, x, y, z);
 
+// Tela o capa: f(u, v) con u y v de 0 a 1 devuelve el punto; sale una malla lisa
+export function superficie(f, nu, nv) {
+  const g = new THREE.BufferGeometry(), p = new Float32Array((nu + 1) * (nv + 1) * 3), uv = [], x = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { f(i / nu, j / nv).toArray(p, (j * (nu + 1) + i) * 3); uv.push(i / nu, 1 - j / nv); }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; x.push(a, c, b, b, c, d); }
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(x); g.computeVertexNormals(); return g;
+}
+
 export function lienzo(w, h, dibujar) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; dibujar(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;

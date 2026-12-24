@@ -71,11 +71,11 @@ export class Audio3 {
     const minimo = 900 + texto.length * 58;
     if (this.activo) try {
       const { audio, k } = await this.cargar(rol, texto);
-      const o = this.origen = this.ctx.createBufferSource(); o.buffer = audio; o.playbackRate.value = k; o.connect(this.voz); alEmpezar();
+      const o = this.origen = this.ctx.createBufferSource(); o.buffer = audio; o.playbackRate.value = k; o.connect(this.voz); alEmpezar(audio.duration / k);
       const fin = new Promise(r => { o.onended = r; }); o.start();
       await Promise.race([fin, esperar(audio.duration * 1000 / k + 800)]); return;
     } catch { /* se usa el respaldo */ }
-    alEmpezar(); this.simulada = true;
+    alEmpezar(minimo / 1000); this.simulada = true;
     try {
       const voces = this.activo ? (globalThis.speechSynthesis?.getVoices() || []).filter(v => v.lang.startsWith('es')) : [];
       if (!voces.length) return void await esperar(minimo);
@@ -99,6 +99,9 @@ export class Audio3 {
       golpe: () => { this.ruido(0.22, 1800, 1.2); this.tono(190, 45, 0.3, 'square', 0.6); this.tono(300, 1500, 0.7, 'sine', 0.25, 0.1); },
       escaner: () => [0, 0.25, 0.5, 0.75].forEach(c => this.tono(1500, 1500, 0.07, 'sine', 0.2, c)),
       fallo: () => [[311, 294], [294, 277], [277, 262], [262, 175]].forEach(([a, b], i) => { this.tono(a, b, i === 3 ? 0.85 : 0.24, 'sawtooth', 0.17, i * 0.27); this.tono(a * 1.005, b, i === 3 ? 0.85 : 0.24, 'square', 0.06, i * 0.27); }),
+      silbato: () => { for (let i = 0; i < 9; i++) this.tono(i % 2 ? 2350 : 2620, i % 2 ? 2620 : 2350, 0.045, 'triangle', 0.16, i * 0.042); },
+      beso: () => { this.tono(700, 2100, 0.13, 'sine', 0.22); this.ruido(0.05, 5000, 0.2, 0.1); },
+      foto: () => { this.ruido(0.05, 7000, 0.7); this.ruido(0.07, 5000, 0.5, 0.09); },
       tic: () => this.tono(1250, 1100, 0.05, 'square', 0.12),
       error: () => [0, 0.22].forEach(c => this.tono(160, 150, 0.18, 'sawtooth', 0.4, c)),
       burbujas: () => { for (let i = 0; i < 9; i++) this.tono(400 + Math.random() * 500, 1100 + Math.random() * 500, 0.09, 'sine', 0.16, i * 0.13); },

@@ -55,7 +55,7 @@ const POSES = {
 const PUNOS = { dedo: 'I', tap: 'I', senalar: 'I', selloArriba: 'A', selloAbajo: 'A', puno: 'B', baile: 'B', cruzado: '', taza: 'A', lupa: 'A' };
 
 // aspecto: "sueter" (pelo gris peinado, sin gorra, suéter azul con cierre), "canoso" (uniforme, barba gris) o "bigotes" (uniforme, moreno)
-export function crearJefe(aspecto = 'sueter') {
+export function crearJefe(aspecto = 'sueter', nombre = '') {
   const canas = aspecto !== 'bigotes', civil = canas && aspecto !== 'canoso', TELA = mat('#24304f', { roughness: 0.95 }), TELA2 = mat('#1b2540', { roughness: 0.95 });
   const colorPiel = new THREE.Color('#eba983'), colorFuria = new THREE.Color('#e8432f'), PIEL = new THREE.MeshStandardMaterial({ color: colorPiel, roughness: 0.5 }), NARIZ = new THREE.MeshStandardMaterial({ color: '#e08e6c', roughness: 0.45 });
   const CAMISA = civil ? TELA : '#d9e6f6', AZUL = civil ? mat('#4d74a8', { roughness: 0.9 }) : '#1b2b66', PELO = canas ? '#a9b0ba' : '#3a241a', PELO2 = canas ? '#dfe4ea' : '#4f3223', CEJA = civil ? '#54433a' : canas ? '#4b3b34' : PELO, CEJA2 = canas ? '#6a564c' : PELO2, g = new THREE.Group();
@@ -84,6 +84,7 @@ export function crearJefe(aspecto = 'sueter') {
       const v = [[l * 0.34, 1.7, 0.6], [l * 0.21, 1.52, 0.73], alza(l * 0.085, 1.34, 0.095), alza(0, 1.13, 0.07)]; tuboVariable(v, () => 0.02, BRONCE, cuerpo, 26, 6);
       const c = new THREE.CatmullRomCurve3(v.map(p => new THREE.Vector3(...p))); for (let i = 0; i < 17; i++) { const p = c.getPointAt(i / 17), d = caja(0.05, 0.016, 0.03, '#d3b06c', cuerpo, p.x - l * 0.012, p.y, p.z + 0.012, 0.005); d.castShadow = false; }
     }
+    if (nombre) sobre(pieza(new THREE.PlaneGeometry(0.52, 0.17), new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.8, map: lienzo(320, 104, x => { x.font = 'italic 900 62px "Arial Black",Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 9; x.lineJoin = 'round'; x.strokeStyle = '#8f1220'; x.strokeText(nombre, 160, 54, 300); x.fillStyle = '#ff4a55'; x.fillText(nombre, 160, 54, 300); }) }), cuerpo, 0, 0, 0, false), -0.5, 1.32, 0.03);
     sobre(caja(0.075, 0.09, 0.05, BRONCE, cuerpo, 0, 0, 0, 0.02), 0, 1.11, 0.07); const t = sobre(aro(0.045, 0.014, BRONCE, cuerpo, 0, 0, 0), 0, 1.02, 0.075); t.scale.y = 1.5;
     pieza(bloqueGeo(0.965, 0.17, 0.68, 0.64, q => { const f = 1 + Math.sin(Math.atan2(q.x, q.z) * 44) * 0.008; q.x *= f; q.z *= f; }, 120), TELA2, cuerpo, 0, 0.06, 0.04);
   }

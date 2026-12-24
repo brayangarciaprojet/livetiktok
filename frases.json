@@ -519,6 +519,44 @@
   "graciasPrimero": ["¡Abran paso! Este viene directo al frente.", "Regalo de lujo. Primero en la fila.", "¡Atención! Pasajero importante. ¡Todos a un lado!", "¡Al frente! Así se viaja en primera clase.", "¿Hacer cola? Este no sabe qué es eso. ¡Adelante!"],
   "destruir": ["Adiós a la fila. Qué paz.", "Se acabó la fila. Hoy salgo temprano.", "¡Fila limpia! Alguien tráigame una escoba."],
   "ayudanteLlega": ["Tenemos ayudante nuevo. ¡Ponte la gorra!", "¡Refuerzos! Bienvenido, colega. No toques mi café."],
+  "ayudanteSi": [
+    "¡Ese me cayó bien, jefe! ¡Otro igualito!",
+    "¡Bienvenido! Los baños están al fondo, y están sucios.",
+    "¡Jefe, hoy está usted muy bueno! ¿Se siente bien?",
+    "Yo también lo dejaba pasar. Bueno, yo dejo pasar a todos.",
+    "¡Eso! ¡Más vecinos! ¡Más gente para la fiesta!",
+    "¡Pasó! ¡Y yo que había apostado que no!",
+    "¿Vio la cara que puso? ¡Casi lloro, jefe!",
+    "¡Uno adentro! ¡Que siga la fiesta!"
+  ],
+  "ayudanteNo": [
+    "¡Uy! ¡Eso dolió hasta acá, jefe!",
+    "¡Pobrecito! Bueno, ya. ¡El siguiente!",
+    "Jefe, un día de estos nos van a denunciar.",
+    "¡Yo le dije que trajera un mejor motivo!",
+    "¿Y si lo dejamos volver mañana? ¿No? Bueno.",
+    "¡Tranquilo, amigo! ¡Escribe otro motivo y vuelves!",
+    "¡Qué carácter, jefe! Tome agüita.",
+    "Ese ya no vuelve. ¡Ah, mira, ya está en la cola!"
+  ],
+  "ayudanteLikes": [
+    "¡Oigan! ¡Tap, tap, tap! ¡Que mi jefe anda de mal humor!",
+    "¡Si llenan la barra, yo bailo! ¡Lo prometo!",
+    "¡Corazones, corazones! ¡Yo como de eso!",
+    "¡Toquen la pantalla, que ya casi hay premio!",
+    "¡A ver quién toca más rápido! ¡Yo voy ganando!",
+    "¡Un corazoncito para el ayudante! ¡Uno solito!"
+  ],
+  "ayudanteRelleno": [
+    "Jefe, ¿ya es hora de almorzar? ¿Y ahora? ¿Y ahora?",
+    "¡Escriban a qué vienen! ¡Es gratis y yo me aburro!",
+    "Jefe, no hay nadie. ¿Jugamos a las escondidas?",
+    "Una rosita y avanzan un puesto. ¡Yo les aviso nomás!",
+    "Jefe, ¿usted alguna vez sonríe con los dientes?",
+    "¡Pasen, pasen! ¡El jefe no muerde! Yo sí, pero poquito.",
+    "Yo aquí mando un poquito. Muy poquito. Casi nada.",
+    "¡Compartan el live, que quiero ser famoso!"
+  ],
   "ayudanteResponde": ["¡A la orden, jefe! ¿Dónde está el café?", "¡Mucho! Me he ganado un café imaginario."],
   "ayudanteSeVa": ["Hora de fichar la salida, ayudante. Espero que te gustara la oficina."],
   "recorridoInicio": ["Cinco historias nuevas nos esperan.", "Veamos quién viene en la fila.", "A ver, ¿qué caras tenemos hoy en la fila?", "Voy a revisar la cola. ¡Todos derechitos!"],

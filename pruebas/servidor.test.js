@@ -81,8 +81,8 @@ test('la IA solo elige frases ya grabadas y, si falla, no molesta', async () => 
 
 test('ElevenLabs graba todo lo del oficial, sin pasar de los créditos previstos', () => {
   const leer = n => JSON.parse(readFileSync(new URL('../' + n, import.meta.url), 'utf8')), frases = leer('frases.json'), pagadas = frasesPagadas(frases, leer('config.json').frasesElevenLabs);
-  const suyas = frasesFijas(frases).filter(([rol]) => rol !== 'ayudante'); assert.ok(suyas.every(([, f]) => pagadas.has(f)));
-  assert.ok(suyas.reduce((n, [, f]) => n + f.length, 0) < 24000);
+  const suyas = frasesFijas(frases); assert.ok(suyas.some(([rol, f]) => rol === 'ayudante' && f === frases.ayudanteNo[0])); assert.ok(suyas.every(([, f]) => pagadas.has(f)));
+  assert.ok(suyas.reduce((n, [, f]) => n + f.length, 0) < 26000);
   assert.deepEqual([...frasesPagadas({ risa: ['ja'], baile: ['a'] }, ['risa'])], ['ja']);
 });
 

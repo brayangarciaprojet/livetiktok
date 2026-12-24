@@ -81,7 +81,7 @@ test('el humor del oficial cambia la suerte, sin pasarse', () => {
 test('cada tema tiene su reacción y hay frases para cada momento', () => {
   const animos = readFileSync(new URL('../public/js/jefe.js', import.meta.url), 'utf8');
   for (const t of frases.porTema) { const [animo, emoji] = t.reaccion.split(' '); assert.ok(emoji && new RegExp(`\\b${animo}: `).test(animos), t.reaccion); }
-  for (const g of ['risa', 'horaFeliz', 'modoFuria', 'furiaPasa', 'baile', 'oficios', 'pideLikes', 'salvar', 'salvado', 'noSalvado', 'barreraLibre']) assert.ok(frases[g].length, g);
+  for (const g of ['risa', 'horaFeliz', 'modoFuria', 'furiaPasa', 'baile', 'oficios', 'pideLikes', 'salvar', 'salvado', 'noSalvado', 'barreraLibre', 'ayudanteSi', 'ayudanteNo', 'ayudanteLikes', 'ayudanteRelleno']) assert.ok(frases[g].length, g);
   assert.ok(config.premiosPorLikes.every(p => ['baile', 'lluvia', 'libres', 'feliz'].includes(p)));
   assert.ok(config.premiosPorLikes.every((p, i) => (p === 'baile') === (i % 2 === 1)) && config.likesPorPremio === 250); // baile cada 500
 });

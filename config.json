@@ -21,6 +21,8 @@
 
   "calidad": "auto",
   "oficial": "sueter",
+  "nombreOficial": "DON RIGO",
+  "probabilidadAyudante": 0.3,
   "likesPorPremio": 250,
   "premiosPorLikes": ["lluvia", "baile", "libres", "baile", "feliz", "baile"],
   "pasesLibres": 3,
@@ -35,7 +37,7 @@
 
   "voces": {
     "jefe": { "elevenlabs": "", "voz": "es-MX-JorgeNeural", "velocidad": "+8%", "tono": "-18Hz" },
-    "ayudante": { "voz": "es-MX-JorgeNeural", "velocidad": "+14%", "tono": "+60Hz", "actuada": true, "deforma": 1.4 },
+    "ayudante": { "elevenlabs": "", "voz": "es-MX-JorgeNeural", "velocidad": "+14%", "tono": "+60Hz", "actuada": true, "deforma": 1.4 },
     "persona": [
       { "genero": "mujer", "elevenlabs": "", "voz": "es-AR-ElenaNeural", "velocidad": "+14%", "tono": "+50Hz", "actuada": true },
       { "genero": "hombre", "elevenlabs": "", "voz": "es-MX-JorgeNeural", "velocidad": "+14%", "tono": "+50Hz", "actuada": true, "deforma": 1.15 }

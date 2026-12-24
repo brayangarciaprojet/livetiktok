@@ -117,8 +117,8 @@ export function leerClave(raiz, nombre) {
   try { return readFileSync(path.join(raiz, `clave-${nombre}.txt`), 'utf8').trim(); } catch { return ''; }
 }
 
-// Solo los grupos de frases.json nombrados en "frasesElevenLabs" gastan créditos; el resto usa la voz gratis
-export const frasesPagadas = (frases, grupos = []) => new Set(frasesFijas(Object.fromEntries(grupos.filter(g => Object.hasOwn(frases, g)).map(g => [g, frases[g]]))).map(f => f[1]));
+// "frasesElevenLabs": ["todas"], o solo algunos grupos de frases.json. Lo que escribe el chat nunca gasta créditos
+export const frasesPagadas = (frases, grupos = []) => new Set(frasesFijas(Object.fromEntries((grupos.includes('todas') ? Object.keys(frases) : grupos).filter(g => Object.hasOwn(frases, g)).map(g => [g, frases[g]]))).map(f => f[1]));
 
 // Todas las frases fijas con el rol que las dice
 export function frasesFijas(frases) {

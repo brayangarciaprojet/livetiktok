@@ -2,6 +2,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { readFileSync, writeFileSync, mkdirSync, createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
+import { Sonidos } from './sonidos.js';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { ConexionTikTok } from './tiktok.js';
@@ -12,6 +13,7 @@ const RAIZ = fileURLToPath(new URL('../', import.meta.url));
 const DATOS = path.join(RAIZ, 'datos');
 const AJUSTES = path.join(DATOS, 'ajustes.json');
 mkdirSync(DATOS, { recursive: true });
+const sonidos = new Sonidos(path.join(RAIZ, 'mis-sonidos'));
 const leer = n => JSON.parse(readFileSync(path.join(RAIZ, n), 'utf8'));
 const config = leer('config.json');
 const PUERTO = Number(process.env.PORT || config.puerto);
@@ -20,7 +22,7 @@ try { ajustes = JSON.parse(readFileSync(AJUSTES, 'utf8')); } catch { /* primera 
 
 const voces = new Voces(DATOS, config.voces, { clave: leerClave(RAIZ, 'elevenlabs'), grabadas: path.join(RAIZ, 'grabadas'), frases: frasesPagadas(leer('frases.json'), config.frasesElevenLabs) });
 const ia = new Elegidor({ clave: leerClave(RAIZ, 'gemini'), modelo: config.modeloIA, frases: leer('frases.json') });
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml' };
 // Solo se descargan fotos desde los servidores de imágenes de TikTok
 export const HOST_FOTO = /(^|\.)(tiktokcdn(-[a-z]+)?|ttwstatic|ibyteimg|byteimg)\.com$/;
 
@@ -61,6 +63,13 @@ const servidor = http.createServer((req, res) => {
   if (p === '/frases.json') return archivo(res, RAIZ, 'frases.json');
   if (p === '/foto') return foto(res, u.searchParams.get('url') || '');
   if (p === '/voz') return voz(res, u.searchParams.get('rol'), u.searchParams.get('texto'));
+  if (p === '/sonidos.json') return res.writeHead(200, { 'content-type': TIPOS['.json'], 'cache-control': 'no-store' }).end(JSON.stringify(sonidos.lista()));
+  const suyo = /^\/sonidos\/(fondo|cambio|baile)$/.exec(p);
+  if (suyo && ['POST', 'PUT', 'DELETE'].includes(req.method)) {
+    if (!req.headers.origin || !origenLocal(req.headers.origin)) return res.writeHead(403).end(); // solo el panel de esta PC
+    return sonidos.atender(req, suyo[1], u.searchParams).then(() => { emitir({ tipo: 'sonidos' }); res.writeHead(204).end(); }, e => res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8', connection: 'close' }).end(e.message));
+  }
+  if (p.startsWith('/sonidos/')) return archivo(res, sonidos.carpeta, p.slice(9));
   if (p.startsWith('/three/')) return archivo(res, path.join(RAIZ, 'node_modules/three/'), p.slice(7));
   archivo(res, path.join(RAIZ, 'public/'), p === '/' ? 'index.html' : p === '/panel' ? 'panel.html' : p);
 });

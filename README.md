@@ -34,20 +34,35 @@ Cada regalo cuenta por su precio en monedas: usa la fila más alta que alcance. 
 
 ## Qué puede pasar
 
-- **Aprobado**: se abre la barrera, suena «¡HUSS! ¡HUSS! ¡HUSS!» y entra a la ciudad con un oficio de broma.
+- **Cambio de carrito**: cada vez que avanza la siguiente persona suena «¡HUSS! ¡HUSS! ¡HUSS!».
+- **Aprobado**: se abre la barrera y entra a la ciudad con un oficio de broma.
 - **Rechazado**: cárcel, limpiar baños, guante de boxeo, convertirse en cerdo o en otro animal. Algunos motivos tienen su final propio: quien pide ser presidente suele limpiar baños.
-- **Me gusta**: cada 1000 cae una lluvia de comida, billetes o rosas (`metaLikes`).
+- **Me gusta (tap tap)**: llenan la barra de arriba. Cada `likesPorPremio` (250) llega un premio, en el orden de `premiosPorLikes`: lluvia, baile, pases gratis, baile, hora feliz, baile y vuelve a empezar. Con el orden de fábrica hay baile cada 500. Si hay mucha gente tocando, la meta sube sola para que salga más o menos un premio por minuto y dé tiempo de atender la cola. El oficial pide tap tap cada `pedirLikesCada` personas.
+- **¡Sálvalo!**: antes de rechazar a alguien, a veces (`probabilidadSalvar`) decide el público: si llegan suficientes me gusta en `segundosParaSalvar` segundos, pasa. La meta se ajusta sola a cuánta gente esté tocando la pantalla.
 - **Humor del oficial**: la barra de la derecha. Los me gusta y los regalos lo alegran; con mejor humor pasan más personas. Llena es **hora feliz** (casi todos pasan) y vacía es **modo furia** (casi nadie), durante `segundosDeModo` segundos. Se apaga con `"humorDelOficial": false`.
-- **¡A bailar!**: bailan todos, oficial incluido, cada `bailarCadaLikes` me gusta, cada `bailarCadaPersonas` personas atendidas o con el botón del panel. Con `0` se apaga.
+- **¡A bailar!**: bailan todos, oficial incluido, como premio de los me gusta, cada `bailarCadaPersonas` personas atendidas (con `0` se apaga) o con el botón del panel.
 - **Los más generosos**: podio con los tres que más regalaron.
+
+## Tus sonidos
+
+En el panel, sección **Tus sonidos**, sube tus audios (mp3, m4a, ogg, wav o el video mp4 descargado):
+
+- **Música de fondo**: se repite sola sin que se note el corte. No hace falta alargarla a horas.
+- **Cambio de carrito**: 1 a 3 segundos. Los letreros saltan justo cuando golpea el sonido.
+- **Baile**: 12 a 20 segundos. El juego calcula la velocidad de la canción y todos bailan a ese ritmo.
+
+Con «Empieza en» y «Dura» eliges qué parte suena. Si un sonido no está, se usa el del juego. Se guardan en `mis-sonidos/`.
+
+Ojo: la música con derechos de autor puede silenciar el live o limitarlo, sobre todo la de fondo, que suena todo el tiempo. Un efecto corto es menos riesgoso, pero no está garantizado.
 
 ## Personalizar
 
 - `config.json`: nombre de la ciudad, regalos y precios, probabilidad de aprobar, voces, volumen y palabras bloqueadas.
-- `volumenMusica` y `volumenHuss`: volumen de la música de fondo y de los gritos (0 a 1). Para usar tu propia música pon un archivo en `public/musica/` y su nombre en `musicaPropia`. Ojo: con música comercial TikTok puede silenciar el live.
+- `volumenMusica`, `volumenBaile` y `volumenHuss`: volumen de la música de fondo, del baile y del cambio de carrito (0 a 1).
+- `oficial`: `canoso` (barba gris) o `bigotes` (moreno).
 - `consejos`: los textos que rotan en la franja de abajo.
 - `calidad`: `auto` baja sola la calidad si la PC va lenta; también `alta` o `baja`.
-- **ElevenLabs (opcional)**: guarda tu clave en `clave-elevenlabs.txt`, junto a este README, y pon el ID de cada voz en `"elevenlabs"` dentro de `jefe` y de `persona` (mujer y hombre) en `config.json`. Solo graba, una vez, los grupos de frases de `frasesElevenLabs`; todo lo demás usa las voces gratis.
+- **ElevenLabs (opcional)**: guarda tu clave en `clave-elevenlabs.txt`, junto a este README, y pon el ID de cada voz en `"elevenlabs"` dentro de `jefe` y de `persona` (mujer y hombre) en `config.json`. Con `"frasesElevenLabs": ["todas"]` graba una sola vez todo lo que dicen esas voces (unas 22 000 letras); también acepta una lista de grupos de `frases.json`. Lo que escribe el chat siempre usa las voces gratis.
 - **IA (opcional)**: guarda una clave de Gemini en `clave-gemini.txt`. Mientras la gente espera en la cola, elige cuál de las frases ya grabadas contesta mejor cada mensaje. Los mensajes (sin el nombre) se envían a Google. Sin clave, o si falla, responde el banco por temas.
 - `probabilidadToma`: cada cuánto la cámara recorre la cola entre persona y persona (0 a 1).
 - Cada voz de `config.json` acepta `actuada` (cambia de tono en cada oración) y `deforma` (1.4 suena a ardilla, 0.75 a gigante).

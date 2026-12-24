@@ -20,13 +20,18 @@
   "modeloIA": "gemini-flash-lite-latest",
 
   "calidad": "auto",
-  "metaLikes": 1000,
+  "oficial": "canoso",
+  "likesPorPremio": 250,
+  "premiosPorLikes": ["lluvia", "baile", "libres", "baile", "feliz", "baile"],
+  "pasesLibres": 3,
+  "probabilidadSalvar": 0.4,
+  "segundosParaSalvar": 14,
+  "pedirLikesCada": 4,
   "gafasDelJefe": true,
   "humorDelOficial": true,
   "segundosDeModo": 60,
-  "bailarCadaLikes": 500,
-  "bailarCadaPersonas": 8,
-  "consejos": ["✍️ Escribe a qué vienes y entras a la cola. ¡Gratis!", "⛔ ¿Rechazado? Escribe otro motivo y vuelves", "🌹 Una rosa y avanzas un puesto", "😡 Los me gusta le mejoran el humor al oficial"],
+  "bailarCadaPersonas": 10,
+  "consejos": ["✍️ Escribe a qué vienes y entras a la cola. ¡Gratis!", "⛔ ¿Rechazado? Escribe otro motivo y vuelves", "🌹 Una rosa y avanzas un puesto", "👆 Tap tap a la pantalla y llenen la barra de premios", "❤️ ¿Van a rechazar a tu amigo? ¡Sálvalo con me gusta!"],
 
   "voces": {
     "jefe": { "voz": "es-MX-JorgeNeural", "velocidad": "+8%", "tono": "-18Hz" },
@@ -46,12 +51,12 @@
       { "genero": "hombre", "voz": "en-AU-WilliamMultilingualNeural", "velocidad": "+18%", "tono": "-15Hz", "actuada": true, "deforma": 0.74 }
     ]
   },
-  "frasesElevenLabs": ["aprobado", "rechazado", "relleno", "seguidor", "graciasRosa", "graciasPrimero", "carcel", "carcelDentro", "banos", "cerdo", "guante", "meteoritoLlega", "personaSi", "personaNo", "risa", "horaFeliz", "modoFuria", "baile"],
+  "frasesElevenLabs": ["todas"],
   "volumenVoz": 1,
   "volumenEfectos": 0.5,
   "volumenMusica": 0.22,
+  "volumenBaile": 0.5,
   "volumenHuss": 0.7,
-  "musicaPropia": "",
 
   "regalos": [
     { "accion": "adelantar", "puestos": 1, "desdeMonedas": 1, "icono": "🌹", "titulo": "ROSA", "texto": "Avanza 1 puesto" },

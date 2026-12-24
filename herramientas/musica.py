@@ -61,7 +61,7 @@ def guardar(nombre, x):
     if x.ndim == 1: x = np.stack([x, x], 1)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'libvorbis', '-q:a', '4', str(SALIDA / nombre)], input=x.astype('<f4').tobytes(), check=True)
 
-GRITO = huss(); GRAVE = huss(0.72, 0.25); AGUDO = huss(1.14, 0.2)
+GRITO = huss(); AGUDO = huss(1.14, 0.2)
 def principal():
     P = Pista(126, 32); arm = [(45, [57, 60, 64]), (41, [57, 60, 65]), (48, [55, 60, 64]), (43, [55, 59, 62])]
     mel = [(0, 76), (0.75, 72), (1.5, 69), (2, 72), (2.75, 74), (3.5, 72)], [(0, 77), (0.75, 72), (1.5, 69), (2, 72), (3, 69)], [(0, 76), (0.75, 72), (1.5, 67), (2, 72), (2.75, 76), (3.5, 79)], [(0, 79), (0.75, 74), (1.5, 71), (2.5, 74), (3, 71), (3.5, 69)]
@@ -77,10 +77,9 @@ def principal():
         if s != 0 or c >= 4: [P.poner('punteo', punteo(m), b0 + k, 0.85, 0.15 * (-1) ** i) for i, (k, m) in enumerate(mel[c % 4])]
         if lleno: [P.poner('cencerro', cencerro(m), b0 + k, 0.8, -0.35) for k, m in zip((0, 1, 1.5, 2.5, 3), (81, 81, 84, 81, 79))]
         P.poner('colchon', acorde(ac, P.p * 3.9), b0, 0.8 if quieto else 0.5)
-        if c % 8 == 7: [P.poner('huss', x, b0 + k, v, q) for x, k, v, q in ((GRITO, 2, 0.9, -0.3), (GRITO, 2.5, 0.9, 0.3), (AGUDO, 3, 1, 0))]
         if c % 8 == 7: t = seg(P.p * 4); P.poner('sube', filtro(az.standard_normal(len(t)), 1800, 9000) * (t / t[-1]) ** 2.4, b0, 0.35); [P.poner('caja', palma(), b0 + 3 + k / 4, 0.5 + k * 0.12) for k in range(4)]
-    P.eco('punteo'); P.sala('punteo', 0.2); P.sala('huss', 0.25, 0.8); P.sala('colchon', 0.3); P.bombear(['bajo', 'colchon', 'punteo', 'cencerro'])
-    guardar('principal.ogg', P.mezcla({'bombo': 0.95, 'caja': 0.75, 'plato': 0.5, 'bajo': 0.62, 'conga': 0.5, 'punteo': 0.42, 'cencerro': 0.42, 'colchon': 0.5, 'huss': 0.62, 'sube': 0.5}))
+    P.eco('punteo'); P.sala('punteo', 0.2); P.sala('colchon', 0.3); P.bombear(['bajo', 'colchon', 'punteo', 'cencerro'])
+    guardar('principal.ogg', P.mezcla({'bombo': 0.95, 'caja': 0.75, 'plato': 0.5, 'bajo': 0.62, 'conga': 0.5, 'punteo': 0.42, 'cencerro': 0.42, 'colchon': 0.5, 'sube': 0.5}))
 def fiesta():
     P = Pista(134, 16); arm = [(48, [60, 64, 67]), (43, [59, 62, 67]), (45, [60, 64, 69]), (41, [60, 65, 69])]; rit = (0, 0.75, 1.5, 2.5, 3.25)
     for c in range(16):
@@ -91,9 +90,8 @@ def fiesta():
         [P.poner('metal', metal(ac if i % 2 else [m + 12 for m in ac]), b0 + k, 0.9) for i, k in enumerate(rit)]
         [P.poner('punteo', punteo(ac[i % 3] + 12 + 12 * (i // 4 % 2), 0.25), b0 + i * 0.5, 0.7, 0.3 * (-1) ** i) for i in range(8)]
         [P.poner('conga', conga(f), b0 + k, 0.8, 0.3) for k, f in ((0.5, 280), (1.25, 330), (1.75, 210), (2.75, 330), (3.5, 280))]
-        if c % 2: [P.poner('huss', x, b0 + k, 0.9) for x, k in ((GRITO, 2), (AGUDO, 3))]
-    P.eco('punteo'); P.sala('metal', 0.22); P.sala('huss', 0.2, 0.7); P.bombear(['bajo', 'punteo'])
-    guardar('fiesta.ogg', P.mezcla({'bombo': 0.95, 'caja': 0.75, 'plato': 0.5, 'bajo': 0.6, 'metal': 0.62, 'punteo': 0.4, 'conga': 0.5, 'huss': 0.55}))
+    P.eco('punteo'); P.sala('metal', 0.22); P.bombear(['bajo', 'punteo'])
+    guardar('fiesta.ogg', P.mezcla({'bombo': 0.95, 'caja': 0.75, 'plato': 0.5, 'bajo': 0.6, 'metal': 0.62, 'punteo': 0.4, 'conga': 0.5}))
 def tension():
     P = Pista(100, 8)
     for c in range(8):
@@ -101,9 +99,8 @@ def tension():
         for b in range(8): P.poner('bajo', bajo(r + (12 if b % 4 == 3 else 0), P.p * 0.4), b0 + b * 0.5, 0.9 if b % 2 == 0 else 0.6); P.poner('plato', plato(0.03), b0 + b * 0.5 + 0.25, 0.7, 0.3 * (-1) ** b)
         for b in (0, 0.35, 2, 2.35): P.poner('bombo', bombo(1.1 if b % 2 == 0 else 0.7), b0 + b)
         P.poner('colchon', acorde([57 + (c % 4 == 3), 60, 63], P.p * 4), b0, 0.9); P.poner('metal', metal([45, 51], 0.5), b0 + 3, 0.8)
-        if c % 2: P.poner('huss', GRAVE, b0 + 2, 0.9)
-    P.sala('metal', 0.4, 1.8); P.sala('colchon', 0.3); P.sala('huss', 0.4, 1.5)
-    guardar('tension.ogg', P.mezcla({'bajo': 0.7, 'plato': 0.4, 'colchon': 0.6, 'metal': 0.6, 'huss': 0.5}))
+    P.sala('metal', 0.4, 1.8); P.sala('colchon', 0.3);
+    guardar('tension.ogg', P.mezcla({'bajo': 0.7, 'plato': 0.4, 'colchon': 0.6, 'metal': 0.6}))
 def baile():  # 8 compases exactos a 140: el juego sincroniza los pasos con esto
     P = Pista(140, 8); arm = [(40, [59, 64, 67]), (36, [60, 64, 67]), (43, [59, 62, 67]), (38, [57, 62, 66])]
     riff = [(0, 76), (0.5, 76), (1, 79), (1.75, 76), (2.5, 74), (3, 71)], [(0, 72), (0.5, 72), (1, 76), (1.75, 72), (2.5, 71), (3, 67)], [(0, 71), (0.5, 71), (1, 74), (1.75, 79), (2.5, 74), (3, 71)], [(0, 74), (0.5, 74), (1, 78), (1.75, 81), (2.5, 78), (3, 74), (3.5, 78)]
@@ -120,7 +117,7 @@ def baile():  # 8 compases exactos a 140: el juego sincroniza los pasos con esto
     P.eco('punteo'); P.sala('metal', 0.2); P.sala('huss', 0.18, 0.6); P.bombear(['bajo', 'punteo', 'metal'])
     guardar('baile.ogg', P.mezcla({'bombo': 0.95, 'caja': 0.75, 'plato': 0.45, 'bajo': 0.6, 'metal': 0.4, 'punteo': 0.42, 'conga': 0.45, 'huss': 0.95}))
 PATRON = (0, 1, 2, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14)  # en corcheas; el juego usa el mismo para los letreros
-def grupo(nombre, golpes, dur):  # los gritos que suenan cada vez que alguien pasa o se va
+def grupo(nombre, golpes, dur):  # los gritos que suenan cuando avanza el siguiente carrito
     x = np.zeros(int(dur * SR))
     for t, g, k in golpes:
         for y, v in ((g, 1.0), (bombo(), 0.5 * k), (palma(), 0.4 * k)): i = int(t * SR); m = min(len(y), len(x) - i); x[i:i + m] += y[:m] * v
@@ -128,6 +125,4 @@ def grupo(nombre, golpes, dur):  # los gritos que suenan cada vez que alguien pa
 TRES = (0, 0.245, 0.44)
 SALIDA.mkdir(parents=True, exist_ok=True)
 grupo('pasa.ogg', [(t + v, AGUDO if t > 0.4 else GRITO, 1) for v in (0, 0.98) for t in TRES], 2.0)
-grupo('trio.ogg', [(t, AGUDO if t > 0.4 else GRITO, 1) for t in TRES], 1.0)
-grupo('fuera.ogg', [(t, g, 0.6) for t, g in zip(TRES, (huss(0.9), huss(0.78, 0.23, 1.1), huss(0.62, 0.33, 0.8)))], 1.3)
 principal(); fiesta(); tension(); baile(); print('Música lista en', SALIDA)

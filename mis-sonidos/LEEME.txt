@@ -1,0 +1,9 @@
+Aquí van TUS audios. Lo más fácil es subirlos desde el panel (sección "Tus sonidos").
+También puedes copiarlos a mano con estos nombres:
+
+  fondo.mp3    música que suena todo el tiempo (se repite sola, no hace falta alargarla)
+  cambio.mp3   suena cada vez que avanza el siguiente carrito
+  baile.mp3    suena cuando todos bailan
+
+Sirven mp3, m4a, ogg, wav y el video mp4 tal como se descarga.
+Si falta alguno, el juego usa su propio sonido.

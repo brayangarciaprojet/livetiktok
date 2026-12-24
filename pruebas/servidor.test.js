@@ -7,7 +7,9 @@ import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import { TikTokLiveConnection, WebcastEvent } from 'tiktok-live-connector';
 import { ConexionTikTok } from '../servidor/tiktok.js';
 import { Elegidor } from '../servidor/ia.js';
-import { Voces, frasesPagadas, actuar } from '../servidor/voz.js';
+import { Voces, frasesFijas, frasesPagadas, actuar } from '../servidor/voz.js';
+import { Sonidos } from '../servidor/sonidos.js';
+import { Readable } from 'node:stream';
 
 test('los eventos de TikTok llegan una sola vez y en formato del juego', async t => {
   t.mock.method(TikTokLiveConnection.prototype, 'connect', async () => ({}));
@@ -21,7 +23,9 @@ test('los eventos de TikTok llegan una sola vez y en formato del juego', async t
   k.emit(WebcastEvent.CHAT, chat); k.emit(WebcastEvent.CHAT, chat);
   k.emit(WebcastEvent.GIFT, { common: { msgId: '2' }, user, giftId: 5655, groupId: '1', repeatCount: 3, giftDetails: { giftType: 1, giftName: 'Rose', diamondCount: 1 } });
   k.emit(WebcastEvent.FOLLOW, { common: { msgId: '3' }, user });
-  assert.deepEqual(salida.map(x => x.tipo), ['chat', 'regalo', 'seguidor']);
+  k.emit(WebcastEvent.LIKE, { common: { msgId: '4' }, user, likeCount: 15 });
+  assert.deepEqual(salida.map(x => x.tipo), ['chat', 'regalo', 'seguidor', 'like']);
+  assert.deepEqual([salida[3].usuario.nombre, salida[3].cantidad], ['Ana', 15]);
   assert.equal(salida[1].cantidad, 3);
   await c.desconectar(); k.emit(WebcastEvent.CHAT, { ...chat, common: { msgId: '9' } });
   assert.equal(salida.filter(x => x.tipo === 'chat').length, 1);
@@ -75,9 +79,19 @@ test('la IA solo elige frases ya grabadas y, si falla, no molesta', async () => 
   s.closeAllConnections(); s.close();
 });
 
-test('solo las frases importantes gastan créditos de ElevenLabs', () => {
+test('ElevenLabs graba todo lo del oficial, sin pasar de los créditos previstos', () => {
   const leer = n => JSON.parse(readFileSync(new URL('../' + n, import.meta.url), 'utf8')), frases = leer('frases.json'), pagadas = frasesPagadas(frases, leer('config.json').frasesElevenLabs);
-  assert.ok(pagadas.has(frases.aprobado[0]) && pagadas.has(frases.personaNo[0]));
-  assert.ok(frases.porTema.every(t => [...t.aprobado, ...t.rechazado].every(f => !pagadas.has(f))));
-  assert.ok([...pagadas].reduce((n, f) => n + f.length, 0) < 2500);
+  const suyas = frasesFijas(frases).filter(([rol]) => rol !== 'ayudante'); assert.ok(suyas.every(([, f]) => pagadas.has(f)));
+  assert.ok(suyas.reduce((n, [, f]) => n + f.length, 0) < 24000);
+  assert.deepEqual([...frasesPagadas({ risa: ['ja'], baile: ['a'] }, ['risa'])], ['ja']);
+});
+
+test('tus sonidos: se guardan, se reemplazan y se rechaza lo que no es audio', async () => {
+  const s = new Sonidos(mkdtempSync(path.join(os.tmpdir(), 'son-'))), pide = (method, q, datos) => s.atender(Object.assign(Readable.from(datos ? [datos] : []), { method }), 'cambio', new URLSearchParams(q));
+  assert.deepEqual(s.lista(), {});
+  await pide('POST', 'ext=mp3', Buffer.alloc(900)); await pide('POST', 'ext=MP4', Buffer.alloc(900));
+  assert.equal(s.lista().cambio.archivo, 'cambio.mp4'); assert.equal(s.archivos('cambio').length, 1);
+  await pide('PUT', 'inicio=2.5&dura=x&volumen=9'); assert.deepEqual([s.lista().cambio.inicio, s.lista().cambio.dura, s.lista().cambio.volumen], [2.5, 0, 2]);
+  await assert.rejects(pide('POST', 'ext=../../x', Buffer.alloc(900)), /tipo de archivo/); await assert.rejects(pide('POST', 'ext=mp3', Buffer.alloc(3)), /vacío/);
+  assert.equal(s.lista().cambio.archivo, 'cambio.mp4'); await pide('DELETE', ''); assert.deepEqual(s.lista(), {});
 });

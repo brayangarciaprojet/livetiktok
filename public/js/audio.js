@@ -1,4 +1,6 @@
-// Voces (mp3 del servidor, con respaldo del navegador) y efectos sintetizados.
+// Voces (mp3 del servidor, con respaldo del navegador), música, tus sonidos y efectos sintetizados.
+import { golpes, recorte, tempo, volumen } from './ritmo.js';
+import { BPM, PULSOS } from './baile.js';
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 // Quita los silencios largos que deja el servicio entre oraciones
 export function sinSilencios(ctx, audio) {
@@ -13,22 +15,44 @@ export function sinSilencios(ctx, audio) {
   return b;
 }
 export class Audio3 {
-  constructor(config) { this.config = config; this.ctx = new AudioContext(); this.fx = this.ctx.createGain(); this.fx.gain.value = config.volumenEfectos; this.fx.connect(this.ctx.destination); this.medidor = this.ctx.createAnalyser(); this.medidor.fftSize = 512; this.voz = this.ctx.createGain(); this.voz.gain.value = config.volumenVoz; this.voz.connect(this.medidor); this.medidor.connect(this.ctx.destination); this.datos = new Uint8Array(512); this.simulada = false; this.origen = null; this.fondo = this.ctx.createGain(); this.fondo.gain.value = config.volumenMusica ?? 0; this.fondo.connect(this.ctx.destination); this.pistas = new Map(); this.sonando = null; this.quiero = ''; }
+  constructor(config) { this.config = config; this.ctx = new AudioContext(); this.fx = this.ctx.createGain(); this.fx.gain.value = config.volumenEfectos; this.fx.connect(this.ctx.destination); this.medidor = this.ctx.createAnalyser(); this.medidor.fftSize = 512; this.voz = this.ctx.createGain(); this.voz.gain.value = config.volumenVoz; this.voz.connect(this.medidor); this.medidor.connect(this.ctx.destination); this.datos = new Uint8Array(512); this.simulada = false; this.origen = null; this.fondo = this.ctx.createGain(); this.fondo.gain.value = config.volumenMusica ?? 0; this.fondo.connect(this.ctx.destination); this.pistas = new Map(); this.propios = {}; this.sonando = null; this.quiero = ''; }
   get activo() { return this.ctx.state === 'running'; }
   activar() { return this.ctx.resume(); }
   // Música de fondo en bucle: cambia de pista con un fundido y baja sola cuando alguien habla
   pista(n) { if (!this.pistas.has(n)) this.pistas.set(n, fetch(`/musica/${encodeURIComponent(n)}`).then(r => { if (!r.ok) throw new Error('sin música'); return r.arrayBuffer(); }).then(b => this.ctx.decodeAudioData(b)).catch(() => null)); return this.pistas.get(n); }
-  async musica(n, corte = false) {
+  // Tus sonidos (carpeta mis-sonidos o panel): fondo, cambio y baile. Se recortan, se emparejan de volumen y el fondo se une sin corte
+  async cargarPropios() {
+    const lista = await fetch('/sonidos.json', { cache: 'no-store' }).then(r => r.json()).catch(() => ({})), nuevos = {};
+    for (const [n, a] of Object.entries(lista)) try {
+      const todo = await this.ctx.decodeAudioData(await fetch(`/sonidos/${encodeURIComponent(a.archivo)}?v=${a.version}`).then(r => r.arrayBuffer())), sr = todo.sampleRate, [i0, f0] = recorte(todo.getChannelData(0), sr);
+      const ini = a.inicio > 0 ? Math.min(a.inicio, todo.duration - 0.2) : i0, largo = { cambio: 3.5, baile: 20 }[n] || 600, fin = Math.min(a.dura > 0 ? ini + a.dura : Math.min(f0, ini + largo), todo.duration);
+      const x0 = Math.round(ini * sr), x1 = Math.round(fin * sr), une = n === 'fondo' ? Math.min(sr, Math.floor((x1 - x0) * 0.08)) : 0, b = this.ctx.createBuffer(todo.numberOfChannels, x1 - x0 - une, sr);
+      for (let c = 0; c < b.numberOfChannels; c++) {
+        const de = todo.getChannelData(c), a2 = b.getChannelData(c); a2.set(de.subarray(x0, x1 - une));
+        for (let k = 0; k < une; k++) { const q = k / une * Math.PI / 2; a2[k] = de[x0 + k] * Math.sin(q) + de[x1 - une + k] * Math.cos(q); } // el final se funde con el comienzo
+        if (!une) for (let k = 0, m = Math.min(a2.length, Math.round(sr * 0.06)); k < m; k++) a2[a2.length - 1 - k] *= k / m;
+      }
+      const d = b.getChannelData(0); nuevos[n] = { b, k: Math.min(3.5, Math.max(0.25, 0.2 / (volumen(d, sr) || 0.2))) * (a.volumen ?? 1), ...(n === 'cambio' ? { golpes: golpes(d, sr) } : n === 'baile' ? tempo(d, sr) : {}) };
+    } catch (e) { console.warn('No se pudo usar', a.archivo, e.message); }
+    this.propios = nuevos; return nuevos;
+  }
+  propia(n) { return n === 'principal' ? this.propios.fondo : n === 'fiesta' ? this.propios.fondo : n === 'baile' ? this.propios.baile : null; }
+  // cuántos pulsos dura el baile y a qué velocidad va
+  get baile() { const p = this.propios.baile; if (!p) return { bpm: BPM, desfase: 0, pulsos: PULSOS }; return { bpm: p.bpm, desfase: p.desfase, pulsos: Math.max(8, Math.floor((p.b.duration - p.desfase) * p.bpm / 60 / 4 + 0.1) * 4), propio: true }; }
+  async musica(n, corte = false, otra = false) {
     this.quiero = n; if (!this.activo || !this.config.volumenMusica) return;
-    const b = (n === 'principal' && this.config.musicaPropia && await this.pista(this.config.musicaPropia)) || await this.pista(`${n}.ogg`); if (!b || this.quiero !== n || this.sonando?.n === n) return;
-    const t = this.ctx.currentTime, g = this.ctx.createGain(), o = this.ctx.createBufferSource(), v = this.sonando; o.buffer = b; o.loop = true; o.connect(g).connect(this.fondo); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1, t + (corte ? 0.02 : 0.7)); o.start(); this.sonando = { n, o, g, t };
+    const p = this.propia(n), b = p?.b || await this.pista(`${n}.ogg`); if (!b || this.quiero !== n || (this.sonando?.n === n && !otra)) return; if (this.sonando?.o.buffer === b) { this.sonando.n = n; return; }
+    const t = this.ctx.currentTime, g = this.ctx.createGain(), o = this.ctx.createBufferSource(), v = this.sonando, nivel = (p?.k ?? 1) * (n === 'baile' ? (this.config.volumenBaile ?? 0.5) / this.config.volumenMusica : 1); o.buffer = b; o.loop = true; o.connect(g).connect(this.fondo); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(nivel, t + (corte ? 0.02 : 0.7)); o.start(); this.sonando = { n, o, g, t };
     if (v) { v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0, t + (corte ? 0.1 : 0.7)); v.o.stop(t + 0.8); }
   }
-  // en qué pulso va la pista (null si no está sonando)
-  pulso(n, bpm) { return this.sonando?.n === n && this.activo ? (this.ctx.currentTime - this.sonando.t) * bpm / 60 : null; }
+  // en qué pulso va el baile (null si no está sonando)
+  pulso() { const { bpm, desfase } = this.baile; return this.sonando?.n === 'baile' && this.activo ? (this.ctx.currentTime - this.sonando.t - desfase) * bpm / 60 : null; }
   bajarMusica(si) { this.fondo.gain.setTargetAtTime((this.config.volumenMusica || 0) * (si ? 0.38 : 1), this.ctx.currentTime, si ? 0.08 : 0.35); }
-  // "¡huss, huss, huss!": 'pasa' cuando alguien entra, 'fuera' cuando lo rechazan
-  async grito(n) { if (!this.activo) return; const b = await this.pista(`${n}.ogg`); if (!b) return; const o = this.ctx.createBufferSource(), g = this.ctx.createGain(); g.gain.value = this.config.volumenHuss ?? 0.8; o.buffer = b; o.connect(g).connect(this.ctx.destination); this.bajarMusica(true); o.onended = () => this.bajarMusica(false); o.start(); }
+  // El sonido de "cambia el carrito". Devuelve en qué segundos golpea, para que los letreros salten a la vez
+  cambio() {
+    const p = this.propios.cambio, marcas = p?.golpes.length ? p.golpes : [0, 0.245, 0.44, 0.98, 1.225, 1.42]; if (!this.activo) return marcas;
+    Promise.resolve(p ? p.b : this.pista('pasa.ogg')).then(b => { if (!b) return; const o = this.ctx.createBufferSource(), g = this.ctx.createGain(); g.gain.value = (this.config.volumenHuss ?? 0.8) * (p ? p.k * 1.4 : 1); o.buffer = b; o.connect(g).connect(this.ctx.destination); this.bajarMusica(true); o.onended = () => this.bajarMusica(false); o.start(); }); return marcas;
+  }
   nivel(t) {
     if (this.simulada) return 0.25 + 0.35 * Math.abs(Math.sin(t * 11)) * (0.5 + 0.5 * Math.sin(t * 4.3));
     this.medidor.getByteTimeDomainData(this.datos); let s = 0; for (const v of this.datos) s += (v - 128) ** 2;
@@ -74,6 +98,8 @@ export class Audio3 {
       caida: () => this.tono(1100, 140, 0.9, 'sine', 0.35),
       golpe: () => { this.ruido(0.22, 1800, 1.2); this.tono(190, 45, 0.3, 'square', 0.6); this.tono(300, 1500, 0.7, 'sine', 0.25, 0.1); },
       escaner: () => [0, 0.25, 0.5, 0.75].forEach(c => this.tono(1500, 1500, 0.07, 'sine', 0.2, c)),
+      fallo: () => [[311, 294], [294, 277], [277, 262], [262, 175]].forEach(([a, b], i) => { this.tono(a, b, i === 3 ? 0.85 : 0.24, 'sawtooth', 0.17, i * 0.27); this.tono(a * 1.005, b, i === 3 ? 0.85 : 0.24, 'square', 0.06, i * 0.27); }),
+      tic: () => this.tono(1250, 1100, 0.05, 'square', 0.12),
       error: () => [0, 0.22].forEach(c => this.tono(160, 150, 0.18, 'sawtooth', 0.4, c)),
       burbujas: () => { for (let i = 0; i < 9; i++) this.tono(400 + Math.random() * 500, 1100 + Math.random() * 500, 0.09, 'sine', 0.16, i * 0.13); },
       alarma: () => { for (let i = 0; i < 4; i++) this.tono(500, 950, 0.45, 'sawtooth', 0.14, i * 0.5); },

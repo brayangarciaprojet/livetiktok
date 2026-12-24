@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { elegirFinal, probabilidad, FINALES, Fila, filtrarMensaje, nombreSeguro, reglaRegalo, fraseVeredicto, siempreAprueba, temaDe } from '../public/js/logica.js';
+import { golpes, recorte, tempo } from '../public/js/ritmo.js';
 import { ContadorRachas, normalizarUsuario } from '../servidor/tiktok.js';
 import { frasesFijas } from '../servidor/voz.js';
 
@@ -80,8 +81,9 @@ test('el humor del oficial cambia la suerte, sin pasarse', () => {
 test('cada tema tiene su reacción y hay frases para cada momento', () => {
   const animos = readFileSync(new URL('../public/js/jefe.js', import.meta.url), 'utf8');
   for (const t of frases.porTema) { const [animo, emoji] = t.reaccion.split(' '); assert.ok(emoji && new RegExp(`\\b${animo}: `).test(animos), t.reaccion); }
-  for (const g of ['risa', 'horaFeliz', 'modoFuria', 'furiaPasa', 'baile', 'oficios']) assert.ok(frases[g].length, g);
-  for (const g of config.frasesElevenLabs) assert.ok(frases[g]?.length, g);
+  for (const g of ['risa', 'horaFeliz', 'modoFuria', 'furiaPasa', 'baile', 'oficios', 'pideLikes', 'salvar', 'salvado', 'noSalvado', 'barreraLibre']) assert.ok(frases[g].length, g);
+  assert.ok(config.premiosPorLikes.every(p => ['baile', 'lluvia', 'libres', 'feliz'].includes(p)));
+  assert.ok(config.premiosPorLikes.every((p, i) => (p === 'baile') === (i % 2 === 1)) && config.likesPorPremio === 250); // baile cada 500
 });
 
 test('solo se graba lo que alguien dice', () => {
@@ -94,4 +96,11 @@ test('el baile dura justo lo que su música', async () => {
   const py = readFileSync(new URL('../herramientas/musica.py', import.meta.url), 'utf8');
   assert.match(py, new RegExp(`Pista\\(${BPM}, ${PULSOS / 4}\\)`));
   assert.ok(py.includes(`PATRON = (${[...PATRON].join(', ')})`));
+});
+
+test('encuentra la velocidad y los golpes de un audio cualquiera', () => {
+  const sr = 22050, pista = (seg, en, quieto = 0) => { const d = new Float32Array(sr * seg); for (const t of en) for (let i = 0; i < sr * 0.09; i++) { const k = Math.round(t * sr) + i; if (k < d.length) d[k] += Math.sin(i * 0.05) * Math.exp(-i / sr * 40) * 0.8; } for (let i = Math.round(quieto * sr); i < d.length; i++) d[i] += Math.sin(i * 0.31) * 0.01; return d; };
+  for (const bpm of [100, 128, 150]) { const t = tempo(pista(14, Array.from({ length: 40 }, (_, i) => 0.3 + i * 60 / bpm)), sr); assert.ok(Math.abs(t.bpm - bpm) < 0.5, `${bpm}: ${t.bpm}`); assert.ok(Math.abs(t.desfase - 0.3) < 0.04, `${bpm}: ${t.desfase}`); }
+  const g = golpes(pista(2, [0, 0.25, 0.5, 1]), sr); assert.equal(g.length, 4); assert.ok(Math.abs(g[3] - 1) < 0.03);
+  const [a] = recorte(pista(3, [1.2, 2], 9), sr); assert.ok(Math.abs(a - 1.2) < 0.05);
 });

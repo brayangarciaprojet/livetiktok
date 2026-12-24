@@ -78,7 +78,7 @@ export class ConexionTikTok {
         if (vigente() && !this.repetido(d)) this.emitir({ tipo: 'seguidor', usuario: normalizarUsuario(d.user) });
       });
       c.on(WebcastEvent.LIKE, d => {
-        if (vigente() && !this.repetido(d)) this.emitir({ tipo: 'like', cantidad: d.likeCount || 1 });
+        if (vigente() && !this.repetido(d)) this.emitir({ tipo: 'like', usuario: normalizarUsuario(d.user), cantidad: d.likeCount || 1 });
       });
       c.on(WebcastEvent.STREAM_END, () => { if (vigente()) this.reintentar(sesion, 'El live terminó', 60); });
       c.on(ControlEvent.DISCONNECTED, () => { if (vigente()) this.reintentar(sesion, 'Se cortó la conexión'); });

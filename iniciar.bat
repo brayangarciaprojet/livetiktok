@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-title La Aduana LIVE
+title Migraciones LIVE
 where node >nul 2>nul
 if errorlevel 1 (
   echo Falta instalar Node.js. Se abrira la pagina: descarga la version LTS, instalala y vuelve a abrir este archivo.

@@ -1,24 +1,30 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><title>La Aduana LIVE</title><meta name="viewport" content="width=device-width">
+<html lang="es"><head><meta charset="utf-8"><title>Migraciones LIVE</title><meta name="viewport" content="width=device-width">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="juego.css">
 <script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script></head>
 <body><div id="escenario">
   <canvas id="lienzo"></canvas>
+  <div id="vineta"></div>
   <div id="aviso"></div>
-  <div id="cuenta"><i class="esp"></i><i class="si"></i><i class="no"></i><i class="lik"></i></div>
+  <div id="cuenta"><i class="esp"><u>EN COLA</u><b></b></i><i class="si"><u>PASAN</u><b></b></i><i class="no"><u>FUERA</u><b></b></i><i class="lik"><u>❤️</u><b></b></i></div>
   <div id="titulo"></div>
-  <div id="ficha"><header><span>PERMISO DE ENTRADA</span><em></em></header><div class="cuerpo"><div class="foto"></div><div class="datos"><b></b><small>MOTIVO DE LA VISITA</small><span></span></div></div><div class="espera"><b>ESPERANDO AL SIGUIENTE</b><span>Escribe en el chat por qué quieres entrar. ¡Es gratis!</span></div><div id="sello"></div></div>
+  <div id="ficha"><header><span>PASAPORTE</span><em></em></header>
+    <div class="cuerpo"><div class="foto"></div><div class="datos"><b></b><small>MOTIVO DE VIAJE</small><span></span></div></div>
+    <div class="espera"><b>¡PASE EL SIGUIENTE!</b><span>Escribe en el chat a qué vienes. ¡Es gratis!</span></div><div id="sello"></div></div>
   <div id="proximos">PRÓXIMOS EN LA FILA</div>
   <div id="turno"><div class="foto"></div><div><i></i><b></b></div></div>
   <div id="regalos"></div>
+  <div id="humor"><i></i><div><s></s></div><b></b></div>
   <div id="toasts"></div>
   <div id="granRegalo"><div class="foto"></div><div><i></i><b></b><span></span></div></div>
   <div id="escaner"><em></em><s></s><u>✕</u></div>
+  <div id="cartel"><b></b><span></span></div>
   <div id="galaxia"><div class="remolino"></div><div class="foto"></div><b></b></div>
-  <div id="podio"><h2>👑 TOP DE LA ADUANA</h2><div></div></div>
+  <div id="podio"><h2>👑 LOS MÁS GENEROSOS</h2><div></div></div>
   <div id="destello"></div>
-  <div id="huss">HUSS!</div>
+  <div id="huss"><b>¡HUSS!</b><b>¡HUSS!</b><b>¡HUSS!</b></div>
   <div id="subtitulo"><em></em><p></p></div>
+  <div id="franja"></div>
 </div>
 <button id="activar">🔊 Haz clic para activar el sonido</button>
 <script type="module" src="js/juego.js"></script></body></html>

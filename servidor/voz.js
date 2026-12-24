@@ -126,7 +126,7 @@ export function frasesFijas(frases) {
   const recorrer = (valor, rol) => {
     if (typeof valor === 'string') lista.push([rol, valor]);
     else if (Array.isArray(valor)) valor.forEach(v => recorrer(v, rol));
-    else for (const [k, v] of Object.entries(valor)) if (!['palabras', 'final', 'prioridad', 'siempreAprueba'].includes(k)) recorrer(v, k === 'ayudanteResponde' ? 'ayudante' : rol);
+    else for (const [k, v] of Object.entries(valor)) if (!['palabras', 'final', 'prioridad', 'siempreAprueba', 'reaccion', 'oficios'].includes(k)) recorrer(v, k === 'ayudanteResponde' ? 'ayudante' : rol);
   };
   const { personaSi = [], personaNo = [], ...resto } = frases;
   recorrer(resto, 'jefe');

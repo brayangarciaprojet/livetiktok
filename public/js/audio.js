@@ -13,9 +13,22 @@ export function sinSilencios(ctx, audio) {
   return b;
 }
 export class Audio3 {
-  constructor(config) { this.config = config; this.ctx = new AudioContext(); this.fx = this.ctx.createGain(); this.fx.gain.value = config.volumenEfectos; this.fx.connect(this.ctx.destination); this.medidor = this.ctx.createAnalyser(); this.medidor.fftSize = 512; this.voz = this.ctx.createGain(); this.voz.gain.value = config.volumenVoz; this.voz.connect(this.medidor); this.medidor.connect(this.ctx.destination); this.datos = new Uint8Array(512); this.simulada = false; this.origen = null; }
+  constructor(config) { this.config = config; this.ctx = new AudioContext(); this.fx = this.ctx.createGain(); this.fx.gain.value = config.volumenEfectos; this.fx.connect(this.ctx.destination); this.medidor = this.ctx.createAnalyser(); this.medidor.fftSize = 512; this.voz = this.ctx.createGain(); this.voz.gain.value = config.volumenVoz; this.voz.connect(this.medidor); this.medidor.connect(this.ctx.destination); this.datos = new Uint8Array(512); this.simulada = false; this.origen = null; this.fondo = this.ctx.createGain(); this.fondo.gain.value = config.volumenMusica ?? 0; this.fondo.connect(this.ctx.destination); this.pistas = new Map(); this.sonando = null; this.quiero = ''; }
   get activo() { return this.ctx.state === 'running'; }
   activar() { return this.ctx.resume(); }
+  // Música de fondo en bucle: cambia de pista con un fundido y baja sola cuando alguien habla
+  pista(n) { if (!this.pistas.has(n)) this.pistas.set(n, fetch(`/musica/${encodeURIComponent(n)}`).then(r => { if (!r.ok) throw new Error('sin música'); return r.arrayBuffer(); }).then(b => this.ctx.decodeAudioData(b)).catch(() => null)); return this.pistas.get(n); }
+  async musica(n, corte = false) {
+    this.quiero = n; if (!this.activo || !this.config.volumenMusica) return;
+    const b = (n === 'principal' && this.config.musicaPropia && await this.pista(this.config.musicaPropia)) || await this.pista(`${n}.ogg`); if (!b || this.quiero !== n || this.sonando?.n === n) return;
+    const t = this.ctx.currentTime, g = this.ctx.createGain(), o = this.ctx.createBufferSource(), v = this.sonando; o.buffer = b; o.loop = true; o.connect(g).connect(this.fondo); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1, t + (corte ? 0.02 : 0.7)); o.start(); this.sonando = { n, o, g, t };
+    if (v) { v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0, t + (corte ? 0.1 : 0.7)); v.o.stop(t + 0.8); }
+  }
+  // en qué pulso va la pista (null si no está sonando)
+  pulso(n, bpm) { return this.sonando?.n === n && this.activo ? (this.ctx.currentTime - this.sonando.t) * bpm / 60 : null; }
+  bajarMusica(si) { this.fondo.gain.setTargetAtTime((this.config.volumenMusica || 0) * (si ? 0.38 : 1), this.ctx.currentTime, si ? 0.08 : 0.35); }
+  // "¡huss, huss, huss!": 'pasa' cuando alguien entra, 'fuera' cuando lo rechazan
+  async grito(n) { if (!this.activo) return; const b = await this.pista(`${n}.ogg`); if (!b) return; const o = this.ctx.createBufferSource(), g = this.ctx.createGain(); g.gain.value = this.config.volumenHuss ?? 0.8; o.buffer = b; o.connect(g).connect(this.ctx.destination); this.bajarMusica(true); o.onended = () => this.bajarMusica(false); o.start(); }
   nivel(t) {
     if (this.simulada) return 0.25 + 0.35 * Math.abs(Math.sin(t * 11)) * (0.5 + 0.5 * Math.sin(t * 4.3));
     this.medidor.getByteTimeDomainData(this.datos); let s = 0; for (const v of this.datos) s += (v - 128) ** 2;
@@ -66,6 +79,10 @@ export class Audio3 {
       alarma: () => { for (let i = 0; i < 4; i++) this.tono(500, 950, 0.45, 'sawtooth', 0.14, i * 0.5); },
       galaxia: () => { for (let i = 0; i < 12; i++) this.tono(300 * 1.13 ** i, 330 * 1.13 ** i, 0.4, 'sine', 0.13, i * 0.11); },
       turbo: () => { this.ruido(0.9, 4200, 0.5); this.tono(120, 620, 0.9, 'sawtooth', 0.13); },
+      pop: () => { this.tono(340, 980, 0.09, 'sine', 0.35); this.tono(900, 1500, 0.07, 'sine', 0.14, 0.05); },
+      papel: () => { this.ruido(0.12, 6000, 0.4); this.ruido(0.1, 5000, 0.35, 0.12); },
+      ladrido: () => [0, 0.19].forEach(c => { this.tono(520, 210, 0.11, 'sawtooth', 0.2, c); this.ruido(0.07, 1800, 0.3, c); }),
+      redoble: () => { for (let i = 0; i < 20; i++) this.ruido(0.05, 1500, 0.12 + i * 0.012, i * 0.05); },
       regalo: () => [988, 1319].forEach((f, i) => this.tono(f, f, 0.25, 'sine', 0.3, i * 0.08)),
       motor: () => this.tono(60, 150, 1.3, 'sawtooth', 0.14),
       oveja: () => { for (let i = 0; i < 7; i++) this.tono(430 - i * 8, 395 - i * 8, 0.1, 'sawtooth', 0.15, i * 0.085); },

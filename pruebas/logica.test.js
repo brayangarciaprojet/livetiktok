@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { elegirFinal, FINALES, Fila, filtrarMensaje, nombreSeguro, reglaRegalo, fraseVeredicto, siempreAprueba, temaDe } from '../public/js/logica.js';
+import { elegirFinal, probabilidad, FINALES, Fila, filtrarMensaje, nombreSeguro, reglaRegalo, fraseVeredicto, siempreAprueba, temaDe } from '../public/js/logica.js';
 import { ContadorRachas, normalizarUsuario } from '../servidor/tiktok.js';
 import { frasesFijas } from '../servidor/voz.js';
 
@@ -68,4 +68,30 @@ test('la respuesta corresponde al mensaje', () => {
   const a = fraseVeredicto('pizza', true, f); for (let i = 0; i < 5; i++) { const b = fraseVeredicto('pizza', true, f); assert.ok(f.porTema.find(t => t.palabras.includes('pizza')).aprobado.includes(b)); }
   assert.notEqual(fraseVeredicto('pizza', true, f), fraseVeredicto('pizza', true, f)); assert.ok(a);
   for (const t of f.porTema) assert.ok(t.siempreAprueba || t.rechazado.length, t.palabras[0]);
+});
+
+test('el humor del oficial cambia la suerte, sin pasarse', () => {
+  assert.equal(probabilidad(0.5), 0.5);
+  assert.ok(probabilidad(0.5, 90) > 0.5 && probabilidad(0.5, 10) < 0.5);
+  assert.ok(probabilidad(1, 100) < 1 && probabilidad(0, 0) > 0);
+  assert.ok(probabilidad(0.5, 0, 'feliz') > 0.9 && probabilidad(0.5, 100, 'furia') < 0.2);
+});
+
+test('cada tema tiene su reacción y hay frases para cada momento', () => {
+  const animos = readFileSync(new URL('../public/js/jefe.js', import.meta.url), 'utf8');
+  for (const t of frases.porTema) { const [animo, emoji] = t.reaccion.split(' '); assert.ok(emoji && new RegExp(`\\b${animo}: `).test(animos), t.reaccion); }
+  for (const g of ['risa', 'horaFeliz', 'modoFuria', 'furiaPasa', 'baile', 'oficios']) assert.ok(frases[g].length, g);
+  for (const g of config.frasesElevenLabs) assert.ok(frases[g]?.length, g);
+});
+
+test('solo se graba lo que alguien dice', () => {
+  const dichas = frasesFijas(frases).map(f => f[1]);
+  assert.ok(!dichas.includes(frases.oficios[0]) && !dichas.includes(frases.porTema[0].reaccion) && dichas.includes(frases.baile[0]));
+});
+
+test('el baile dura justo lo que su música', async () => {
+  const { BPM, PULSOS, PATRON } = await import('../public/js/baile.js');
+  const py = readFileSync(new URL('../herramientas/musica.py', import.meta.url), 'utf8');
+  assert.match(py, new RegExp(`Pista\\(${BPM}, ${PULSOS / 4}\\)`));
+  assert.ok(py.includes(`PATRON = (${[...PATRON].join(', ')})`));
 });

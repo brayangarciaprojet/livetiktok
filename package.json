@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Juego 3D interactivo para TikTok LIVE: la aduana",
+  "description": "Juego 3D interactivo para TikTok LIVE: el puesto de Migraciones",
   "scripts": {
     "start": "node servidor/index.js",
     "voces": "node servidor/generar-voces.js",

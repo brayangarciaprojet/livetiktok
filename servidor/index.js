@@ -20,7 +20,7 @@ try { ajustes = JSON.parse(readFileSync(AJUSTES, 'utf8')); } catch { /* primera 
 
 const voces = new Voces(DATOS, config.voces, { clave: leerClave(RAIZ, 'elevenlabs'), grabadas: path.join(RAIZ, 'grabadas'), frases: frasesPagadas(leer('frases.json'), config.frasesElevenLabs) });
 const ia = new Elegidor({ clave: leerClave(RAIZ, 'gemini'), modelo: config.modeloIA, frases: leer('frases.json') });
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.mp3': 'audio/mpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml' };
 // Solo se descargan fotos desde los servidores de imágenes de TikTok
 export const HOST_FOTO = /(^|\.)(tiktokcdn(-[a-z]+)?|ttwstatic|ibyteimg|byteimg)\.com$/;
 

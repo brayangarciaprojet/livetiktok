@@ -6,7 +6,7 @@
 
   "ciudad": "CIUDAD PARAÍSO",
   "siglas": "PAR",
-  "avisoSuperior": "Personaje ficticio de parodia",
+  "avisoSuperior": "Juego de humor · Personajes ficticios",
   "textoInvitacion": "Escribe *«VENGO A...»* y ponte en la cola",
 
   "probabilidadAprobar": 0.6,
@@ -22,6 +22,11 @@
   "calidad": "auto",
   "metaLikes": 1000,
   "gafasDelJefe": true,
+  "humorDelOficial": true,
+  "segundosDeModo": 60,
+  "bailarCadaLikes": 500,
+  "bailarCadaPersonas": 8,
+  "consejos": ["✍️ Escribe a qué vienes y entras a la cola. ¡Gratis!", "⛔ ¿Rechazado? Escribe otro motivo y vuelves", "🌹 Una rosa y avanzas un puesto", "😡 Los me gusta le mejoran el humor al oficial"],
 
   "voces": {
     "jefe": { "voz": "es-MX-JorgeNeural", "velocidad": "+8%", "tono": "-18Hz" },
@@ -41,15 +46,18 @@
       { "genero": "hombre", "voz": "en-AU-WilliamMultilingualNeural", "velocidad": "+18%", "tono": "-15Hz", "actuada": true, "deforma": 0.74 }
     ]
   },
-  "frasesElevenLabs": ["aprobado", "rechazado", "relleno", "seguidor", "graciasRosa", "graciasPrimero", "carcel", "carcelDentro", "banos", "cerdo", "guante", "meteoritoLlega", "personaSi", "personaNo"],
+  "frasesElevenLabs": ["aprobado", "rechazado", "relleno", "seguidor", "graciasRosa", "graciasPrimero", "carcel", "carcelDentro", "banos", "cerdo", "guante", "meteoritoLlega", "personaSi", "personaNo", "risa", "horaFeliz", "modoFuria", "baile"],
   "volumenVoz": 1,
   "volumenEfectos": 0.5,
+  "volumenMusica": 0.22,
+  "volumenHuss": 0.7,
+  "musicaPropia": "",
 
   "regalos": [
     { "accion": "adelantar", "puestos": 1, "desdeMonedas": 1, "icono": "🌹", "titulo": "ROSA", "texto": "Avanza 1 puesto" },
     { "accion": "primero", "desdeMonedas": 10, "icono": "🚀", "titulo": "PASE DIRECTO", "texto": "Pasa primero" },
-    { "accion": "destruir", "desdeMonedas": 50, "icono": "☄️", "titulo": "METEORITO", "texto": "Destruye toda la cola" },
-    { "accion": "ayudante", "desdeMonedas": 200, "icono": "👮", "titulo": "AGENTE", "texto": "Sé el aduanero" }
+    { "accion": "destruir", "desdeMonedas": 50, "icono": "☄️", "titulo": "METEORITO", "texto": "Destruye la cola" },
+    { "accion": "ayudante", "desdeMonedas": 200, "icono": "👮", "titulo": "AGENTE", "texto": "Sé el oficial" }
   ],
 
   "palabrasBloqueadas": ["puta", "puto", "mierda", "verga", "pendejo", "pendeja", "maricon", "marica", "cabron", "cabrona", "concha tu madre", "conchatumadre", "ctm", "csm", "hdp", "hijo de puta", "zorra", "perra", "culo", "pene", "vagina", "porno", "sexo", "nazi", "hitler", "violar", "suicidio", "suicidarme", "matarme", "negro de mierda", "stripper", "estriper", "onlyfans"]

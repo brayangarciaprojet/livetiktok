@@ -19,7 +19,7 @@ export class Audio3 {
   constructor(config) {
     this.config = config; const c = this.ctx = new AudioContext(), caja = a => { const g = c.createGain(); g.connect(a); return g; };
     // todo pasa por aquí: junta y aprieta el sonido, para que el live se oiga lleno y parejo sin reventar
-    const tope = this.tope = c.createDynamicsCompressor(); for (const [k, v] of Object.entries({ threshold: -15, knee: 10, ratio: 3.5, attack: 0.005, release: 0.16 })) tope[k].value = v; tope.connect(c.destination);
+    const tope = this.tope = c.createDynamicsCompressor(); for (const [k, v] of Object.entries({ threshold: -15, knee: 10, ratio: 3.5, attack: 0.005, release: 0.16 })) tope[k].value = v; const salida = c.createGain(); salida.gain.value = 0.86; tope.connect(salida); salida.connect(c.destination); // un poco de aire para que los golpes más fuertes no raspen
     this.fx = caja(tope); this.gente = caja(tope); this.huss = caja(tope); this.voz = c.createGain(); this.medidor = c.createAnalyser(); this.medidor.fftSize = 512; this.voz.connect(this.medidor); this.medidor.connect(tope);
     // mientras alguien habla, a la música se le quita justo la zona donde vive la voz: sigue sonando fuerte y se entiende todo
     this.hueco = c.createBiquadFilter(); this.hueco.type = 'peaking'; this.hueco.frequency.value = 1900; this.hueco.Q.value = 0.6; this.hueco.connect(tope); this.fondo = caja(this.hueco); this.salon = caja(tope); // salon: el remix del baile

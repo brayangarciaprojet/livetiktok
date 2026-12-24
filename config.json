@@ -16,6 +16,8 @@
   "mostrarPanelRegalos": true,
   "minutosAyudante": 5,
   "casosEntreRecorridos": 3,
+  "probabilidadToma": 0.45,
+  "modeloIA": "gemini-flash-lite-latest",
 
   "calidad": "auto",
   "metaLikes": 1000,
@@ -25,21 +27,20 @@
     "jefe": { "voz": "es-MX-JorgeNeural", "velocidad": "+8%", "tono": "-18Hz" },
     "ayudante": { "voz": "es-MX-JorgeNeural", "velocidad": "+14%", "tono": "+60Hz", "actuada": true, "deforma": 1.4 },
     "persona": [
-      { "nombre": "mujer", "elevenlabs": "", "modelo": "eleven_flash_v2_5" },
-      { "nombre": "hombre", "elevenlabs": "", "modelo": "eleven_flash_v2_5" }
+      { "genero": "mujer", "elevenlabs": "", "voz": "es-AR-ElenaNeural", "velocidad": "+14%", "tono": "+50Hz", "actuada": true },
+      { "genero": "hombre", "elevenlabs": "", "voz": "es-MX-JorgeNeural", "velocidad": "+14%", "tono": "+50Hz", "actuada": true, "deforma": 1.15 }
     ],
     "espectador": [
-      { "voz": "es-AR-ElenaNeural", "velocidad": "+14%", "tono": "+35Hz", "actuada": true },
-      { "voz": "es-CL-LorenzoNeural", "velocidad": "+28%", "tono": "+30Hz", "actuada": true, "deforma": 1.08 },
-      { "voz": "en-US-EmmaMultilingualNeural", "velocidad": "+18%", "tono": "+45Hz", "actuada": true, "deforma": 1.12 },
-      { "voz": "en-US-BrianMultilingualNeural", "velocidad": "+16%", "tono": "-25Hz", "actuada": true, "deforma": 0.66 },
-      { "voz": "es-VE-PaolaNeural", "velocidad": "+12%", "tono": "+40Hz", "actuada": true, "deforma": 1.05 },
-      { "voz": "es-MX-JorgeNeural", "velocidad": "+14%", "tono": "+60Hz", "actuada": true, "deforma": 1.4 },
-      { "voz": "es-UY-ValentinaNeural", "velocidad": "-16%", "tono": "+50Hz", "actuada": true, "deforma": 1.12 },
-      { "voz": "en-AU-WilliamMultilingualNeural", "velocidad": "+18%", "tono": "-15Hz", "actuada": true, "deforma": 0.74 }
+      { "genero": "mujer", "voz": "es-AR-ElenaNeural", "velocidad": "+14%", "tono": "+35Hz", "actuada": true },
+      { "genero": "hombre", "voz": "es-CL-LorenzoNeural", "velocidad": "+28%", "tono": "+30Hz", "actuada": true, "deforma": 1.08 },
+      { "genero": "mujer", "voz": "en-US-EmmaMultilingualNeural", "velocidad": "+18%", "tono": "+45Hz", "actuada": true, "deforma": 1.12 },
+      { "genero": "hombre", "voz": "en-US-BrianMultilingualNeural", "velocidad": "+16%", "tono": "-25Hz", "actuada": true, "deforma": 0.66 },
+      { "genero": "mujer", "voz": "es-VE-PaolaNeural", "velocidad": "+12%", "tono": "+40Hz", "actuada": true, "deforma": 1.05 },
+      { "genero": "hombre", "voz": "es-MX-JorgeNeural", "velocidad": "+14%", "tono": "+60Hz", "actuada": true, "deforma": 1.4 },
+      { "genero": "mujer", "voz": "es-UY-ValentinaNeural", "velocidad": "-16%", "tono": "+50Hz", "actuada": true, "deforma": 1.12 },
+      { "genero": "hombre", "voz": "en-AU-WilliamMultilingualNeural", "velocidad": "+18%", "tono": "-15Hz", "actuada": true, "deforma": 0.74 }
     ]
   },
-  "limiteElevenLabs": { "porLive": 5000, "porMes": 25000 },
   "volumenVoz": 1,
   "volumenEfectos": 0.5,
 

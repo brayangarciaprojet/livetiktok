@@ -5,7 +5,8 @@ import { stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { ConexionTikTok } from './tiktok.js';
-import { Voces, claveEleven, frasesFijas } from './voz.js';
+import { Elegidor } from './ia.js';
+import { Voces, leerClave, frasesFijas } from './voz.js';
 
 const RAIZ = fileURLToPath(new URL('../', import.meta.url));
 const DATOS = path.join(RAIZ, 'datos');
@@ -17,7 +18,8 @@ const PUERTO = Number(process.env.PORT || config.puerto);
 let ajustes = {};
 try { ajustes = JSON.parse(readFileSync(AJUSTES, 'utf8')); } catch { /* primera vez */ }
 
-const voces = new Voces(DATOS, config.voces, { clave: claveEleven(RAIZ), limite: config.limiteElevenLabs, grabadas: path.join(RAIZ, 'grabadas'), frases: new Set(frasesFijas(leer('frases.json')).map(f => f[1])) });
+const voces = new Voces(DATOS, config.voces, { clave: leerClave(RAIZ, 'elevenlabs'), grabadas: path.join(RAIZ, 'grabadas'), frases: new Set(frasesFijas(leer('frases.json')).map(f => f[1])) });
+const ia = new Elegidor({ clave: leerClave(RAIZ, 'gemini'), modelo: config.modeloIA, frases: leer('frases.json') });
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.mp3': 'audio/mpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
 // Solo se descargan fotos desde los servidores de imágenes de TikTok
 export const HOST_FOTO = /(^|\.)(tiktokcdn(-[a-z]+)?|ttwstatic|ibyteimg|byteimg)\.com$/;
@@ -69,7 +71,7 @@ const emitir = m => { const t = JSON.stringify(m); for (const c of wss.clients) 
 const tiktok = new ConexionTikTok(emitir, config.claveEuler);
 
 wss.on('connection', c => {
-  c.send(JSON.stringify(tiktok.estado));
+  c.send(JSON.stringify(tiktok.estado)); c.send(JSON.stringify({ tipo: 'ia', activa: ia.activa }));
   c.on('error', () => {});
   c.on('message', datos => {
     let m; try { m = JSON.parse(datos); } catch { return; }
@@ -78,6 +80,10 @@ wss.on('connection', c => {
       writeFileSync(AJUSTES, JSON.stringify(ajustes));
       tiktok.conectar(ajustes.usuario);
     } else if (m.tipo === 'desconectar') tiktok.desconectar();
+    else if (m.tipo === 'elegir' && Array.isArray(m.mensajes)) {
+      const mensajes = m.mensajes.slice(0, 15).filter(x => typeof x?.id === 'string' && typeof x.texto === 'string').map(x => ({ id: x.id, texto: x.texto.slice(0, 120) }));
+      ia.elegir(mensajes).then(elegidas => c.readyState === 1 && c.send(JSON.stringify({ tipo: 'elegidas', elegidas })));
+    }
     else if (['chat', 'regalo', 'seguidor', 'like', 'orden', 'situacion'].includes(m.tipo)) emitir(m); // panel de prueba y órdenes
   });
 });

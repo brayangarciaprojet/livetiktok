@@ -57,7 +57,7 @@ test('usuario y frases', () => {
     { id: '7', nombre: 'Ana', usuario: 'ana', foto: 'https://x' });
   for (let i = 0; i < 50; i++) assert.equal(typeof fraseVeredicto('quiero pizza', i % 2 === 0, frases), 'string');
   const lista = frasesFijas(frases);
-  assert.ok(lista.length > 50 && lista.every(([r, t]) => ['jefe', 'ayudante'].includes(r) && t.length <= 240));
+  assert.ok(lista.length > 50 && lista.every(([r, t]) => ['jefe', 'ayudante', 'persona0', 'persona1'].includes(r) && t.length <= 240));
 });
 
 test('la respuesta corresponde al mensaje', () => {

@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import { TikTokLiveConnection, WebcastEvent } from 'tiktok-live-connector';
 import { ConexionTikTok } from '../servidor/tiktok.js';
+import { Elegidor } from '../servidor/ia.js';
 import { Voces, actuar } from '../servidor/voz.js';
 
 test('los eventos de TikTok llegan una sola vez y en formato del juego', async t => {
@@ -58,14 +59,18 @@ test('ElevenLabs solo graba frases fijas, una vez, y no se lo pide al chat', asy
   assert.equal(await v.obtener('jefe', 'Hola'), uno);
   assert.equal(await v.obtener('jefe', 'Texto del chat'), 'gratis:Texto del chat');
   assert.deepEqual(pedidos, [['/v1/text-to-speech/abc?output_format=mp3_44100_128', 'k', { text: '[laughs] Hola', model_id: 'eleven_v3' }]]);
-  // público: hombre y mujer con tope de letras; al llegar al tope sigue la voz gratis
-  const carpeta = mkdtempSync(path.join(os.tmpdir(), 'voz-')), op = { clave: 'k', url: `http://127.0.0.1:${s.address().port}`, limite: { porLive: 10, porMes: 15 } };
-  const voces = { espectador: [{ voz: 'g' }], persona: [{ elevenlabs: 'm', modelo: 'f' }, { elevenlabs: 'h', modelo: 'f' }] };
-  const nuevo = () => { const x = new Voces(carpeta, voces, op); x.generar = async (_, texto) => 'gratis:' + texto; return x; };
-  pedidos.length = 0; const p = nuevo();
-  assert.match(await p.obtener('espectador0', 'mama1'), /el-/); assert.match(await p.obtener('espectador1', 'hola2'), /el-/);
-  assert.equal(await p.obtener('espectador0', 'otra3'), 'gratis:otra3');
-  assert.deepEqual(pedidos.map(x => x[0].split('?')[0].split('/').pop()), ['m', 'h']);
-  const q = nuevo(); assert.match(await q.obtener('espectador0', 'cinco'), /el-/); assert.equal(await q.obtener('espectador0', 'seis!'), 'gratis:seis!');
+  s.closeAllConnections(); s.close();
+});
+
+test('la IA solo elige frases ya grabadas y, si falla, no molesta', async () => {
+  const frases = JSON.parse(readFileSync(new URL('../frases.json', import.meta.url), 'utf8')); let responde, pedido;
+  const s = (await import('node:http')).createServer((q, r) => { let c = ''; q.on('data', d => { c += d; }).on('end', () => { pedido = { url: q.url, clave: q.headers['x-goog-api-key'], c: JSON.parse(c) }; if (!responde) return r.writeHead(429).end(); r.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: responde }] } }] })); }); });
+  await new Promise(r => s.listen(0, '127.0.0.1', r)); const url = `http://127.0.0.1:${s.address().port}`;
+  const ia = new Elegidor({ clave: 'g', url, frases });
+  responde = '```json\n[{"m":0,"si":3,"no":4},{"m":1,"si":99999,"no":0},{"m":9,"si":0,"no":0}]\n```';
+  assert.deepEqual(await ia.elegir([{ id: 'a', texto: 'tacos' }, { id: 'b', texto: 'x' }]), { a: { si: ia.si[3], no: ia.no[4] } });
+  assert.equal(pedido.clave, 'g'); assert.match(pedido.url, /:generateContent$/); assert.match(pedido.c.contents[0].parts[0].text, /"tacos"/);
+  responde = ''; assert.deepEqual(await ia.elegir([{ id: 'a', texto: 'tacos' }]), {}); assert.ok(ia.libreDesde > Date.now());
+  assert.deepEqual(await new Elegidor({ frases }).elegir([{ id: 'a', texto: 'x' }]), {});
   s.closeAllConnections(); s.close();
 });

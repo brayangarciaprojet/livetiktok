@@ -101,6 +101,7 @@ function sinRepetir(lista) {
   dichas.set(lista, f); return f;
 }
 export const siempreAprueba = (motivo, frases) => Boolean(temaDe(motivo, frases)?.siempreAprueba);
+export const siempreApruebaFrase = (frase, frases) => Boolean(frase) && frases.porTema.some(t => t.siempreAprueba && t.aprobado.includes(frase));
 export function fraseVeredicto(motivo, aprobado, frases) {
   const clave = aprobado ? 'aprobado' : 'rechazado', tema = temaDe(motivo, frases);
   return sinRepetir(tema?.[clave]?.length ? tema[clave] : frases[clave]);

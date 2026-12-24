@@ -44,9 +44,11 @@ Cualquier otro regalo cuenta por su precio: usa la fila más alta que alcance (d
 
 - `config.json`: nombre de la ciudad, regalos y precios, probabilidad de aprobar, voces, volumen y palabras bloqueadas.
 - `calidad`: `auto` baja sola la calidad si la PC va lenta; también `alta` o `baja`.
-- **ElevenLabs (opcional)**: guarda tu clave en `clave-elevenlabs.txt`, junto a este README, y pon el ID de cada voz en `config.json`: `"elevenlabs": "ID"` en `jefe`, y en la mujer y el hombre de `persona`. Las frases del jefe se graban una sola vez. Lo que escribe el chat gasta créditos hasta `limiteElevenLabs` (letras por live y por mes); después siguen las voces gratis.
+- **ElevenLabs (opcional)**: guarda tu clave en `clave-elevenlabs.txt`, junto a este README, y pon el ID de cada voz en `"elevenlabs"` dentro de `jefe` y de `persona` (mujer y hombre) en `config.json`. Solo graba las frases fijas, una vez; lo que escribe el chat usa siempre las voces gratis.
+- **IA (opcional)**: guarda una clave de Gemini en `clave-gemini.txt`. Mientras la gente espera en la cola, elige cuál de las frases ya grabadas contesta mejor cada mensaje. Los mensajes (sin el nombre) se envían a Google. Sin clave, o si falla, responde el banco por temas.
+- `probabilidadToma`: cada cuánto la cámara recorre la cola entre persona y persona (0 a 1).
 - Cada voz de `config.json` acepta `actuada` (cambia de tono en cada oración) y `deforma` (1.4 suena a ardilla, 0.75 a gigante).
-- Las respuestas van con el mensaje: `porTema` de `frases.json` tiene 68 temas con sus palabras clave y sus frases. Gana el primer tema que se menciona y se toleran errores de escritura.
+- Las respuestas van con el mensaje: `porTema` de `frases.json` tiene 78 temas con sus palabras clave y sus frases. Gana el primer tema que se menciona y se toleran errores de escritura.
 - `frases.json`: todo lo que dicen el jefe y el ayudante. Al cambiar una frase, su voz se graba sola.
 
 Reinicia el programa después de editar. Si TikTok limita la conexión, crea una clave gratuita en eulerstream.com y ponla en `claveEuler`.

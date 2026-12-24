@@ -20,7 +20,7 @@
   "modeloIA": "gemini-flash-lite-latest",
 
   "calidad": "auto",
-  "oficial": "canoso",
+  "oficial": "sueter",
   "likesPorPremio": 250,
   "premiosPorLikes": ["lluvia", "baile", "libres", "baile", "feliz", "baile"],
   "pasesLibres": 3,
@@ -34,7 +34,7 @@
   "consejos": ["✍️ Escribe a qué vienes y entras a la cola. ¡Gratis!", "⛔ ¿Rechazado? Escribe otro motivo y vuelves", "🌹 Una rosa y avanzas un puesto", "👆 Tap tap a la pantalla y llenen la barra de premios", "❤️ ¿Van a rechazar a tu amigo? ¡Sálvalo con me gusta!"],
 
   "voces": {
-    "jefe": { "voz": "es-MX-JorgeNeural", "velocidad": "+8%", "tono": "-18Hz" },
+    "jefe": { "elevenlabs": "", "voz": "es-MX-JorgeNeural", "velocidad": "+8%", "tono": "-18Hz" },
     "ayudante": { "voz": "es-MX-JorgeNeural", "velocidad": "+14%", "tono": "+60Hz", "actuada": true, "deforma": 1.4 },
     "persona": [
       { "genero": "mujer", "elevenlabs": "", "voz": "es-AR-ElenaNeural", "velocidad": "+14%", "tono": "+50Hz", "actuada": true },

@@ -59,7 +59,7 @@ Ojo: la música con derechos de autor puede silenciar el live o limitarlo, sobre
 
 - `config.json`: nombre de la ciudad, regalos y precios, probabilidad de aprobar, voces, volumen y palabras bloqueadas.
 - `volumenMusica`, `volumenBaile` y `volumenHuss`: volumen de la música de fondo, del baile y del cambio de carrito (0 a 1).
-- `oficial`: `canoso` (barba gris) o `bigotes` (moreno).
+- `oficial`: `sueter` (pelo gris, suéter azul con cierre), `canoso` (uniforme y barba gris) o `bigotes` (uniforme, moreno).
 - `consejos`: los textos que rotan en la franja de abajo.
 - `calidad`: `auto` baja sola la calidad si la PC va lenta; también `alta` o `baja`.
 - **ElevenLabs (opcional)**: guarda tu clave en `clave-elevenlabs.txt`, junto a este README, y pon el ID de cada voz en `"elevenlabs"` dentro de `jefe` y de `persona` (mujer y hombre) en `config.json`. Con `"frasesElevenLabs": ["todas"]` graba una sola vez todo lo que dicen esas voces (unas 22 000 letras); también acepta una lista de grupos de `frases.json`. Lo que escribe el chat siempre usa las voces gratis.

@@ -57,7 +57,7 @@
     {
       "palabras": ["cumpleanos", "cumple", "torta", "pastel", "piñata", "fiesta", "celebrar", "bailar", "baile", "discoteca"],
       "reaccion": "feliz 🎂",
-      "aprobado": ["¿Hay torta? Entonces hay permiso.", "Fiesta aprobada. Yo llevo la corbata.", "Pasa a soplar las velas. Sin escupir, por favor."],
+      "aprobado": ["¿Hay torta? Entonces hay permiso.", "Fiesta aprobada. Yo llevo el suéter.", "Pasa a soplar las velas. Sin escupir, por favor."],
       "rechazado": ["¿Fiesta, y no me invitaste? Mala idea.", "Bajen la música. Aquí se trabaja.", "¿Otra vez cumples? Ya fueron tres este año."]
     },
     {
@@ -307,7 +307,7 @@
       "palabras": ["jefe", "jefa", "tupuesto", "reemplazarte", "despedido", "mandar", "aduanero", "migraciones", "oficial"],
       "reaccion": "enojado 😤",
       "aprobado": ["Ambicioso. Pasa, pero te vigilo.", "Mi puesto no. Pero entra, mira y aprende.", "Pasa. Te dejo el sello y el dolor de espalda."],
-      "rechazado": ["¿Mi puesto? Primero gánate la corbata.", "Aquí solo cabe un jefe, y ocupa bastante.", "Este puesto viene con peinado incluido."],
+      "rechazado": ["¿Mi puesto? Primero gánate el suéter.", "Aquí solo cabe un jefe, y ocupa bastante.", "Este puesto viene con peinado incluido."],
       "final": "guante"
     },
     {
@@ -319,7 +319,7 @@
     {
       "palabras": ["youtuber", "tiktoker", "streamer", "influencer", "seguidores", "viral", "tiktok", "live", "video"],
       "reaccion": "asco 🤳",
-      "aprobado": ["Me sigues, te sigo y pasas.", "Pasa, y sácame de mi mejor lado.", "Pasa. Dale me gusta a mi corbata."],
+      "aprobado": ["Me sigues, te sigo y pasas.", "Pasa, y sácame de mi mejor lado.", "Pasa. Dale me gusta a mi suéter."],
       "rechazado": ["Se te cayó el internet y la fama.", "Sin filtro no te reconozco.", "Tres vistas, y dos son tuyas."]
     },
     {
@@ -466,7 +466,7 @@
       "palabras": ["gorro", "gorra", "sombrero", "corbata", "traje", "disfraz", "feo", "fea", "horrible"],
       "reaccion": "orgulloso 🎩",
       "aprobado": ["¿Regalo para mi estilo? Pasa, pasa.", "Tienes buen gusto. Se nota que me miraste.", "Pasa, asesor de imagen."],
-      "rechazado": ["¿Mi ropa es fea? Tu entrada también.", "Lo dice alguien vestido así.", "Mi corbata se ofendió."],
+      "rechazado": ["¿Mi ropa es fea? Tu entrada también.", "Lo dice alguien vestido así.", "Mi suéter se ofendió."],
       "final": "cerdo"
     },
     {
@@ -523,7 +523,7 @@
   "ayudanteSeVa": ["Hora de fichar la salida, ayudante. Espero que te gustara la oficina."],
   "recorridoInicio": ["Cinco historias nuevas nos esperan.", "Veamos quién viene en la fila.", "A ver, ¿qué caras tenemos hoy en la fila?", "Voy a revisar la cola. ¡Todos derechitos!"],
   "recorridoFin": ["Bien, volvamos a la ventanilla.", "Ya los vi a todos. Uno me dio miedo.", "Muy bien. ¡A trabajar!"],
-  "relleno": ["Escribe tu motivo en el chat. Es gratis, como mi paciencia.", "¿Quién sigue? No me hagan salir a buscarlos.", "Aquí se entra con un buen motivo, o no se entra.", "Llevo dos horas de pie y nadie me trajo café.", "Esta corbata no se plancha sola.", "Está muy tranquilo. Eso me da mala espina.", "Si nadie viene, me voy a poner a bailar solo.", "Cuéntenme, ¿a qué vienen? Prometo reírme bajito.", "Hoy amanecí de buenas. Aprovechen antes del almuerzo.", "Mi perro ya revisó más pasaportes que yo."],
+  "relleno": ["Escribe tu motivo en el chat. Es gratis, como mi paciencia.", "¿Quién sigue? No me hagan salir a buscarlos.", "Aquí se entra con un buen motivo, o no se entra.", "Llevo dos horas de pie y nadie me trajo café.", "Este suéter no se plancha solo.", "Está muy tranquilo. Eso me da mala espina.", "Si nadie viene, me voy a poner a bailar solo.", "Cuéntenme, ¿a qué vienen? Prometo reírme bajito.", "Hoy amanecí de buenas. Aprovechen antes del almuerzo.", "Mi perro ya revisó más pasaportes que yo."],
   "seguidor": ["¡Nuevo seguidor! Ese sí sabe elegir.", "¡Bienvenido a la familia! Se sirve café a las cinco.", "¡Uno más que me sigue! Ya necesito guardaespaldas.", "Gracias por seguirme. Pero no me sigas hasta mi casa."],
   "carcel": ["Esa cara no me convence. ¡Directo a la cárcel!", "Cara no válida. ¡Llévenselo!", "Tu foto y tu cara no coinciden. ¡A la celda!"],
   "carcelDentro": ["Disfruta tu suite. No incluye desayuno.", "Aquí te quedas, por sospechoso y por guapo.", "La fianza cuesta una rosa. O dos."],

@@ -24,7 +24,8 @@ export class Audio3 {
   async cargar(rol, texto) {
     const r = await fetch(`/voz?rol=${rol}&texto=${encodeURIComponent(texto)}`, { signal: AbortSignal.timeout(9000) });
     if (!r.ok) throw new Error('sin voz');
-    return sinSilencios(this.ctx, await this.ctx.decodeAudioData(await r.arrayBuffer()));
+    const propia = r.headers.get('x-voz') === 'elevenlabs', audio = await this.ctx.decodeAudioData(await r.arrayBuffer());
+    return propia ? { audio, k: 1 } : { audio: sinSilencios(this.ctx, audio), k: this.perfil(rol).deforma || 1 };
   }
   // "deforma" acelera o frena la grabación: más de 1 suena a ardilla, menos de 1 a gigante
   perfil(rol) { const v = this.config.voces?.[rol.replace(/\d+$/, '')]; return (Array.isArray(v) ? v[Number(rol.match(/\d+$/) || 0) % v.length] : v) || {}; }
@@ -32,8 +33,8 @@ export class Audio3 {
   async decir(rol, texto, alEmpezar = () => {}) {
     const minimo = 900 + texto.length * 58;
     if (this.activo) try {
-      const audio = await this.cargar(rol, texto);
-      const o = this.origen = this.ctx.createBufferSource(); o.buffer = audio; const k = o.playbackRate.value = this.perfil(rol).deforma || 1; o.connect(this.voz); alEmpezar();
+      const { audio, k } = await this.cargar(rol, texto);
+      const o = this.origen = this.ctx.createBufferSource(); o.buffer = audio; o.playbackRate.value = k; o.connect(this.voz); alEmpezar();
       const fin = new Promise(r => { o.onended = r; }); o.start();
       await Promise.race([fin, esperar(audio.duration * 1000 / k + 800)]); return;
     } catch { /* se usa el respaldo */ }

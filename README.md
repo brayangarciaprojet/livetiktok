@@ -44,7 +44,7 @@ Cualquier otro regalo cuenta por su precio: usa la fila más alta que alcance (d
 
 - `config.json`: nombre de la ciudad, regalos y precios, probabilidad de aprobar, voces, volumen y palabras bloqueadas.
 - `calidad`: `auto` baja sola la calidad si la PC va lenta; también `alta` o `baja`.
-- **ElevenLabs (opcional)**: guarda tu clave en un archivo `clave-elevenlabs.txt` junto a este README y agrega `"elevenlabs": "ID de la voz"` a la voz del jefe en `config.json`. Solo graba las frases fijas (unas 3.400 letras) una vez; lo que escribe el chat usa siempre las voces gratis.
+- **ElevenLabs (opcional)**: guarda tu clave en `clave-elevenlabs.txt`, junto a este README, y pon el ID de cada voz en `config.json`: `"elevenlabs": "ID"` en `jefe`, y en la mujer y el hombre de `persona`. Las frases del jefe se graban una sola vez. Lo que escribe el chat gasta créditos hasta `limiteElevenLabs` (letras por live y por mes); después siguen las voces gratis.
 - Cada voz de `config.json` acepta `actuada` (cambia de tono en cada oración) y `deforma` (1.4 suena a ardilla, 0.75 a gigante).
 - `frases.json`: todo lo que dicen el jefe y el ayudante. Al cambiar una frase, su voz se graba sola.
 

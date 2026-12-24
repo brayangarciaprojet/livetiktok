@@ -58,5 +58,14 @@ test('ElevenLabs solo graba frases fijas, una vez, y no se lo pide al chat', asy
   assert.equal(await v.obtener('jefe', 'Hola'), uno);
   assert.equal(await v.obtener('jefe', 'Texto del chat'), 'gratis:Texto del chat');
   assert.deepEqual(pedidos, [['/v1/text-to-speech/abc?output_format=mp3_44100_128', 'k', { text: '[laughs] Hola', model_id: 'eleven_v3' }]]);
+  // público: hombre y mujer con tope de letras; al llegar al tope sigue la voz gratis
+  const carpeta = mkdtempSync(path.join(os.tmpdir(), 'voz-')), op = { clave: 'k', url: `http://127.0.0.1:${s.address().port}`, limite: { porLive: 10, porMes: 15 } };
+  const voces = { espectador: [{ voz: 'g' }], persona: [{ elevenlabs: 'm', modelo: 'f' }, { elevenlabs: 'h', modelo: 'f' }] };
+  const nuevo = () => { const x = new Voces(carpeta, voces, op); x.generar = async (_, texto) => 'gratis:' + texto; return x; };
+  pedidos.length = 0; const p = nuevo();
+  assert.match(await p.obtener('espectador0', 'mama1'), /el-/); assert.match(await p.obtener('espectador1', 'hola2'), /el-/);
+  assert.equal(await p.obtener('espectador0', 'otra3'), 'gratis:otra3');
+  assert.deepEqual(pedidos.map(x => x[0].split('?')[0].split('/').pop()), ['m', 'h']);
+  const q = nuevo(); assert.match(await q.obtener('espectador0', 'cinco'), /el-/); assert.equal(await q.obtener('espectador0', 'seis!'), 'gratis:seis!');
   s.closeAllConnections(); s.close();
 });

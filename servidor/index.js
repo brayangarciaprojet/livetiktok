@@ -17,7 +17,7 @@ const PUERTO = Number(process.env.PORT || config.puerto);
 let ajustes = {};
 try { ajustes = JSON.parse(readFileSync(AJUSTES, 'utf8')); } catch { /* primera vez */ }
 
-const voces = new Voces(DATOS, config.voces, { clave: claveEleven(RAIZ), frases: new Set(frasesFijas(leer('frases.json')).map(f => f[1])) });
+const voces = new Voces(DATOS, config.voces, { clave: claveEleven(RAIZ), limite: config.limiteElevenLabs, grabadas: path.join(RAIZ, 'grabadas'), frases: new Set(frasesFijas(leer('frases.json')).map(f => f[1])) });
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.mp3': 'audio/mpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
 // Solo se descargan fotos desde los servidores de imágenes de TikTok
 export const HOST_FOTO = /(^|\.)(tiktokcdn(-[a-z]+)?|ttwstatic|ibyteimg|byteimg)\.com$/;
@@ -44,7 +44,7 @@ async function foto(res, direccion) {
 
 async function voz(res, rol, texto) {
   if (!texto || texto.length > 240) return res.writeHead(400).end();
-  try { const f = await voces.obtener(rol, texto); await archivo(res, path.dirname(f), path.basename(f)); }
+  try { const f = await voces.obtener(rol, texto); if (path.basename(f).startsWith('el-')) res.setHeader('x-voz', 'elevenlabs'); await archivo(res, path.dirname(f), path.basename(f)); }
   catch (e) { console.error('[Voz]', e.message); res.writeHead(503).end(); }
 }
 

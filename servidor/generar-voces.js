@@ -6,7 +6,7 @@ const raiz = new URL('../', import.meta.url);
 const leer = n => JSON.parse(readFileSync(new URL(n, raiz), 'utf8'));
 const { fileURLToPath } = await import('node:url');
 const lista = frasesFijas(leer('frases.json'));
-const voces = new Voces(fileURLToPath(new URL('datos', raiz)), leer('config.json').voces, { clave: claveEleven(fileURLToPath(raiz)), frases: new Set(lista.map(f => f[1])) });
+const voces = new Voces(fileURLToPath(new URL('datos', raiz)), leer('config.json').voces, { clave: claveEleven(fileURLToPath(raiz)), grabadas: fileURLToPath(new URL('grabadas', raiz)), frases: new Set(lista.map(f => f[1])) });
 let bien = 0;
 for (const [rol, texto] of lista) {
   try { await voces.obtener(rol, texto); bien++; process.stdout.write(`\rVoces listas: ${bien}/${lista.length}`); }

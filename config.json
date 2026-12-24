@@ -23,18 +23,23 @@
 
   "voces": {
     "jefe": { "voz": "es-MX-JorgeNeural", "velocidad": "+8%", "tono": "-18Hz" },
-    "ayudante": { "voz": "es-PE-AlexNeural", "velocidad": "+14%", "tono": "+35Hz" },
+    "ayudante": { "voz": "es-MX-JorgeNeural", "velocidad": "+14%", "tono": "+60Hz", "actuada": true, "deforma": 1.4 },
+    "persona": [
+      { "nombre": "mujer", "elevenlabs": "", "modelo": "eleven_flash_v2_5" },
+      { "nombre": "hombre", "elevenlabs": "", "modelo": "eleven_flash_v2_5" }
+    ],
     "espectador": [
-      { "voz": "es-PE-CamilaNeural", "velocidad": "+10%", "tono": "+30Hz" },
-      { "voz": "es-AR-TomasNeural", "velocidad": "+8%", "tono": "+25Hz" },
-      { "voz": "es-MX-DaliaNeural", "velocidad": "+15%", "tono": "+55Hz" },
-      { "voz": "es-ES-AlvaroNeural", "velocidad": "-6%", "tono": "-30Hz" },
-      { "voz": "es-CO-SalomeNeural", "velocidad": "+6%", "tono": "+10Hz" },
-      { "voz": "es-VE-SebastianNeural", "velocidad": "+20%", "tono": "+60Hz" },
-      { "voz": "es-CL-CatalinaNeural", "velocidad": "+12%", "tono": "-15Hz" },
-      { "voz": "es-CU-ManuelNeural", "velocidad": "+5%", "tono": "+0Hz" }
+      { "voz": "es-AR-ElenaNeural", "velocidad": "+14%", "tono": "+35Hz", "actuada": true },
+      { "voz": "es-CL-LorenzoNeural", "velocidad": "+28%", "tono": "+30Hz", "actuada": true, "deforma": 1.08 },
+      { "voz": "en-US-EmmaMultilingualNeural", "velocidad": "+18%", "tono": "+45Hz", "actuada": true, "deforma": 1.12 },
+      { "voz": "en-US-BrianMultilingualNeural", "velocidad": "+16%", "tono": "-25Hz", "actuada": true, "deforma": 0.66 },
+      { "voz": "es-VE-PaolaNeural", "velocidad": "+12%", "tono": "+40Hz", "actuada": true, "deforma": 1.05 },
+      { "voz": "es-MX-JorgeNeural", "velocidad": "+14%", "tono": "+60Hz", "actuada": true, "deforma": 1.4 },
+      { "voz": "es-UY-ValentinaNeural", "velocidad": "-16%", "tono": "+50Hz", "actuada": true, "deforma": 1.12 },
+      { "voz": "en-AU-WilliamMultilingualNeural", "velocidad": "+18%", "tono": "-15Hz", "actuada": true, "deforma": 0.74 }
     ]
   },
+  "limiteElevenLabs": { "porLive": 5000, "porMes": 25000 },
   "volumenVoz": 1,
   "volumenEfectos": 0.5,
 

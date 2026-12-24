@@ -6,7 +6,7 @@ import path from 'node:path';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import { TikTokLiveConnection, WebcastEvent } from 'tiktok-live-connector';
 import { ConexionTikTok } from '../servidor/tiktok.js';
-import { Voces } from '../servidor/voz.js';
+import { Voces, actuar } from '../servidor/voz.js';
 
 test('los eventos de TikTok llegan una sola vez y en formato del juego', async t => {
   t.mock.method(TikTokLiveConnection.prototype, 'connect', async () => ({}));
@@ -38,4 +38,12 @@ test('cada voz se genera una sola vez', async () => {
   assert.equal(typeof MsEdgeTTS.prototype.toStream, 'function');
   assert.equal(typeof MsEdgeTTS.prototype.close, 'function');
   assert.ok(OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
+});
+
+test('la voz actuada cambia de tono en cada oración', () => {
+  const v = { velocidad: '+10%', tono: '-18Hz', actuada: true };
+  assert.deepEqual(actuar(v, '¿Tú? ¡Jajaja! No.'), [
+    { texto: '¿Tú?', rate: '+4%', pitch: '+47Hz' }, { texto: '¡Jajaja!', rate: '+22%', pitch: '+27Hz' }, { texto: 'No.', rate: '+6%', pitch: '-30Hz' }]);
+  assert.equal(actuar(v, '...').length, 1);
+  assert.deepEqual(actuar({ velocidad: '+1%', tono: '+2Hz' }, 'A. B.'), [{ texto: 'A. B.', rate: '+1%', pitch: '+2Hz' }]);
 });

@@ -1,5 +1,17 @@
 // Voces (mp3 del servidor, con respaldo del navegador) y efectos sintetizados.
 const esperar = ms => new Promise(r => setTimeout(r, ms));
+// Quita los silencios largos que deja el servicio entre oraciones
+export function sinSilencios(ctx, audio) {
+  const d = audio.getChannelData(0), sr = audio.sampleRate, n = Math.round(sr * 0.01), tope = 14, tramos = []; let quietos = tope, total = 0;
+  for (let i = 0; i < d.length; i += n) {
+    const fin = Math.min(d.length, i + n); let m = 0; for (let j = i; j < fin; j++) m = Math.max(m, Math.abs(d[j]));
+    quietos = m < 0.012 ? quietos + 1 : 0; if (quietos <= tope) { tramos.push([i, fin]); total += fin - i; }
+  }
+  if (!total) return audio;
+  const b = ctx.createBuffer(1, total, sr), s = b.getChannelData(0); let k = 0;
+  for (const [a, z] of tramos) { s.set(d.subarray(a, z), k); k += z - a; }
+  return b;
+}
 export class Audio3 {
   constructor(config) { this.config = config; this.ctx = new AudioContext(); this.fx = this.ctx.createGain(); this.fx.gain.value = config.volumenEfectos; this.fx.connect(this.ctx.destination); this.medidor = this.ctx.createAnalyser(); this.medidor.fftSize = 512; this.voz = this.ctx.createGain(); this.voz.gain.value = config.volumenVoz; this.voz.connect(this.medidor); this.medidor.connect(this.ctx.destination); this.datos = new Uint8Array(512); this.simulada = false; this.origen = null; }
   get activo() { return this.ctx.state === 'running'; }
@@ -12,16 +24,18 @@ export class Audio3 {
   async cargar(rol, texto) {
     const r = await fetch(`/voz?rol=${rol}&texto=${encodeURIComponent(texto)}`, { signal: AbortSignal.timeout(9000) });
     if (!r.ok) throw new Error('sin voz');
-    return this.ctx.decodeAudioData(await r.arrayBuffer());
+    return sinSilencios(this.ctx, await this.ctx.decodeAudioData(await r.arrayBuffer()));
   }
+  // "deforma" acelera o frena la grabación: más de 1 suena a ardilla, menos de 1 a gigante
+  perfil(rol) { const v = this.config.voces?.[rol.replace(/\d+$/, '')]; return (Array.isArray(v) ? v[Number(rol.match(/\d+$/) || 0) % v.length] : v) || {}; }
   callar() { try { this.origen?.stop(); } catch { /* ya terminó */ } globalThis.speechSynthesis?.cancel(); }
   async decir(rol, texto, alEmpezar = () => {}) {
     const minimo = 900 + texto.length * 58;
     if (this.activo) try {
       const audio = await this.cargar(rol, texto);
-      const o = this.origen = this.ctx.createBufferSource(); o.buffer = audio; o.connect(this.voz); alEmpezar();
+      const o = this.origen = this.ctx.createBufferSource(); o.buffer = audio; const k = o.playbackRate.value = this.perfil(rol).deforma || 1; o.connect(this.voz); alEmpezar();
       const fin = new Promise(r => { o.onended = r; }); o.start();
-      await Promise.race([fin, esperar(audio.duration * 1000 + 800)]); return;
+      await Promise.race([fin, esperar(audio.duration * 1000 / k + 800)]); return;
     } catch { /* se usa el respaldo */ }
     alEmpezar(); this.simulada = true;
     try {

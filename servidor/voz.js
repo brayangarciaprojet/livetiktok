@@ -8,6 +8,17 @@ import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 
 const escaparXml = t => t.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 
+const num = t => Number.parseInt(t, 10) || 0, conSigno = (n, u) => `${n < 0 ? '' : '+'}${n}${u}`;
+// Voz "actuada": cada oración cambia de tono y ritmo según sea grito, pregunta o comentario seco
+export function actuar(v, texto) {
+  if (!v.actuada) return [{ texto, rate: v.velocidad, pitch: v.tono }];
+  const oraciones = (texto.match(/[^.!?…]+[.!?…]*/g) || [texto]).map(t => t.trim()).filter(t => /[\p{L}\p{N}]/u.test(t));
+  return (oraciones.length ? oraciones : [texto]).map(t => {
+    const [r, p] = t.endsWith('!') ? [12, 45] : t.endsWith('?') ? [-6, 65] : t.endsWith('…') || t.endsWith('...') ? [-22, -10] : [-4, -12];
+    return { texto: t, rate: conSigno(num(v.velocidad) + r, '%'), pitch: conSigno(num(v.tono) + p, 'Hz') };
+  });
+}
+
 export class Voces {
   constructor(carpeta, voces) {
     this.voces = voces;
@@ -51,9 +62,17 @@ export class Voces {
     const tts = new MsEdgeTTS({ connectionTimeoutMs: 6000, synthesisTimeoutMs: 12000 });
     try {
       await tts.setMetadata(v.voz, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
-      const { audioStream } = tts.toStream(escaparXml(texto), { rate: v.velocidad, pitch: v.tono });
-      const partes = [];
-      for await (const p of audioStream) partes.push(p);
+      let partes = [];
+      const leer = async ({ texto: t, rate, pitch }) => {
+        const { audioStream } = tts.toStream(escaparXml(t), { rate, pitch });
+        for await (const p of audioStream) partes.push(p);
+      };
+      try { for (const trozo of actuar(v, texto)) await leer(trozo); } catch (e) {
+        if (!v.actuada) throw e;
+        partes = []; // si falla una oración suelta, se graba la frase entera sin actuar
+        await tts.setMetadata(v.voz, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
+        await leer({ texto, rate: v.velocidad, pitch: v.tono });
+      }
       const audio = Buffer.concat(partes);
       if (audio.length < 500) throw new Error('la voz llegó vacía');
       await writeFile(archivo + '.tmp', audio);

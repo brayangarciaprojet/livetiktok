@@ -43,6 +43,7 @@ Cualquier otro regalo cuenta por su precio: usa la fila más alta que alcance (d
 ## Personalizar
 
 - `config.json`: nombre de la ciudad, regalos y precios, probabilidad de aprobar, voces, volumen y palabras bloqueadas.
+- Cada voz de `config.json` acepta `actuada` (cambia de tono en cada oración) y `deforma` (1.4 suena a ardilla, 0.75 a gigante).
 - `frases.json`: todo lo que dicen el jefe y el ayudante. Al cambiar una frase, su voz se graba sola.
 
 Reinicia el programa después de editar. Si TikTok limita la conexión, crea una clave gratuita en eulerstream.com y ponla en `claveEuler`.

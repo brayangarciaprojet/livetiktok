@@ -2,3 +2,5 @@ node_modules/
 datos/
 clave-elevenlabs.txt
 clave-gemini.txt
+mis-sonidos/*
+!mis-sonidos/LEEME.txt

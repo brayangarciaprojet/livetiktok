@@ -64,7 +64,26 @@ export class Fila {
 
 export const azar = lista => lista[Math.floor(Math.random() * lista.length)];
 
-const temaDe = (motivo, frases) => { const p = palabras(motivo); return frases.porTema.find(t => t.palabras.some(w => p.includes(palabras(w)))); };
+// Una letra cambiada, de más o de menos ("piza", "comiida")
+function parecida(a, b) {
+  if (Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1);
+}
+// Tema del mensaje: gana la mayor prioridad y, si empatan, lo primero que se menciona
+export function temaDe(motivo, frases) {
+  const p = palabras(motivo).replace(/([a-zñ])\1{2,}/g, '$1');
+  const claves = frases.porTema.flatMap(t => t.palabras.map(w => [palabras(w).trim(), t])), conocidas = new Set([...claves.map(c => c[0]), 'pero']);
+  const dudosas = p.trim().split(' ').filter(w => w.length > 3 && !conocidas.has(w));
+  let mejor = null, puntos = -Infinity;
+  for (const [k, t] of claves) {
+    let lugar = p.indexOf(` ${k} `);
+    if (lugar < 0) { const x = k.length > 4 && dudosas.find(d => parecida(d, k)); if (!x) continue; lugar = p.indexOf(` ${x} `) + 0.5; }
+    const n = (t.prioridad || 0) * 1000 - lugar;
+    if (n > puntos) { puntos = n; mejor = t; }
+  }
+  return mejor;
+}
 
 export const FINALES = ['animal', 'carcel', 'guante', 'cerdo', 'banos'];
 // Qué le pasa a un rechazado: lo propio de su tema o uno al azar
@@ -75,8 +94,14 @@ export function elegirFinal(motivo, frases, r = Math.random()) {
   return k < 0.3 ? 'animal' : k < 0.62 ? 'carcel' : k < 0.84 ? 'guante' : k < 0.92 ? 'cerdo' : 'banos';
 }
 
+const dichas = new Map();
+// Elige una frase sin repetir la última que se usó de esa lista
+function sinRepetir(lista) {
+  const f = azar(lista.length > 1 ? lista.filter(x => x !== dichas.get(lista)) : lista);
+  dichas.set(lista, f); return f;
+}
+export const siempreAprueba = (motivo, frases) => Boolean(temaDe(motivo, frases)?.siempreAprueba);
 export function fraseVeredicto(motivo, aprobado, frases) {
-  const clave = aprobado ? 'aprobado' : 'rechazado';
-  const tema = temaDe(motivo, frases);
-  return azar(tema && Math.random() < 0.7 ? tema[clave] : frases[clave]);
+  const clave = aprobado ? 'aprobado' : 'rechazado', tema = temaDe(motivo, frases);
+  return sinRepetir(tema?.[clave]?.length ? tema[clave] : frases[clave]);
 }

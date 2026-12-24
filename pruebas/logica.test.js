@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { elegirFinal, FINALES, Fila, filtrarMensaje, nombreSeguro, reglaRegalo, fraseVeredicto } from '../public/js/logica.js';
+import { elegirFinal, FINALES, Fila, filtrarMensaje, nombreSeguro, reglaRegalo, fraseVeredicto, siempreAprueba, temaDe } from '../public/js/logica.js';
 import { ContadorRachas, normalizarUsuario } from '../servidor/tiktok.js';
 import { frasesFijas } from '../servidor/voz.js';
 
@@ -58,4 +58,15 @@ test('usuario y frases', () => {
   for (let i = 0; i < 50; i++) assert.equal(typeof fraseVeredicto('quiero pizza', i % 2 === 0, frases), 'string');
   const lista = frasesFijas(frases);
   assert.ok(lista.length > 50 && lista.every(([r, t]) => ['jefe', 'ayudante'].includes(r) && t.length <= 240));
+});
+
+test('la respuesta corresponde al mensaje', () => {
+  const f = JSON.parse(readFileSync(new URL('../frases.json', import.meta.url), 'utf8'));
+  const casos = { 'vengo a comer tacos': 'tacos', 'vengo a hacer una boda': 'boda', 'vengo a comprar leche para el hogar': 'leche', 'Vengo a visitar a mi abuelita': 'abuelita', 'vengo a irme': 'irme', 'quiero comer piza': 'pizza', 'vengo a comer tacos con toda mi familia': 'tacos', 'quiero taaaacos': 'tacos', 'vengo por mi ex': 'ex', 'Vengo con un regalo': 'regalo', 'vengo a ver a mi papá': 'papa', 'vengo a comer papas': 'papas', 'quiero ser 911': '911', 'Quiero entrar': 'entrar', 'vengo a visitar a mi perrito muerto': 'muerto' };
+  for (const [m, w] of Object.entries(casos)) assert.ok(temaDe(m, f)?.palabras.includes(w), `${m} → ${temaDe(m, f)?.palabras[0]}`);
+  assert.equal(temaDe('asdf qwerty', f), null);
+  assert.ok(siempreAprueba('vengo a visitar a mi perrito muerto', f)); assert.ok(!siempreAprueba('vengo por pizza', f));
+  const a = fraseVeredicto('pizza', true, f); for (let i = 0; i < 5; i++) { const b = fraseVeredicto('pizza', true, f); assert.ok(f.porTema.find(t => t.palabras.includes('pizza')).aprobado.includes(b)); }
+  assert.notEqual(fraseVeredicto('pizza', true, f), fraseVeredicto('pizza', true, f)); assert.ok(a);
+  for (const t of f.porTema) assert.ok(t.siempreAprueba || t.rechazado.length, t.palabras[0]);
 });

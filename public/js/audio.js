@@ -27,7 +27,7 @@ export class Audio3 {
     try {
       const voces = this.activo ? (globalThis.speechSynthesis?.getVoices() || []).filter(v => v.lang.startsWith('es')) : [];
       if (!voces.length) return void await esperar(minimo);
-      const u = new SpeechSynthesisUtterance(texto); u.voice = voces[{ jefe: 0, ayudante: 1, espectador: 2 }[rol] % voces.length]; u.lang = u.voice.lang; u.pitch = { jefe: 0.65, ayudante: 1.25, espectador: 1.05 }[rol]; u.volume = this.config.volumenVoz;
+      const u = new SpeechSynthesisUtterance(texto); const n = Number(rol.match(/\d+$/) || 0); u.voice = voces[({ jefe: 0, ayudante: 1 }[rol] ?? 2 + n) % voces.length]; u.lang = u.voice.lang; u.pitch = { jefe: 0.65, ayudante: 1.4 }[rol] ?? 0.6 + (n * 7 % 10) * 0.13; u.rate = 1.1; u.volume = this.config.volumenVoz;
       await Promise.race([new Promise(r => { u.onend = u.onerror = r; speechSynthesis.speak(u); }), esperar(minimo * 2.2)]);
     } finally { this.simulada = false; }
   }
@@ -42,6 +42,15 @@ export class Audio3 {
       explosion: () => { this.ruido(1.5, 1600, 1.3); this.tono(110, 28, 1.1, 'sine', 1); },
       bocina: () => { for (const c of [0, 0.24]) { this.tono(392, 388, 0.17, 'sawtooth', 0.16, c); this.tono(494, 490, 0.17, 'sawtooth', 0.14, c); } },
       aprobado: () => [523, 659, 784, 1047].forEach((f, i) => this.tono(f, f, 0.28, 'triangle', 0.35, i * 0.09)),
+      reja: () => { this.ruido(0.35, 5000, 0.9); this.tono(240, 90, 0.5, 'square', 0.3); this.tono(620, 500, 0.6, 'triangle', 0.25); },
+      caida: () => this.tono(1100, 140, 0.9, 'sine', 0.35),
+      golpe: () => { this.ruido(0.22, 1800, 1.2); this.tono(190, 45, 0.3, 'square', 0.6); this.tono(300, 1500, 0.7, 'sine', 0.25, 0.1); },
+      escaner: () => [0, 0.25, 0.5, 0.75].forEach(c => this.tono(1500, 1500, 0.07, 'sine', 0.2, c)),
+      error: () => [0, 0.22].forEach(c => this.tono(160, 150, 0.18, 'sawtooth', 0.4, c)),
+      burbujas: () => { for (let i = 0; i < 9; i++) this.tono(400 + Math.random() * 500, 1100 + Math.random() * 500, 0.09, 'sine', 0.16, i * 0.13); },
+      alarma: () => { for (let i = 0; i < 4; i++) this.tono(500, 950, 0.45, 'sawtooth', 0.14, i * 0.5); },
+      galaxia: () => { for (let i = 0; i < 12; i++) this.tono(300 * 1.13 ** i, 330 * 1.13 ** i, 0.4, 'sine', 0.13, i * 0.11); },
+      turbo: () => { this.ruido(0.9, 4200, 0.5); this.tono(120, 620, 0.9, 'sawtooth', 0.13); },
       regalo: () => [988, 1319].forEach((f, i) => this.tono(f, f, 0.25, 'sine', 0.3, i * 0.08)),
       motor: () => this.tono(60, 150, 1.3, 'sawtooth', 0.14),
       oveja: () => { for (let i = 0; i < 7; i++) this.tono(430 - i * 8, 395 - i * 8, 0.1, 'sawtooth', 0.15, i * 0.085); },

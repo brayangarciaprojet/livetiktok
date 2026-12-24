@@ -27,7 +27,7 @@ rayas.wrapS = rayas.wrapT = THREE.RepeatWrapping;
 
 export function crearCiudad(escena, config) {
   const animados = [], moviles = [], C = new THREE.Group(); escena.add(C);
-  escena.background = lienzo(8, 512, (g, w, h) => { const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, '#1668dd'); d.addColorStop(0.45, '#4aa3f5'); d.addColorStop(0.62, '#bfe5ff'); d.addColorStop(1, '#e6f5ff'); g.fillStyle = d; g.fillRect(0, 0, w, h); });
+  const cielo = escena.background = lienzo(8, 512, (g, w, h) => { const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, '#1668dd'); d.addColorStop(0.45, '#4aa3f5'); d.addColorStop(0.62, '#bfe5ff'); d.addColorStop(1, '#e6f5ff'); g.fillStyle = d; g.fillRect(0, 0, w, h); });
   escena.fog = new THREE.Fog('#cfe9fb', 70, 210);
 
   const suelo = (w, d, color, x, y, z) => { const m = pieza(new THREE.BoxGeometry(w, 0.3, d), color, C, x, y - 0.15, z, false); return m; };
@@ -119,6 +119,9 @@ export function crearCiudad(escena, config) {
   suelo(7, 16, '#e01522', 7.2, 0.2, 13.4);
   const postes = []; for (let i = 0; i < 4; i++) { const x = 3.2 + i * 0.08, z = 6.2 + i * 2.0; cilindro(0.09, 0.09, 1.35, '#d7a22b', C, x, 0.85, z); cilindro(0.32, 0.36, 0.12, '#d7a22b', C, x, 0.22, z); esfera(0.15, '#f0bd35', C, x, 1.6, z); postes.push(new THREE.Vector3(x, 1.36, z)); }
   for (let i = 0; i < 3; i++) { const m = postes[i].clone().lerp(postes[i + 1], 0.5); m.y -= 0.65; pieza(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(postes[i], m, postes[i + 1]), 18, 0.075, 8), '#c3141f', C); }
+  // medallón de la aduana en el suelo
+  const med = lienzo(512, 512, g => { const aro = (r, c) => { g.fillStyle = c; g.beginPath(); g.arc(256, 256, r, 0, 7); g.fill(); }; aro(254, '#e2bf62'); aro(244, '#17265a'); aro(178, '#e2bf62'); aro(170, '#fffaf0'); aro(150, '#d8252c'); aro(143, '#fffaf0'); g.fillStyle = '#17265a'; for (let i = 0; i < 8; i++) { g.save(); g.translate(256, 256); g.rotate(i * Math.PI / 4); g.beginPath(); g.moveTo(0, i % 2 ? -96 : -138); g.lineTo(26, -24); g.lineTo(-26, -24); g.fill(); g.restore(); } aro(46, '#e2bf62'); aro(36, '#17265a'); g.fillStyle = '#ffd95a'; g.font = '900 44px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; const t = `ADUANA · ${config.ciudad} · `.toUpperCase(), n = Math.max(1, Math.round(30 / t.length)), s = t.repeat(n); [...s].forEach((c, i) => { g.save(); g.translate(256, 256); g.rotate(i / s.length * Math.PI * 2); g.fillText(c, 0, -211); g.restore(); }); });
+  const suelo2 = plano(6.4, 6.4, med, C, -2.6, 0.035, 15.2, { transparent: true }); suelo2.rotation.x = -Math.PI / 2;
   // lector de tarjetas
   caja(0.34, 1.5, 0.34, '#14161d', C, 1.75, 0.8, 2.2, 0.04); caja(0.62, 0.8, 0.5, '#1c3570', C, 1.75, 1.85, 2.2, 0.08); caja(0.05, 0.45, 0.32, mat('#53e0ff', { emissive: '#2cc8f0', emissiveIntensity: 0.7 }), C, 1.43, 1.88, 2.2, 0.02);
 
@@ -150,5 +153,6 @@ export function crearCiudad(escena, config) {
     animados.push((dt, t) => { p.position.z += dir * v * dt; if (p.position.z > -9) p.position.z = -78; if (p.position.z < -78) p.position.z = -9; const s = Math.sin(t * 6 + i) * 0.55, u = p.userData; u.piernas[0].rotation.x = u.brazos[1].rotation.x = s; u.piernas[1].rotation.x = u.brazos[0].rotation.x = -s; });
   }
   fusionar(brazo); fusionar(C, moviles);
-  return { barrera, actualizar: (dt, t) => animados.forEach(f => f(dt, t)) };
+  const infierno = lienzo(8, 512, (g, w, h) => { const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, '#2a0606'); d.addColorStop(0.4, '#8c1d0e'); d.addColorStop(0.65, '#ff7a2a'); d.addColorStop(1, '#ffc27a'); g.fillStyle = d; g.fillRect(0, 0, w, h); });
+  return { barrera, cielo(rojo) { escena.background = rojo ? infierno : cielo; escena.fog.color.set(rojo ? '#e06a30' : '#cfe9fb'); }, actualizar: (dt, t) => animados.forEach(f => f(dt, t)) };
 }

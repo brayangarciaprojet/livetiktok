@@ -78,7 +78,7 @@ wss.on('connection', c => {
       writeFileSync(AJUSTES, JSON.stringify(ajustes));
       tiktok.conectar(ajustes.usuario);
     } else if (m.tipo === 'desconectar') tiktok.desconectar();
-    else if (['chat', 'regalo', 'seguidor', 'orden', 'situacion'].includes(m.tipo)) emitir(m); // panel de prueba y órdenes
+    else if (['chat', 'regalo', 'seguidor', 'like', 'orden', 'situacion'].includes(m.tipo)) emitir(m); // panel de prueba y órdenes
   });
 });
 

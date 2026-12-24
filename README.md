@@ -23,15 +23,22 @@ Deja la ventana del juego visible: si la minimizas, el navegador lo pausa. Abre 
 
 ## Regalos
 
-Se reconocen por su precio en monedas, así que funciona cualquier regalo de TikTok:
+| Regalo | Monedas | Efecto |
+|---|---|---|
+| Rosa | 1 | Avanza 1 puesto por cada una |
+| Rosa grande | 10 | Avanza 5 puestos por cada una |
+| Llamada de amor | cualquiera | Adelanta a todos |
+| Galaxia | 1000 | Es agente de aduana por 5 minutos |
+| Meteorito | 3000 | Destruye toda la cola |
 
-| Desde | Efecto |
-|---|---|
-| 1 | Avanza 1 puesto por cada regalo |
-| 10 | Avanza 5 puestos por cada regalo |
-| 99 | Adelanta a todos |
-| 3000 | Destruye toda la cola |
-| 10000 | Es ayudante de aduana por 5 minutos |
+Cualquier otro regalo cuenta por su precio: usa la fila más alta que alcance (desde 99 monedas adelanta a todos).
+
+## Qué puede pasar
+
+- **Aprobado**: se abre la barrera y entra a la ciudad con confeti.
+- **Rechazado**: cárcel, limpiar baños, guante de boxeo, convertirse en cerdo o en otro animal. Algunos motivos tienen su final propio: quien pide ser presidente suele limpiar baños.
+- **Me gusta**: cada 1000 cae una lluvia de comida, billetes o rosas (`metaLikes`).
+- **Top de la aduana**: podio con los tres que más regalaron.
 
 ## Personalizar
 

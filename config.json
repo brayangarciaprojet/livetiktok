@@ -17,20 +17,32 @@
   "minutosAyudante": 5,
   "casosEntreRecorridos": 3,
 
+  "metaLikes": 1000,
+  "gafasDelJefe": true,
+
   "voces": {
-    "jefe": { "voz": "es-MX-JorgeNeural", "velocidad": "-4%", "tono": "-12Hz" },
-    "ayudante": { "voz": "es-PE-AlexNeural", "velocidad": "+6%", "tono": "+8Hz" },
-    "espectador": { "voz": "es-PE-CamilaNeural", "velocidad": "+4%", "tono": "+0Hz" }
+    "jefe": { "voz": "es-MX-JorgeNeural", "velocidad": "+8%", "tono": "-18Hz" },
+    "ayudante": { "voz": "es-PE-AlexNeural", "velocidad": "+14%", "tono": "+35Hz" },
+    "espectador": [
+      { "voz": "es-PE-CamilaNeural", "velocidad": "+10%", "tono": "+30Hz" },
+      { "voz": "es-AR-TomasNeural", "velocidad": "+8%", "tono": "+25Hz" },
+      { "voz": "es-MX-DaliaNeural", "velocidad": "+15%", "tono": "+55Hz" },
+      { "voz": "es-ES-AlvaroNeural", "velocidad": "-6%", "tono": "-30Hz" },
+      { "voz": "es-CO-SalomeNeural", "velocidad": "+6%", "tono": "+10Hz" },
+      { "voz": "es-VE-SebastianNeural", "velocidad": "+20%", "tono": "+60Hz" },
+      { "voz": "es-CL-CatalinaNeural", "velocidad": "+12%", "tono": "-15Hz" },
+      { "voz": "es-CU-ManuelNeural", "velocidad": "+5%", "tono": "+0Hz" }
+    ]
   },
   "volumenVoz": 1,
   "volumenEfectos": 0.5,
 
   "regalos": [
-    { "accion": "adelantar", "puestos": 1, "desdeMonedas": 1, "icono": "🌹", "texto": "Avanza 1 puesto" },
-    { "accion": "adelantar", "puestos": 5, "desdeMonedas": 10, "icono": "🏵️", "texto": "Avanza 5 puestos" },
-    { "accion": "primero", "desdeMonedas": 99, "icono": "🎁", "texto": "Adelanta a todos" },
-    { "accion": "destruir", "desdeMonedas": 3000, "icono": "💥", "texto": "Destruye toda la cola" },
-    { "accion": "ayudante", "desdeMonedas": 10000, "icono": "💎", "texto": "Sé el aduanero" }
+    { "accion": "adelantar", "puestos": 1, "desdeMonedas": 1, "icono": "🌹", "titulo": "ROSA", "texto": "Avanza 1 puesto" },
+    { "accion": "adelantar", "puestos": 5, "desdeMonedas": 10, "icono": "🏵️", "titulo": "ROSA GRANDE", "texto": "Avanza 5 puestos" },
+    { "accion": "primero", "desdeMonedas": 99, "nombres": ["Llamada de amor", "Love Call"], "icono": "💗", "titulo": "LLAMADA DE AMOR", "texto": "Adelanta a todos" },
+    { "accion": "ayudante", "desdeMonedas": 1000, "nombres": ["Galaxia", "Galaxy"], "icono": "🌀", "titulo": "GALAXIA", "texto": "Sé el aduanero" },
+    { "accion": "destruir", "desdeMonedas": 3000, "nombres": ["Meteorito", "Lluvia de meteoritos", "Meteor Shower"], "icono": "☄️", "titulo": "METEORITO", "texto": "Destruye toda la cola" }
   ],
 
   "palabrasBloqueadas": ["puta", "puto", "mierda", "verga", "pendejo", "pendeja", "maricon", "marica", "cabron", "cabrona", "concha tu madre", "conchatumadre", "ctm", "csm", "hdp", "hijo de puta", "zorra", "perra", "culo", "pene", "vagina", "porno", "sexo", "nazi", "hitler", "violar", "suicidio", "suicidarme", "matarme", "negro de mierda", "stripper", "estriper", "onlyfans"]

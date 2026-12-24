@@ -20,19 +20,27 @@ export class Voces {
     this.pausaHasta = 0;
   }
 
+  // "espectador3" usa la voz número 3 de la lista de espectadores
+  perfil(rol) {
+    const [, base, n] = /^([a-z]+)(\d*)$/.exec(rol || '') || [];
+    if (!Object.hasOwn(this.voces, base || '')) return null;
+    const v = this.voces[base];
+    return Array.isArray(v) ? v[Number(n || 0) % v.length] : v;
+  }
+
   ruta(rol, texto) {
-    const v = this.voces[rol];
+    const v = this.perfil(rol);
     const nombre = createHash('sha1').update(JSON.stringify([v, texto])).digest('hex') + '.mp3';
-    return path.join(rol === 'espectador' ? this.temporales : this.fijas, nombre);
+    return path.join(rol.startsWith('espectador') ? this.temporales : this.fijas, nombre);
   }
 
   async obtener(rol, texto) {
-    if (!Object.hasOwn(this.voces, rol)) throw new Error('rol desconocido');
+    if (!this.perfil(rol)) throw new Error('rol desconocido');
     const archivo = this.ruta(rol, texto);
     if (existsSync(archivo)) return archivo;
     if (this.enCurso.has(archivo)) return this.enCurso.get(archivo);
     if (Date.now() < this.pausaHasta) throw new Error('servicio de voz en pausa');
-    const tarea = this.generar(this.voces[rol], texto, archivo)
+    const tarea = this.generar(this.perfil(rol), texto, archivo)
       .catch(e => { this.pausaHasta = Date.now() + 15000; throw e; })
       .finally(() => this.enCurso.delete(archivo));
     this.enCurso.set(archivo, tarea);
@@ -61,7 +69,7 @@ export function frasesFijas(frases) {
   const recorrer = (valor, rol) => {
     if (typeof valor === 'string') lista.push([rol, valor]);
     else if (Array.isArray(valor)) valor.forEach(v => recorrer(v, rol));
-    else for (const [k, v] of Object.entries(valor)) if (k !== 'palabras') recorrer(v, k === 'ayudanteResponde' ? 'ayudante' : rol);
+    else for (const [k, v] of Object.entries(valor)) if (!['palabras', 'final'].includes(k)) recorrer(v, k === 'ayudanteResponde' ? 'ayudante' : rol);
   };
   recorrer(frases, 'jefe');
   return lista;

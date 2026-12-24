@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Fila, filtrarMensaje, nombreSeguro, reglaRegalo, fraseVeredicto } from '../public/js/logica.js';
+import { elegirFinal, FINALES, Fila, filtrarMensaje, nombreSeguro, reglaRegalo, fraseVeredicto } from '../public/js/logica.js';
 import { ContadorRachas, normalizarUsuario } from '../servidor/tiktok.js';
 import { frasesFijas } from '../servidor/voz.js';
 
@@ -39,8 +39,12 @@ test('el filtro bloquea insultos, teléfonos y enlaces', () => {
 });
 test('cada regalo cae en su acción', () => {
   const a = m => { const r = reglaRegalo(m, config.regalos); return r.accion + (r.puestos || ''); };
-  assert.deepEqual([1, 5, 10, 99, 2999, 3000, 10000, 44999].map(a),
-    ['adelantar1', 'adelantar1', 'adelantar5', 'primero', 'primero', 'destruir', 'ayudante', 'ayudante']);
+  assert.deepEqual([1, 5, 10, 99, 999, 1000, 3000, 44999].map(a),
+    ['adelantar1', 'adelantar1', 'adelantar5', 'primero', 'primero', 'ayudante', 'destruir', 'destruir']);
+  assert.equal(reglaRegalo(7, config.regalos, 'Love Call').accion, 'primero');
+  assert.equal(reglaRegalo(1, config.regalos, 'GALAXIA').accion, 'ayudante');
+  assert.equal(elegirFinal('quiero ser presidente', frases, 0.1), 'banos');
+  for (let r = 0; r < 1; r += 0.01) for (const m of ['hola', 'vengo por mi ex']) assert.ok(FINALES.includes(elegirFinal(m, frases, r)));
 });
 test('las rachas no se cuentan dos veces', () => {
   const c = new ContadorRachas();

@@ -29,10 +29,11 @@ test('los eventos de TikTok llegan una sola vez y en formato del juego', async t
 });
 
 test('cada voz se genera una sola vez', async () => {
-  const v = new Voces(mkdtempSync(path.join(os.tmpdir(), 'voz-')), { jefe: { voz: 'x' } });
+  const v = new Voces(mkdtempSync(path.join(os.tmpdir(), 'voz-')), { jefe: { voz: 'x' }, espectador: [{ voz: 'a' }, { voz: 'b' }] });
   let veces = 0; v.generar = async (_, __, f) => { veces++; writeFileSync(f, 'mp3'); return f; };
   await Promise.all([v.obtener('jefe', 'hola'), v.obtener('jefe', 'hola')]); await v.obtener('jefe', 'hola');
   assert.equal(veces, 1);
+  assert.equal(v.perfil('espectador3').voz, 'b');
   await assert.rejects(v.obtener('constructor', 'hola'));
   assert.equal(typeof MsEdgeTTS.prototype.toStream, 'function');
   assert.equal(typeof MsEdgeTTS.prototype.close, 'function');

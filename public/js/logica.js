@@ -18,8 +18,11 @@ export function nombreSeguro(nombre, config) {
   return !n || config.palabrasBloqueadas.some(b => p.includes(palabras(b))) || /(\d[\s().+-]*){7,}/.test(n) ? 'Espectador' : n;
 }
 
-// Regla que corresponde a un regalo: la más alta que alcance su precio
-export function reglaRegalo(monedas, reglas) {
+// Regla de un regalo: primero por nombre; si no, la más alta que alcance su precio
+export function reglaRegalo(monedas, reglas, nombre = '') {
+  const n = limpiar(nombre).trim();
+  const exacta = n && reglas.find(r => r.nombres?.some(x => limpiar(x) === n));
+  if (exacta) return exacta;
   return reglas.filter(r => monedas >= r.desdeMonedas).sort((a, b) => b.desdeMonedas - a.desdeMonedas)[0] || null;
 }
 
@@ -61,9 +64,19 @@ export class Fila {
 
 export const azar = lista => lista[Math.floor(Math.random() * lista.length)];
 
+const temaDe = (motivo, frases) => { const p = palabras(motivo); return frases.porTema.find(t => t.palabras.some(w => p.includes(palabras(w)))); };
+
+export const FINALES = ['animal', 'carcel', 'guante', 'cerdo', 'banos'];
+// Qué le pasa a un rechazado: lo propio de su tema o uno al azar
+export function elegirFinal(motivo, frases, r = Math.random()) {
+  const f = temaDe(motivo, frases)?.final;
+  if (f && r < 0.6) return f;
+  const k = f ? (r - 0.6) / 0.4 : r;
+  return k < 0.3 ? 'animal' : k < 0.62 ? 'carcel' : k < 0.84 ? 'guante' : k < 0.92 ? 'cerdo' : 'banos';
+}
+
 export function fraseVeredicto(motivo, aprobado, frases) {
   const clave = aprobado ? 'aprobado' : 'rechazado';
-  const p = palabras(motivo);
-  const tema = frases.porTema.find(t => t.palabras.some(w => p.includes(palabras(w))));
+  const tema = temaDe(motivo, frases);
   return azar(tema && Math.random() < 0.7 ? tema[clave] : frases[clave]);
 }

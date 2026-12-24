@@ -84,8 +84,10 @@ const TIPOS_PELO = ['corto', 'puntas', 'largo', 'gorro', 'copa', 'mono', 'gorra'
 /* ---------- muñeco de bloques ---------- */
 export function crearMuneco(semilla, op = {}) {
   const r = azarSemilla(semilla), de = l => l[Math.floor(r() * l.length)];
-  const piel = op.piel || de(PIEL), pelo = op.colorPelo || de(PELO), ropa = op.ropa || de(ROPA), ropa2 = de(ROPA.filter(c => c !== ropa));
-  const ojos = de(OJOS), gafas = op.gafas ?? r() < 0.28, tipo = op.pelo || de(TIPOS_PELO);
+  // Se sortea todo siempre en el mismo orden: así la persona es la misma con cualquier uniforme
+  const s = { piel: de(PIEL), pelo: de(PELO), ropa: de(ROPA), n2: r(), ojos: de(OJOS), gafas: r() < 0.28, tipo: de(TIPOS_PELO) };
+  const piel = op.piel || s.piel, pelo = op.colorPelo || s.pelo, ropa = op.ropa || s.ropa, otras = ROPA.filter(c => c !== ropa), ropa2 = otras[Math.floor(s.n2 * otras.length)];
+  const ojos = s.ojos, gafas = op.gafas ?? s.gafas, tipo = op.pelo || s.tipo;
   const g = new THREE.Group();
   const torso = new THREE.Group(); g.add(torso);
   caja(1.05, 1.05, 0.62, ropa, torso, 0, 0.53, 0, 0.12);
@@ -98,6 +100,7 @@ export function crearMuneco(semilla, op = {}) {
     for (const l of [-1, 1]) caja(0.12, 0.98, 0.05, ropa2, torso, l * 0.24, 0.55, 0.32, 0.02);
   } else caja(0.7, 0.5, 0.06, ropa2, torso, 0, 0.35, 0.3, 0.04);
 
+  if (op.preso) for (let i = 0; i < 3; i++) caja(1.09, 0.13, 0.67, '#17171c', torso, 0, 0.2 + i * 0.32, 0, 0.03);
   const cabeza = new THREE.Group(); cabeza.position.y = 1.08; torso.add(cabeza);
   caja(0.98, 0.94, 0.86, piel, cabeza, 0, 0.5, 0, 0.17);
   const rostro = pieza(geo('cara', () => new THREE.PlaneGeometry(0.86, 0.86)), cara('feliz', ojos, gafas), cabeza, 0, 0.47, 0.437, false);
@@ -123,6 +126,7 @@ export function crearMuneco(semilla, op = {}) {
     const b = cilindro(0.025, 0.025, 0.5, '#111', cabeza, -0.46, 0.27, 0.3, 8); b.rotation.x = 1.1;
     esfera(0.055, '#f0c23a', cabeza, -0.4, 0.17, 0.52);
   }
+  if (op.lentes) { for (const l of [-1, 1]) { caja(0.42, 0.34, 0.06, '#e9b63c', cabeza, l * 0.23, 0.56, 0.45, 0.1); caja(0.35, 0.27, 0.08, mat('#0d1326', { roughness: 0.12 }), cabeza, l * 0.23, 0.56, 0.455, 0.09); } caja(0.14, 0.05, 0.06, '#e9b63c', cabeza, 0, 0.62, 0.46, 0.02); caja(0.3, 0.26, 0.06, '#f0c23a', cabeza, 0, 1.06, 0.48, 0.05); }
   const brazos = [-1, 1].map(l => {
     const b = new THREE.Group(); b.position.set(l * 0.68, 0.94, 0); torso.add(b);
     caja(0.36, 0.72, 0.4, ropa, b, 0, -0.26, 0, 0.12); caja(0.33, 0.3, 0.36, op.uniforme ? '#f4f4f4' : piel, b, 0, -0.72, 0, 0.11);
@@ -179,7 +183,7 @@ export function crearAuto(persona, siglas) {
     ruedas.push(w);
   }
   ruedas.forEach(w => fusionar(w)); fusionar(c, [placa]);
-  const conductor = crearMuneco(persona.id); conductor.position.set(0.05, 1.12, -0.62); c.add(conductor);
+  const conductor = crearMuneco(persona.id); conductor.position.set(0.05, 1.1, -0.66); conductor.scale.setScalar(1.24); c.add(conductor);
   conductor.userData.brazos[0].rotation.x = conductor.userData.brazos[1].rotation.x = -1.15;
   g.userData = { cuerpo: c, ruedas, conductor, placa, saluda: 0, fase: r() * 9 };
   return g;
@@ -191,7 +195,7 @@ export function crearEtiqueta(titulo, sub, foto, color = '#0e1b44') {
   const c = document.createElement('canvas'); c.width = 512; c.height = 132;
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: true, transparent: true }));
-  s.scale.set(2.05, 0.53, 1);
+  s.scale.set(2.75, 0.71, 1);
   let img = null, ultimo;
   const pintar = subtitulo => {
     if (subtitulo === ultimo) return; ultimo = subtitulo;
@@ -269,6 +273,10 @@ export function crearJefe(siglas) {
   const hueco = esfera(0.2, mat('#5b1218'), boca, 0, 0, 0.0); const dientes = caja(0.26, 0.06, 0.05, '#fff', boca, 0, 0.05, 0.075, 0.02);
   const labioS = pieza(new THREE.TorusGeometry(0.23, 0.036, 10, 24, Math.PI), '#d07c62', boca, 0, 0, 0.055), labioI = pieza(new THREE.TorusGeometry(0.23, 0.04, 10, 24, Math.PI), '#d07c62', boca, 0, 0, 0.055);
   labioI.rotation.z = Math.PI;
+  // gafas doradas de aviador
+  const lentes = new THREE.Group(); cabeza.add(lentes); const ORO = mat('#e9b63c', { roughness: 0.3 }), OSCURO = mat('#0d1428', { roughness: 0.08 });
+  for (const l of [-1, 1]) { const f = (k, m, z) => { const q = new THREE.SphereGeometry(1, 28, 20); superforma(q, 0.75); const o = pieza(q, m, lentes, l * 0.36, 0, z); o.scale.set(0.32 * k, 0.235 * k, 0.07); o.rotation.y = l * 0.2; o.castShadow = false; }; f(1.12, ORO, 0); f(1, OSCURO, 0.025); const b = caja(0.09, 0.025, 0.02, mat('#ffffff', { transparent: true, opacity: 0.7 }), lentes, l * 0.36 - 0.12, 0.08, 0.098, 0.005); b.rotation.z = 0.9; const p = caja(0.05, 0.05, 0.95, ORO, lentes, l * 0.8, 0.07, -0.42, 0.01); p.rotation.y = l * -0.1; }
+  caja(0.2, 0.055, 0.06, ORO, lentes, 0, 0.08, 0.03, 0.02); let bajadas = 1;
   // peinado: casquete + mechones barridos hacia un lado
   const cq = new THREE.SphereGeometry(1, 48, 30, 0, Math.PI * 2, 0, Math.PI * 0.56), pq = superforma(cq, 0.74);
   for (let i = 0; i < pq.count; i++) { const y = pq.getY(i), z = pq.getZ(i); pq.setXYZ(i, pq.getX(i) * 0.86, Math.max(y, z > 0.3 ? 0.55 : -0.25) * 1.0, z * 0.86 - 0.05); }
@@ -312,7 +320,7 @@ export function crearJefe(siglas) {
     mazoAbajo: [[-0.95, -0.15, -0.35, 0], [0.05, 0.2, -0.4, 0]],
   };
   let pose = 'quieto', animo = 'serio', giro = 0, inclina = 0, parpadeo = 2, sonrisa = 0;
-  const jefe = { grupo: g, cabeza, boca: 0, mirar(y, x = 0) { giro = y; inclina = x; }, pose(n) { pose = n; }, animo(n) { animo = n; },
+  const jefe = { grupo: g, gafas: 0, cabeza, boca: 0, mirar(y, x = 0) { giro = y; inclina = x; }, pose(n) { pose = n; }, animo(n) { animo = n; },
     actualizar(dt, t) {
       const k = 1 - Math.exp(-dt * (pose.startsWith('mazo') ? 18 : 7));
       const destino = POSES[pose];
@@ -322,6 +330,7 @@ export function crearJefe(siglas) {
         b.codo.rotation.x += (d[2] + v - b.codo.rotation.x) * k; b.codo.rotation.z += (d[3] - b.codo.rotation.z) * k;
         b.dedos.forEach((e, j) => { const cerrado = (pose === 'dedo' || pose === 'senalar') && i === 0 ? j !== 1 : pose.startsWith('mazo') && i === 0; e.rotation.x += ((cerrado ? -1.7 : -0.25) - e.rotation.x) * k; });
       });
+      bajadas += ((this.gafas === 'bajas' ? 1 : 0) - bajadas) * k; lentes.visible = !!this.gafas; lentes.position.set(0, 1.08 - bajadas * 0.4, 0.92 + bajadas * 0.12); lentes.rotation.x = bajadas * 0.22;
       tablilla.visible = pose === 'leer'; mazo.visible = pose.startsWith('mazo');
       cabeza.rotation.y += (giro - cabeza.rotation.y) * k * 0.7;
       cabeza.rotation.x += (inclina + (this.boca > 0.05 ? Math.sin(t * 7) * 0.035 : 0) - cabeza.rotation.x) * k;

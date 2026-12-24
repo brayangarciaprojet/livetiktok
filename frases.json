@@ -20,50 +20,242 @@
     "Mi sello rojo tenía ganas de trabajar."
   ],
   "porTema": [
-    { "palabras": ["policia", "911", "militar", "bombero", "agente", "seguridad"],
-      "aprobado": ["¿Uniforme? Me gusta la disciplina. Pasa."],
-      "rechazado": ["La autoridad aquí soy yo. Rechazado."] },
-    { "palabras": ["dinero", "rico", "millonario", "plata", "negocio", "empresa", "trabajar", "trabajo"],
-      "aprobado": ["Alguien que quiere trabajar. ¡Milagro! Pasa."],
-      "rechazado": ["Si buscas dinero, yo también. No hay."] },
-    { "palabras": ["mama", "papa", "familia", "hermana", "hermano", "abuela", "abuelo", "hijo", "hija"],
-      "aprobado": ["La familia es primero. Pasa y saluda de mi parte."],
-      "rechazado": ["Tu familia me llamó. Dicen que esperes un poco."] },
-    { "palabras": ["novia", "novio", "amor", "casarme", "esposa", "esposo", "crush"],
-      "aprobado": ["El amor pasa gratis. Solo por hoy."],
-      "rechazado": ["El amor es ciego, pero yo vi tus papeles."] },
-    { "palabras": ["comida", "comer", "pizza", "pollo", "hambre", "ceviche", "tacos", "papas"],
-      "aprobado": ["Pasa, pero tráeme un plato a mí también."],
-      "rechazado": ["La cocina ya cerró. Vuelve con hambre mañana."] },
-    { "palabras": ["artista", "cantante", "actor", "actriz", "famoso", "famosa", "youtuber", "tiktoker", "futbolista", "deportista"],
-      "aprobado": ["Una estrella en mi aduana. Fírmame un autógrafo y pasa."],
-      "rechazado": ["Tu talento todavía está en trámite."] },
-    { "palabras": ["ayudar", "pobres", "estudiar", "doctor", "doctora", "profesor", "profesora", "veterinaria"],
-      "aprobado": ["Un corazón noble. Barrera arriba."],
-      "rechazado": ["Muy bonito el discurso. Faltó la foto carnet."] },
-    { "palabras": ["vacaciones", "playa", "viajar", "pasear", "turista", "conocer"],
-      "aprobado": ["Turista aprobado. No olvides el bloqueador."],
-      "rechazado": ["¿Vacaciones? Yo no tengo desde el año noventa."] },
-    { "palabras": ["hola", "yo", "saludos", "entrar"],
-      "aprobado": ["Corto, claro y directo. Pasa."],
-      "rechazado": ["Eso no es un motivo. Eso es un suspiro."] }
+    {
+      "palabras": [
+        "presidente",
+        "presidenta",
+        "alcalde",
+        "rey",
+        "reina",
+        "jefe",
+        "jefa",
+        "gobernar",
+        "millonario",
+        "millonaria",
+        "famoso",
+        "famosa"
+      ],
+      "final": "banos",
+      "aprobado": [
+        "Con ese carácter llegarás lejos. Pasa, majestad."
+      ],
+      "rechazado": [
+        "¿Tú, al mando? Aquí el único que manda soy yo."
+      ]
+    },
+    {
+      "palabras": [
+        "policia",
+        "911",
+        "militar",
+        "bombero",
+        "agente",
+        "seguridad"
+      ],
+      "aprobado": [
+        "¿Uniforme? Me gusta la disciplina. Pasa."
+      ],
+      "rechazado": [
+        "La autoridad aquí soy yo. Rechazado."
+      ]
+    },
+    {
+      "palabras": [
+        "dinero",
+        "rico",
+        "millonario",
+        "plata",
+        "negocio",
+        "empresa",
+        "trabajar",
+        "trabajo"
+      ],
+      "aprobado": [
+        "Alguien que quiere trabajar. ¡Milagro! Pasa."
+      ],
+      "rechazado": [
+        "Si buscas dinero, yo también. No hay."
+      ],
+      "final": "banos"
+    },
+    {
+      "palabras": [
+        "mama",
+        "papa",
+        "familia",
+        "hermana",
+        "hermano",
+        "abuela",
+        "abuelo",
+        "hijo",
+        "hija"
+      ],
+      "aprobado": [
+        "La familia es primero. Pasa y saluda de mi parte."
+      ],
+      "rechazado": [
+        "Tu familia me llamó. Dicen que esperes un poco."
+      ]
+    },
+    {
+      "palabras": [
+        "novia",
+        "novio",
+        "amor",
+        "casarme",
+        "esposa",
+        "esposo",
+        "crush",
+        "ex",
+        "mi ex"
+      ],
+      "aprobado": [
+        "El amor pasa gratis. Solo por hoy."
+      ],
+      "rechazado": [
+        "El amor es ciego, pero yo vi tus papeles.",
+        "¿Has venido por tu ex? ¡Felicidades! Eso tiene consecuencias."
+      ],
+      "final": "cerdo"
+    },
+    {
+      "palabras": [
+        "comida",
+        "comer",
+        "pizza",
+        "pollo",
+        "hambre",
+        "ceviche",
+        "tacos",
+        "papas"
+      ],
+      "aprobado": [
+        "Pasa, pero tráeme un plato a mí también."
+      ],
+      "rechazado": [
+        "La cocina ya cerró. Vuelve con hambre mañana."
+      ]
+    },
+    {
+      "palabras": [
+        "artista",
+        "cantante",
+        "actor",
+        "actriz",
+        "famoso",
+        "famosa",
+        "youtuber",
+        "tiktoker",
+        "futbolista",
+        "deportista"
+      ],
+      "aprobado": [
+        "Una estrella en mi aduana. Fírmame un autógrafo y pasa."
+      ],
+      "rechazado": [
+        "Tu talento todavía está en trámite."
+      ]
+    },
+    {
+      "palabras": [
+        "ayudar",
+        "pobres",
+        "estudiar",
+        "doctor",
+        "doctora",
+        "profesor",
+        "profesora",
+        "veterinaria"
+      ],
+      "aprobado": [
+        "Un corazón noble. Barrera arriba."
+      ],
+      "rechazado": [
+        "Muy bonito el discurso. Faltó la foto carnet."
+      ]
+    },
+    {
+      "palabras": [
+        "vacaciones",
+        "playa",
+        "viajar",
+        "pasear",
+        "turista",
+        "conocer"
+      ],
+      "aprobado": [
+        "Turista aprobado. No olvides el bloqueador."
+      ],
+      "rechazado": [
+        "¿Vacaciones? Yo no tengo desde el año noventa."
+      ]
+    },
+    {
+      "palabras": [
+        "hola",
+        "yo",
+        "saludos",
+        "entrar"
+      ],
+      "aprobado": [
+        "Corto, claro y directo. Pasa."
+      ],
+      "rechazado": [
+        "Eso no es un motivo. Eso es un suspiro."
+      ]
+    }
   ],
   "animal": {
-    "oveja": ["¡Que alguien abra el paso! La oveja quiere salir."],
-    "gallina": ["¡Una gallina en plena carretera! Vaya día de trabajo."],
-    "vaca": ["Una vaca sin pasaporte. Lo que me faltaba."],
-    "cerdo": ["Ese cerdito tiene mejor foto que yo."],
-    "general": ["¿Esto cuenta como pasajero con cuatro patas?", "No todos los permisos terminan con un humano."]
+    "oveja": [
+      "¡Que alguien abra el paso! La oveja quiere salir."
+    ],
+    "gallina": [
+      "¡Una gallina en plena carretera! Vaya día de trabajo."
+    ],
+    "vaca": [
+      "Una vaca sin pasaporte. Lo que me faltaba."
+    ],
+    "cerdo": [
+      "Ese cerdito tiene mejor foto que yo."
+    ],
+    "general": [
+      "¿Esto cuenta como pasajero con cuatro patas?",
+      "No todos los permisos terminan con un humano."
+    ]
   },
-  "graciasRosa": ["¡Gracias por la rosa! La aduana registra ese avance.", "Una rosa para el jefe. Avanza, avanza."],
-  "graciasRosa5": ["¡Gracias por la rosa de diez! El avance está registrado.", "Cinco puestos de un salto. Así se hace."],
-  "graciasPrimero": ["¡Abran paso! Este viene directo al frente.", "Regalo de lujo. Primero en la fila."],
-  "destruir": ["¡Se acabó la fila! ¡Todos fuera!", "Hoy la cola termina con fuegos artificiales."],
-  "ayudanteLlega": ["Tenemos ayudante nuevo. ¡Ponte la gorra!"],
-  "ayudanteResponde": ["¡A la orden, jefe! ¿Dónde está el café?", "¡Mucho! Me he ganado un café imaginario."],
-  "ayudanteSeVa": ["Hora de fichar la salida, ayudante. Espero que te gustara la oficina."],
-  "recorridoInicio": ["Cinco historias nuevas nos esperan.", "Veamos quién viene en la fila."],
-  "recorridoFin": ["Bien, volvamos a la aduana."],
+  "graciasRosa": [
+    "¡Gracias por la rosa! La aduana registra ese avance.",
+    "Una rosa para el jefe. Avanza, avanza."
+  ],
+  "graciasRosa5": [
+    "¡Gracias por la rosa de diez! El avance está registrado.",
+    "Cinco puestos de un salto. Así se hace."
+  ],
+  "graciasPrimero": [
+    "¡Abran paso! Este viene directo al frente.",
+    "Regalo de lujo. Primero en la fila."
+  ],
+  "destruir": [
+    "Adiós a la fila. Qué paz.",
+    "Se acabó la fila. Hoy salgo temprano."
+  ],
+  "ayudanteLlega": [
+    "Tenemos ayudante nuevo. ¡Ponte la gorra!"
+  ],
+  "ayudanteResponde": [
+    "¡A la orden, jefe! ¿Dónde está el café?",
+    "¡Mucho! Me he ganado un café imaginario."
+  ],
+  "ayudanteSeVa": [
+    "Hora de fichar la salida, ayudante. Espero que te gustara la oficina."
+  ],
+  "recorridoInicio": [
+    "Cinco historias nuevas nos esperan.",
+    "Veamos quién viene en la fila."
+  ],
+  "recorridoFin": [
+    "Bien, volvamos a la aduana."
+  ],
   "relleno": [
     "Escribe tu motivo en el chat. Es gratis, como mi paciencia.",
     "¿Quién sigue? No me hagan salir a buscarlos.",
@@ -71,5 +263,44 @@
     "Llevo dos horas de pie y nadie me trajo café.",
     "Esta corbata no se plancha sola."
   ],
-  "seguidor": ["¡Nuevo seguidor! Ese sí sabe elegir."]
+  "seguidor": [
+    "¡Nuevo seguidor! Ese sí sabe elegir."
+  ],
+  "carcel": [
+    "Esa cara no me convence. ¡Directo a la cárcel!",
+    "Cara no válida. ¡Llévenselo!",
+    "Tu foto y tu cara no coinciden. ¡A la celda!"
+  ],
+  "carcelDentro": [
+    "Disfruta tu suite. No incluye desayuno.",
+    "Aquí te quedas, por sospechoso y por guapo.",
+    "La fianza cuesta una rosa. O dos."
+  ],
+  "banos": [
+    "Lo máximo que puedo ofrecerte es... ¡limpiar baños!",
+    "Tengo el puesto perfecto para ti: ¡jefe de inodoros!"
+  ],
+  "banosDentro": [
+    "¡Frota con ganas! Quiero ver mi reflejo.",
+    "Te faltó una esquina. Siempre falta una esquina."
+  ],
+  "cerdo": [
+    "¡Ahora eres un cerdo! Te queda precioso.",
+    "¡Oink, oink! Por fin alguien honesto."
+  ],
+  "guante": [
+    "¡Rechazado con mucho cariño!",
+    "¡Buen viaje! Escribe cuando aterrices."
+  ],
+  "lluvia": [
+    "¡Lo lograron! ¡Que llueva comida!",
+    "¡Tantos me gusta que el cielo se rompió!"
+  ],
+  "podio": [
+    "Un aplauso para los más generosos de la aduana.",
+    "Estos tres tienen mi respeto. Y mi café."
+  ],
+  "meteoritoLlega": [
+    "¿Eso que viene es un meteorito? ¡Corran!"
+  ]
 }

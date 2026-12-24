@@ -26,12 +26,11 @@ Deja la ventana del juego visible: si la minimizas, el navegador lo pausa. Abre 
 | Regalo | Monedas | Efecto |
 |---|---|---|
 | Rosa | 1 | Avanza 1 puesto por cada una |
-| Rosa grande | 10 | Avanza 5 puestos por cada una |
-| Llamada de amor | cualquiera | Adelanta a todos |
-| Galaxia | 1000 | Es agente de aduana por 5 minutos |
-| Meteorito | 3000 | Destruye toda la cola |
+| Cualquiera desde | 10 | Pasa primero |
+| Cualquiera desde | 50 | Meteorito: destruye toda la cola |
+| Cualquiera desde | 200 | Es agente de aduana por 5 minutos |
 
-Cualquier otro regalo cuenta por su precio: usa la fila más alta que alcance (desde 99 monedas adelanta a todos).
+Cada regalo cuenta por su precio en monedas: usa la fila más alta que alcance. Con `nombres` en `config.json` un regalo concreto puede tener su propio efecto.
 
 ## Qué puede pasar
 
@@ -44,7 +43,7 @@ Cualquier otro regalo cuenta por su precio: usa la fila más alta que alcance (d
 
 - `config.json`: nombre de la ciudad, regalos y precios, probabilidad de aprobar, voces, volumen y palabras bloqueadas.
 - `calidad`: `auto` baja sola la calidad si la PC va lenta; también `alta` o `baja`.
-- **ElevenLabs (opcional)**: guarda tu clave en `clave-elevenlabs.txt`, junto a este README, y pon el ID de cada voz en `"elevenlabs"` dentro de `jefe` y de `persona` (mujer y hombre) en `config.json`. Solo graba las frases fijas, una vez; lo que escribe el chat usa siempre las voces gratis.
+- **ElevenLabs (opcional)**: guarda tu clave en `clave-elevenlabs.txt`, junto a este README, y pon el ID de cada voz en `"elevenlabs"` dentro de `jefe` y de `persona` (mujer y hombre) en `config.json`. Solo graba, una vez, los grupos de frases de `frasesElevenLabs`; todo lo demás usa las voces gratis.
 - **IA (opcional)**: guarda una clave de Gemini en `clave-gemini.txt`. Mientras la gente espera en la cola, elige cuál de las frases ya grabadas contesta mejor cada mensaje. Los mensajes (sin el nombre) se envían a Google. Sin clave, o si falla, responde el banco por temas.
 - `probabilidadToma`: cada cuánto la cámara recorre la cola entre persona y persona (0 a 1).
 - Cada voz de `config.json` acepta `actuada` (cambia de tono en cada oración) y `deforma` (1.4 suena a ardilla, 0.75 a gigante).

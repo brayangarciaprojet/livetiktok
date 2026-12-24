@@ -41,15 +41,15 @@
       { "genero": "hombre", "voz": "en-AU-WilliamMultilingualNeural", "velocidad": "+18%", "tono": "-15Hz", "actuada": true, "deforma": 0.74 }
     ]
   },
+  "frasesElevenLabs": ["aprobado", "rechazado", "relleno", "seguidor", "graciasRosa", "graciasPrimero", "carcel", "carcelDentro", "banos", "cerdo", "guante", "meteoritoLlega", "personaSi", "personaNo"],
   "volumenVoz": 1,
   "volumenEfectos": 0.5,
 
   "regalos": [
     { "accion": "adelantar", "puestos": 1, "desdeMonedas": 1, "icono": "🌹", "titulo": "ROSA", "texto": "Avanza 1 puesto" },
-    { "accion": "adelantar", "puestos": 5, "desdeMonedas": 10, "icono": "🏵️", "titulo": "ROSA GRANDE", "texto": "Avanza 5 puestos" },
-    { "accion": "primero", "desdeMonedas": 99, "nombres": ["Llamada de amor", "Love Call"], "icono": "💗", "titulo": "LLAMADA DE AMOR", "texto": "Adelanta a todos" },
-    { "accion": "ayudante", "desdeMonedas": 1000, "nombres": ["Galaxia", "Galaxy"], "icono": "🌀", "titulo": "GALAXIA", "texto": "Sé el aduanero" },
-    { "accion": "destruir", "desdeMonedas": 3000, "nombres": ["Meteorito", "Lluvia de meteoritos", "Meteor Shower"], "icono": "☄️", "titulo": "METEORITO", "texto": "Destruye toda la cola" }
+    { "accion": "primero", "desdeMonedas": 10, "icono": "🚀", "titulo": "PASE DIRECTO", "texto": "Pasa primero" },
+    { "accion": "destruir", "desdeMonedas": 50, "icono": "☄️", "titulo": "METEORITO", "texto": "Destruye toda la cola" },
+    { "accion": "ayudante", "desdeMonedas": 200, "icono": "👮", "titulo": "AGENTE", "texto": "Sé el aduanero" }
   ],
 
   "palabrasBloqueadas": ["puta", "puto", "mierda", "verga", "pendejo", "pendeja", "maricon", "marica", "cabron", "cabrona", "concha tu madre", "conchatumadre", "ctm", "csm", "hdp", "hijo de puta", "zorra", "perra", "culo", "pene", "vagina", "porno", "sexo", "nazi", "hitler", "violar", "suicidio", "suicidarme", "matarme", "negro de mierda", "stripper", "estriper", "onlyfans"]

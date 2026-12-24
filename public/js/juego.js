@@ -59,7 +59,12 @@ let likes = guardado.likes || 0, tops = guardado.tops || {};
 const guardar = () => localStorage.setItem('aduana', JSON.stringify({ ...cuenta, placa: fila.placa, fila: fila.personas, likes, tops }));
 setInterval(guardar, 5000);
 function pintarCuenta() { $('#cuenta .esp').textContent = `En cola: ${fila.personas.length}`; $('#cuenta .si').textContent = `Pasan: ${cuenta.si}`; $('#cuenta .no').textContent = `Fuera: ${cuenta.no}`; $('#cuenta .lik').textContent = config.metaLikes ? `❤️ ${likes % config.metaLikes}/${config.metaLikes}` : `❤️ ${likes}`; }
-const ponerFoto = (el, p) => { el.textContent = p.foto ? '' : ([...p.nombre][0] || '?').toUpperCase(); el.style.backgroundImage = p.foto ? `url("${p.foto}")` : ''; };
+// La inicial queda hasta que la foto carga, y se queda si la foto falla
+const ponerFoto = (el, p) => {
+  el.textContent = ([...p.nombre][0] || '?').toUpperCase(); el.style.backgroundImage = ''; el.dataset.foto = p.foto; if (!p.foto) return;
+  const i = new Image(); i.onload = () => { if (el.dataset.foto === p.foto) { el.textContent = ''; el.style.backgroundImage = `url("${p.foto}")`; } }; i.src = p.foto;
+};
+const arroba = p => '@' + (p.usuario || p.nombre);
 $('#aviso').textContent = config.avisoSuperior; { const [antes, clave, despues] = config.textoInvitacion.split('*'), b = document.createElement('b'); b.textContent = clave || ''; $('#titulo').append(antes, b, despues || ''); }
 function destello() { const d = $('#destello'); d.classList.remove('ver'); void d.offsetWidth; d.classList.add('ver'); }
 const filas = new Map();
@@ -73,7 +78,7 @@ let hablando = null;
 async function decir(rol, texto, sub = rol) {
   if (/^(espectador|persona)/.test(rol)) audio.callar();
   const s = $('#subtitulo');
-  await audio.decir(rol, texto, () => { hablando = rol; s.className = 'ver ' + sub; s.querySelector('em').textContent = { jefe: 'JEFE', ayudante: 'AYUDANTE', persona: actual ? '@' + actual.nombre : '' }[sub] || ''; s.querySelector('p').textContent = sub === 'motivo' ? `« ${texto} »` : texto; });
+  await audio.decir(rol, texto, () => { hablando = rol; s.className = 'ver ' + sub; s.querySelector('em').textContent = { jefe: 'JEFE', ayudante: 'AYUDANTE', persona: actual ? arroba(actual) : '' }[sub] || ''; s.querySelector('p').textContent = sub === 'motivo' ? `« ${texto} »` : texto; });
   hablando = null; await esperar(180); s.className = '';
 }
 
@@ -146,7 +151,7 @@ function moverAnimales(dt, t) {
 
 /* ---------- lo que llega del live ---------- */
 const situaciones = [], gracias = []; let pausa = false;
-const preparar = u => ({ id: String(u?.id || u?.nombre || 'x').slice(0, 64), nombre: nombreSeguro(u?.nombre || '', config), foto: u?.foto ? (u.foto.startsWith('/') ? u.foto : `/foto?url=${encodeURIComponent(u.foto)}`) : '' });
+const preparar = u => ({ id: String(u?.id || u?.nombre || 'x').slice(0, 64), nombre: nombreSeguro(u?.nombre || '', config), usuario: u?.usuario ? nombreSeguro(u.usuario, config) : '', foto: u?.foto ? (u.foto.startsWith('/') ? u.foto : `/foto?url=${encodeURIComponent(u.foto)}`) : '' });
 function recibir(m) {
   if (m.tipo === 'chat') { const motivo = filtrarMensaje(m.texto, config), u = preparar(m.usuario); if (motivo && u.id !== actual?.id) { const nuevo = fila.indice(u.id) < 0; if (fila.entrar(u, motivo) && nuevo && fila.personas.length > 1) toast(`🚗 ${u.nombre} · puesto ${fila.personas.length}`); ordenar(); } }
   else if (m.tipo === 'ia') iaActiva = m.activa;
@@ -255,7 +260,7 @@ async function atender(p) {
   actual = p; ordenar(); const a = autos.get(p.id), motivo = p.motivo || 'Vengo con un regalo'; a.etiqueta.visible = false; const retrato = crearRetrato(p); retrato.position.set(0, 6.1, -0.7); retrato.visible = false; a.g.add(retrato); a.retrato = retrato; const azarU = [...p.id].reduce((n, c) => (n * 31 + c.codePointAt(0)) % 997, 7), generos = config.voces.persona, vozP = azarU % generos.length;
   const suyas = config.voces.espectador.flatMap((v, i) => v.genero === generos[vozP].genero ? [i] : []), vozU = 'espectador' + (suyas.length ? suyas[Math.floor(azarU / 2) % suyas.length] : azarU);
   plano(azar(['principal', 'cercana', 'barrera']), Math.random() < 0.35); jefe.mirar(-0.55, 0.1); jefe.pose('leer'); jefe.animo('serio');
-  const f = $('#ficha'), s = $('#sello'); s.className = ''; f.classList.remove('libre'); ponerFoto(f.querySelector('.foto'), p); f.querySelector('header em').textContent = `N.º ${p.placa}`; f.querySelector('.datos b').textContent = '@' + p.nombre; const dm = f.querySelector('.datos span'); dm.textContent = `« ${motivo} »`; dm.className = motivo.length > 55 ? 'largo' : '';
+  const f = $('#ficha'), s = $('#sello'); s.className = ''; f.classList.remove('libre'); ponerFoto(f.querySelector('.foto'), p); f.querySelector('header em').textContent = `N.º ${p.placa}`; f.querySelector('.datos b').textContent = arroba(p); const dm = f.querySelector('.datos span'); dm.textContent = `« ${motivo} »`; dm.className = motivo.length > 55 ? 'largo' : '';
   for (let i = 0; i < 40 && a.g.position.z < Z - 0.5; i++) await esperar(100);
   f.classList.add('ver'); a.g.userData.saluda = 2.5; const c = a.g.userData.conductor.userData; c.expresion('habla');
   await esperar(350); if (Math.random() < 0.5) { plano('conductor', true); cam.vel = 1; retrato.visible = false; }

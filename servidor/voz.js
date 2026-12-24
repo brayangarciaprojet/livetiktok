@@ -41,7 +41,7 @@ export class Voces {
     return Array.isArray(v) ? v[Number(n || 0) % v.length] : v;
   }
 
-  // ElevenLabs cobra por letra: solo graba las frases fijas (jefe y reacciones del público), una sola vez
+  // ElevenLabs cobra por letra: solo graba las frases de this.eleven.frases, una sola vez
   perfilEleven(rol) { const v = this.perfil(rol); return v.elevenlabs ? { elevenlabs: v.elevenlabs, modelo: v.modelo, estilo: v.estilo } : null; }
   puedePagar(texto) { return Boolean(this.eleven.clave) && this.eleven.frases.has(texto) && Date.now() >= (this.elevenHasta || 0); }
 
@@ -116,6 +116,9 @@ export class Voces {
 export function leerClave(raiz, nombre) {
   try { return readFileSync(path.join(raiz, `clave-${nombre}.txt`), 'utf8').trim(); } catch { return ''; }
 }
+
+// Solo los grupos de frases.json nombrados en "frasesElevenLabs" gastan créditos; el resto usa la voz gratis
+export const frasesPagadas = (frases, grupos = []) => new Set(frasesFijas(Object.fromEntries(grupos.filter(g => Object.hasOwn(frases, g)).map(g => [g, frases[g]]))).map(f => f[1]));
 
 // Todas las frases fijas con el rol que las dice
 export function frasesFijas(frases) {

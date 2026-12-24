@@ -7,7 +7,7 @@ import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import { TikTokLiveConnection, WebcastEvent } from 'tiktok-live-connector';
 import { ConexionTikTok } from '../servidor/tiktok.js';
 import { Elegidor } from '../servidor/ia.js';
-import { Voces, actuar } from '../servidor/voz.js';
+import { Voces, frasesPagadas, actuar } from '../servidor/voz.js';
 
 test('los eventos de TikTok llegan una sola vez y en formato del juego', async t => {
   t.mock.method(TikTokLiveConnection.prototype, 'connect', async () => ({}));
@@ -73,4 +73,11 @@ test('la IA solo elige frases ya grabadas y, si falla, no molesta', async () => 
   responde = ''; assert.deepEqual(await ia.elegir([{ id: 'a', texto: 'tacos' }]), {}); assert.ok(ia.libreDesde > Date.now());
   assert.deepEqual(await new Elegidor({ frases }).elegir([{ id: 'a', texto: 'x' }]), {});
   s.closeAllConnections(); s.close();
+});
+
+test('solo las frases importantes gastan créditos de ElevenLabs', () => {
+  const leer = n => JSON.parse(readFileSync(new URL('../' + n, import.meta.url), 'utf8')), frases = leer('frases.json'), pagadas = frasesPagadas(frases, leer('config.json').frasesElevenLabs);
+  assert.ok(pagadas.has(frases.aprobado[0]) && pagadas.has(frases.personaNo[0]));
+  assert.ok(frases.porTema.every(t => [...t.aprobado, ...t.rechazado].every(f => !pagadas.has(f))));
+  assert.ok([...pagadas].reduce((n, f) => n + f.length, 0) < 2500);
 });

@@ -1,0 +1,68 @@
+// Voces neuronales en español (Microsoft Edge "Leer en voz alta", gratis y sin clave).
+// Cada frase se genera una sola vez y queda guardada como mp3 en datos/voces.
+import { createHash } from 'node:crypto';
+import { mkdirSync, existsSync, rmSync } from 'node:fs';
+import { writeFile, rename } from 'node:fs/promises';
+import path from 'node:path';
+import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
+
+const escaparXml = t => t.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+
+export class Voces {
+  constructor(carpeta, voces) {
+    this.voces = voces;
+    this.fijas = path.join(carpeta, 'voces');
+    this.temporales = path.join(carpeta, 'voces-chat');
+    rmSync(this.temporales, { recursive: true, force: true }); // lo dicho por espectadores no se conserva
+    mkdirSync(this.fijas, { recursive: true });
+    mkdirSync(this.temporales, { recursive: true });
+    this.enCurso = new Map();
+    this.pausaHasta = 0;
+  }
+
+  ruta(rol, texto) {
+    const v = this.voces[rol];
+    const nombre = createHash('sha1').update(JSON.stringify([v, texto])).digest('hex') + '.mp3';
+    return path.join(rol === 'espectador' ? this.temporales : this.fijas, nombre);
+  }
+
+  async obtener(rol, texto) {
+    if (!Object.hasOwn(this.voces, rol)) throw new Error('rol desconocido');
+    const archivo = this.ruta(rol, texto);
+    if (existsSync(archivo)) return archivo;
+    if (this.enCurso.has(archivo)) return this.enCurso.get(archivo);
+    if (Date.now() < this.pausaHasta) throw new Error('servicio de voz en pausa');
+    const tarea = this.generar(this.voces[rol], texto, archivo)
+      .catch(e => { this.pausaHasta = Date.now() + 15000; throw e; })
+      .finally(() => this.enCurso.delete(archivo));
+    this.enCurso.set(archivo, tarea);
+    return tarea;
+  }
+
+  async generar(v, texto, archivo) {
+    const tts = new MsEdgeTTS({ connectionTimeoutMs: 6000, synthesisTimeoutMs: 12000 });
+    try {
+      await tts.setMetadata(v.voz, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
+      const { audioStream } = tts.toStream(escaparXml(texto), { rate: v.velocidad, pitch: v.tono });
+      const partes = [];
+      for await (const p of audioStream) partes.push(p);
+      const audio = Buffer.concat(partes);
+      if (audio.length < 500) throw new Error('la voz llegó vacía');
+      await writeFile(archivo + '.tmp', audio);
+      await rename(archivo + '.tmp', archivo);
+      return archivo;
+    } finally { tts.close(); }
+  }
+}
+
+// Todas las frases fijas con el rol que las dice
+export function frasesFijas(frases) {
+  const lista = [];
+  const recorrer = (valor, rol) => {
+    if (typeof valor === 'string') lista.push([rol, valor]);
+    else if (Array.isArray(valor)) valor.forEach(v => recorrer(v, rol));
+    else for (const [k, v] of Object.entries(valor)) if (k !== 'palabras') recorrer(v, k === 'ayudanteResponde' ? 'ayudante' : rol);
+  };
+  recorrer(frases, 'jefe');
+  return lista;
+}

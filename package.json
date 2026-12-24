@@ -1,0 +1,21 @@
+{
+  "name": "livetiktok",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Juego 3D interactivo para TikTok LIVE: la aduana",
+  "scripts": {
+    "start": "node servidor/index.js",
+    "voces": "node servidor/generar-voces.js",
+    "test": "node --test \"pruebas/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "msedge-tts": "^2.1.1",
+    "three": "^0.188.0",
+    "tiktok-live-connector": "^2.6.0",
+    "ws": "^8.23.4"
+  }
+}

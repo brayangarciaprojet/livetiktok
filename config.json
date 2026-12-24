@@ -1,0 +1,37 @@
+{
+  "usuarioTikTok": "",
+  "conectarAlIniciar": true,
+  "puerto": 3000,
+  "claveEuler": "",
+
+  "ciudad": "MI CIUDAD",
+  "siglas": "MC",
+  "avisoSuperior": "Personaje ficticio de parodia",
+  "textoInvitacion": "Escribe tu motivo en el chat · gratis",
+
+  "probabilidadAprobar": 0.6,
+  "maximoEnFila": 400,
+  "minimoLetrasMotivo": 2,
+  "leerMotivoEnVoz": true,
+  "mostrarPanelRegalos": true,
+  "minutosAyudante": 5,
+  "casosEntreRecorridos": 3,
+
+  "voces": {
+    "jefe": { "voz": "es-MX-JorgeNeural", "velocidad": "-4%", "tono": "-12Hz" },
+    "ayudante": { "voz": "es-PE-AlexNeural", "velocidad": "+6%", "tono": "+8Hz" },
+    "espectador": { "voz": "es-PE-CamilaNeural", "velocidad": "+4%", "tono": "+0Hz" }
+  },
+  "volumenVoz": 1,
+  "volumenEfectos": 0.5,
+
+  "regalos": [
+    { "accion": "adelantar", "puestos": 1, "desdeMonedas": 1, "icono": "🌹", "texto": "Avanza 1 puesto" },
+    { "accion": "adelantar", "puestos": 5, "desdeMonedas": 10, "icono": "🏵️", "texto": "Avanza 5 puestos" },
+    { "accion": "primero", "desdeMonedas": 99, "icono": "🎁", "texto": "Adelanta a todos" },
+    { "accion": "destruir", "desdeMonedas": 3000, "icono": "💥", "texto": "Destruye toda la cola" },
+    { "accion": "ayudante", "desdeMonedas": 10000, "icono": "💎", "texto": "Sé el aduanero" }
+  ],
+
+  "palabrasBloqueadas": ["puta", "puto", "mierda", "verga", "pendejo", "pendeja", "maricon", "marica", "cabron", "cabrona", "concha tu madre", "conchatumadre", "ctm", "csm", "hdp", "hijo de puta", "zorra", "perra", "culo", "pene", "vagina", "porno", "sexo", "nazi", "hitler", "violar", "suicidio", "suicidarme", "matarme", "negro de mierda", "stripper", "estriper", "onlyfans"]
+}

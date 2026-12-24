@@ -1,0 +1,52 @@
+// Voces (mp3 del servidor, con respaldo del navegador) y efectos sintetizados.
+const esperar = ms => new Promise(r => setTimeout(r, ms));
+export class Audio3 {
+  constructor(config) { this.config = config; this.ctx = new AudioContext(); this.fx = this.ctx.createGain(); this.fx.gain.value = config.volumenEfectos; this.fx.connect(this.ctx.destination); this.medidor = this.ctx.createAnalyser(); this.medidor.fftSize = 512; this.voz = this.ctx.createGain(); this.voz.gain.value = config.volumenVoz; this.voz.connect(this.medidor); this.medidor.connect(this.ctx.destination); this.datos = new Uint8Array(512); this.simulada = false; this.origen = null; }
+  get activo() { return this.ctx.state === 'running'; }
+  activar() { return this.ctx.resume(); }
+  nivel(t) {
+    if (this.simulada) return 0.25 + 0.35 * Math.abs(Math.sin(t * 11)) * (0.5 + 0.5 * Math.sin(t * 4.3));
+    this.medidor.getByteTimeDomainData(this.datos); let s = 0; for (const v of this.datos) s += (v - 128) ** 2;
+    return Math.min(1, Math.sqrt(s / this.datos.length) / 26);
+  }
+  async cargar(rol, texto) {
+    const r = await fetch(`/voz?rol=${rol}&texto=${encodeURIComponent(texto)}`, { signal: AbortSignal.timeout(9000) });
+    if (!r.ok) throw new Error('sin voz');
+    return this.ctx.decodeAudioData(await r.arrayBuffer());
+  }
+  callar() { try { this.origen?.stop(); } catch { /* ya terminó */ } globalThis.speechSynthesis?.cancel(); }
+  async decir(rol, texto, alEmpezar = () => {}) {
+    const minimo = 900 + texto.length * 58;
+    if (this.activo) try {
+      const audio = await this.cargar(rol, texto);
+      const o = this.origen = this.ctx.createBufferSource(); o.buffer = audio; o.connect(this.voz); alEmpezar();
+      const fin = new Promise(r => { o.onended = r; }); o.start();
+      await Promise.race([fin, esperar(audio.duration * 1000 + 800)]); return;
+    } catch { /* se usa el respaldo */ }
+    alEmpezar(); this.simulada = true;
+    try {
+      const voces = this.activo ? (globalThis.speechSynthesis?.getVoices() || []).filter(v => v.lang.startsWith('es')) : [];
+      if (!voces.length) return void await esperar(minimo);
+      const u = new SpeechSynthesisUtterance(texto); u.voice = voces[{ jefe: 0, ayudante: 1, espectador: 2 }[rol] % voces.length]; u.lang = u.voice.lang; u.pitch = { jefe: 0.65, ayudante: 1.25, espectador: 1.05 }[rol]; u.volume = this.config.volumenVoz;
+      await Promise.race([new Promise(r => { u.onend = u.onerror = r; speechSynthesis.speak(u); }), esperar(minimo * 2.2)]);
+    } finally { this.simulada = false; }
+  }
+  tono(f0, f1, dur, tipo = 'sine', vol = 0.4, cuando = 0) { const t = this.ctx.currentTime + cuando, o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + dur); o.connect(g).connect(this.fx); o.start(t); o.stop(t + dur + 0.05); }
+  ruido(dur, frec, vol = 0.6, cuando = 0) { const t = this.ctx.currentTime + cuando, n = Math.ceil(this.ctx.sampleRate * dur), b = this.ctx.createBuffer(1, n, this.ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2; const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.setValueAtTime(frec, t); f.frequency.exponentialRampToValueAtTime(90, t + dur); g.gain.value = vol; s.connect(f).connect(g).connect(this.fx); s.start(t); }
+  efecto(n) {
+    if (!this.activo) return;
+    ({
+      sello: () => { this.ruido(0.18, 900, 1); this.tono(150, 50, 0.2, 'triangle', 0.8); },
+      mazo: () => { this.tono(420, 160, 0.1, 'square', 0.25); this.ruido(0.1, 2500, 0.6); },
+      magia: () => { this.ruido(0.8, 3500, 0.8); [880, 1174, 1568, 2093].forEach((f, i) => this.tono(f, f * 1.05, 0.35, 'sine', 0.18, i * 0.07)); },
+      explosion: () => { this.ruido(1.5, 1600, 1.3); this.tono(110, 28, 1.1, 'sine', 1); },
+      bocina: () => { for (const c of [0, 0.24]) { this.tono(392, 388, 0.17, 'sawtooth', 0.16, c); this.tono(494, 490, 0.17, 'sawtooth', 0.14, c); } },
+      aprobado: () => [523, 659, 784, 1047].forEach((f, i) => this.tono(f, f, 0.28, 'triangle', 0.35, i * 0.09)),
+      regalo: () => [988, 1319].forEach((f, i) => this.tono(f, f, 0.25, 'sine', 0.3, i * 0.08)),
+      motor: () => this.tono(60, 150, 1.3, 'sawtooth', 0.14),
+      oveja: () => { for (let i = 0; i < 7; i++) this.tono(430 - i * 8, 395 - i * 8, 0.1, 'sawtooth', 0.15, i * 0.085); },
+      gallina: () => { [0, 0.16, 0.32].forEach(c => this.tono(620, 480, 0.08, 'square', 0.12, c)); this.tono(700, 980, 0.3, 'square', 0.12, 0.5); },
+      vaca: () => this.tono(170, 120, 1.1, 'sawtooth', 0.28), cerdo: () => [0, 0.2].forEach(c => this.tono(180, 260, 0.14, 'sawtooth', 0.25, c)),
+    })[n]?.();
+  }
+}

@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { Fila, filtrarMensaje, nombreSeguro, reglaRegalo, fraseVeredicto } from '../public/js/logica.js';
+import { ContadorRachas, normalizarUsuario } from '../servidor/tiktok.js';
+import { frasesFijas } from '../servidor/voz.js';
+
+const leer = n => JSON.parse(readFileSync(new URL('../' + n, import.meta.url)));
+const config = leer('config.json'), frases = leer('frases.json');
+const u = id => ({ id, nombre: id, foto: '' });
+
+test('la fila respeta el orden y los adelantos', () => {
+  const f = new Fila();
+  'abcdefgh'.split('').forEach(x => f.entrar(u(x), 'hola'));
+  assert.equal(f.adelantar('h', 5), 5);
+  assert.equal(f.indice('h'), 2);
+  assert.equal(f.adelantar('a', 1), 0);
+  f.primero('g');
+  assert.equal(f.siguiente().id, 'g');
+  assert.equal(f.adelantar('b', 50), 1);
+  assert.equal(f.personas.length, 7);
+});
+test('nadie se repite y un regalo entra aunque la fila esté llena', () => {
+  const f = new Fila(2);
+  f.entrar(u('a'), 'x1'); f.entrar(u('a'), 'x2'); f.entrar(u('b'), 'y');
+  assert.equal(f.personas.length, 2);
+  assert.equal(f.personas[0].motivo, 'x1');
+  assert.equal(f.entrar(u('c'), 'z'), null);
+  assert.ok(f.entrar(u('c')));
+  assert.equal(f.vaciar('c').length, 2);
+});
+test('el filtro bloquea insultos, teléfonos y enlaces', () => {
+  for (const m of ['eres una MIERDA', 'WA: +852 5140 1245', 'entra a www.algo.com', 'ganas en algo.xyz', '👍', 'PÚTA'])
+    assert.equal(filtrarMensaje(m, config), null, m);
+  for (const m of ['Quiero ser 911', 'yo', 'quiero una computadora', 'Soy del año 2010', 'quiero ver a mi mamá'])
+    assert.equal(filtrarMensaje(m, config), m);
+  assert.equal(nombreSeguro('mierda total', config), 'Espectador');
+  assert.equal(nombreSeguro('Jesús Gallegos', config), 'Jesús Gallegos');
+});
+test('cada regalo cae en su acción', () => {
+  const a = m => { const r = reglaRegalo(m, config.regalos); return r.accion + (r.puestos || ''); };
+  assert.deepEqual([1, 5, 10, 99, 2999, 3000, 10000, 44999].map(a),
+    ['adelantar1', 'adelantar1', 'adelantar5', 'primero', 'primero', 'destruir', 'ayudante', 'ayudante']);
+});
+test('las rachas no se cuentan dos veces', () => {
+  const c = new ContadorRachas();
+  const g = (n, fin = 0) => ({ user: { userId: '1' }, giftId: 5, groupId: '9', repeatCount: n, repeatEnd: fin, giftDetails: { giftType: 1 } });
+  assert.deepEqual([g(1), g(2), g(5), g(5, 1)].map(x => c.nuevos(x)), [1, 1, 3, 0]);
+  assert.equal(c.nuevos({ ...g(1), giftDetails: { giftType: 2 } }), 1);
+});
+test('usuario y frases', () => {
+  assert.deepEqual(normalizarUsuario({ userId: '7', nickname: 'Ana', uniqueId: 'ana', profilePicture: { url: ['https://x'] } }),
+    { id: '7', nombre: 'Ana', usuario: 'ana', foto: 'https://x' });
+  for (let i = 0; i < 50; i++) assert.equal(typeof fraseVeredicto('quiero pizza', i % 2 === 0, frases), 'string');
+  const lista = frasesFijas(frases);
+  assert.ok(lista.length > 50 && lista.every(([r, t]) => ['jefe', 'ayudante'].includes(r) && t.length <= 240));
+});

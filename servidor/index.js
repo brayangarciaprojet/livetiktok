@@ -1,0 +1,94 @@
+import http from 'node:http';
+import path from 'node:path';
+import { readFileSync, writeFileSync, mkdirSync, createReadStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { WebSocketServer } from 'ws';
+import { ConexionTikTok } from './tiktok.js';
+import { Voces } from './voz.js';
+
+const RAIZ = fileURLToPath(new URL('../', import.meta.url));
+const DATOS = path.join(RAIZ, 'datos');
+const AJUSTES = path.join(DATOS, 'ajustes.json');
+mkdirSync(DATOS, { recursive: true });
+const leer = n => JSON.parse(readFileSync(path.join(RAIZ, n), 'utf8'));
+const config = leer('config.json');
+const PUERTO = Number(process.env.PORT || config.puerto);
+let ajustes = {};
+try { ajustes = JSON.parse(readFileSync(AJUSTES, 'utf8')); } catch { /* primera vez */ }
+
+const voces = new Voces(DATOS, config.voces);
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.mp3': 'audio/mpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
+// Solo se descargan fotos desde los servidores de imágenes de TikTok
+export const HOST_FOTO = /(^|\.)(tiktokcdn(-[a-z]+)?|ttwstatic|ibyteimg|byteimg)\.com$/;
+
+async function archivo(res, base, relativa) {
+  const ruta = path.join(base, path.normalize('/' + relativa));
+  try {
+    if (!ruta.startsWith(base) || !(await stat(ruta)).isFile()) throw 0;
+    res.writeHead(200, { 'content-type': TIPOS[path.extname(ruta)] || 'application/octet-stream', 'cache-control': 'no-cache' });
+    createReadStream(ruta).pipe(res);
+  } catch { res.writeHead(404).end('No existe'); }
+}
+
+async function foto(res, direccion) {
+  try {
+    const u = new URL(direccion);
+    if (u.protocol !== 'https:' || !HOST_FOTO.test(u.hostname)) return res.writeHead(400).end();
+    const r = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(8000) });
+    const tipo = r.headers.get('content-type') || '';
+    if (!r.ok || !tipo.startsWith('image/') || Number(r.headers.get('content-length')) > 3e6) return res.writeHead(502).end();
+    res.writeHead(200, { 'content-type': tipo, 'cache-control': 'max-age=3600' }).end(Buffer.from(await r.arrayBuffer()));
+  } catch { res.writeHead(502).end(); }
+}
+
+async function voz(res, rol, texto) {
+  if (!texto || texto.length > 240) return res.writeHead(400).end();
+  try { const f = await voces.obtener(rol, texto); await archivo(res, path.dirname(f), path.basename(f)); }
+  catch (e) { console.error('[Voz]', e.message); res.writeHead(503).end(); }
+}
+
+const servidor = http.createServer((req, res) => {
+  const u = new URL(req.url, 'http://localhost');
+  const p = decodeURIComponent(u.pathname);
+  if (p === '/config.json') {
+    const { claveEuler, ...publica } = leer('config.json');
+    res.writeHead(200, { 'content-type': TIPOS['.json'], 'cache-control': 'no-store' });
+    return res.end(JSON.stringify(publica));
+  }
+  if (p === '/frases.json') return archivo(res, RAIZ, 'frases.json');
+  if (p === '/foto') return foto(res, u.searchParams.get('url') || '');
+  if (p === '/voz') return voz(res, u.searchParams.get('rol'), u.searchParams.get('texto'));
+  if (p.startsWith('/three/')) return archivo(res, path.join(RAIZ, 'node_modules/three/'), p.slice(7));
+  archivo(res, path.join(RAIZ, 'public/'), p === '/' ? 'index.html' : p === '/panel' ? 'panel.html' : p);
+});
+
+const origenLocal = o => !o || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+const wss = new WebSocketServer({ server: servidor, path: '/ws', maxPayload: 64 * 1024, verifyClient: ({ origin }) => origenLocal(origin) });
+const emitir = m => { const t = JSON.stringify(m); for (const c of wss.clients) if (c.readyState === 1) c.send(t); };
+const tiktok = new ConexionTikTok(emitir, config.claveEuler);
+
+wss.on('connection', c => {
+  c.send(JSON.stringify(tiktok.estado));
+  c.on('error', () => {});
+  c.on('message', datos => {
+    let m; try { m = JSON.parse(datos); } catch { return; }
+    if (m.tipo === 'conectar' && typeof m.usuario === 'string') {
+      ajustes.usuario = m.usuario.trim().replace(/^@/, '');
+      writeFileSync(AJUSTES, JSON.stringify(ajustes));
+      tiktok.conectar(ajustes.usuario);
+    } else if (m.tipo === 'desconectar') tiktok.desconectar();
+    else if (['chat', 'regalo', 'seguidor', 'orden', 'situacion'].includes(m.tipo)) emitir(m); // panel de prueba y órdenes
+  });
+});
+
+servidor.on('error', e => {
+  console.error(e.code === 'EADDRINUSE' ? `El puerto ${PUERTO} ya está en uso: ¿el juego ya está abierto?` : e.message);
+  process.exit(1);
+});
+servidor.listen(PUERTO, '127.0.0.1', () => {
+  console.log(`\n  Juego:  http://localhost:${PUERTO}\n  Panel:  http://localhost:${PUERTO}/panel\n`);
+  const usuario = config.usuarioTikTok || ajustes.usuario;
+  if (usuario && config.conectarAlIniciar) tiktok.conectar(usuario);
+  else console.log('Escribe tu usuario de TikTok en el panel para conectar tu live.');
+});

@@ -24,7 +24,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /* ---------- escena ---------- */
 const lienzo = $('#lienzo'), render = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' });
 render.shadowMap.enabled = true; render.toneMapping = THREE.NeutralToneMapping; render.toneMappingExposure = 1.02;
-const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(48, 9 / 16, 0.1, 400); camara.setViewOffset(540, 960, 0, -42, 540, 960); // la ficha ocupa arriba: la escena baja
+const escena = new THREE.Scene(), camara = new THREE.PerspectiveCamera(48, 9 / 16, 0.1, 400);
 { const p = new THREE.PMREMGenerator(render); escena.environment = p.fromScene(new RoomEnvironment(), 0.04).texture; escena.environmentIntensity = 0.42; p.dispose(); }
 escena.add(new THREE.HemisphereLight('#eaf4ff', '#c9b08c', 1.05));
 const sol = new THREE.DirectionalLight('#fff1d6', 2.7); sol.position.set(-16, 30, 24); sol.target.position.set(0, 0, -8); sol.castShadow = true;
@@ -53,8 +53,12 @@ function medir(ts) {
 function ajustar() {
   const e = Math.min(innerWidth / 540, innerHeight / 960);
   $('#escenario').style.transform = `scale(${e}) translate(-50%,-50%)`;
+  // Un celular es más alto que el live: la ciudad sigue hacia arriba y hacia abajo hasta llenar la pantalla, y los letreros quedan en su sitio
+  const sobra = CELULAR ? Math.min(200, Math.max(0, Math.round((innerHeight / e - 960) / 2))) : 0, alto = 960 + sobra * 2;
+  $('#escenario').style.setProperty('--sobra', `${-sobra}px`); $('#lienzo').style.height = `${alto}px`;
+  camara.setViewOffset(540, 960, 0, -42 - sobra, 540, alto); // la ficha ocupa arriba: la escena baja
   sol.castShadow = calidad < 3;
-  render.setPixelRatio(nitidez()); render.setSize(540, 960, false);
+  render.setPixelRatio(nitidez()); render.setSize(540, alto, false);
 }
 addEventListener('resize', ajustar); ajustar();
 // En su propia ventana (servidor/abrir.js) toma justo la forma del live, lo más grande que quepa. En Windows, servidor/ventana.ps1 la agranda después a 720×1280: si ya está así, no se toca
@@ -944,7 +948,8 @@ async function calentar() {
 const animaciones = new Set(); let reloj = 0, listo = false;
 function animar(seg, paso) { return new Promise(fin => animaciones.add({ e: 0, seg, paso, fin })); }
 async function ponerSonidos() { await audio.cargarPropios(); if (audio.quiero) audio.musica(audio.quiero, false, true); }
-const boton = $('#activar'), revisar = () => { boton.hidden = audio.activo; };
+const boton = $('#activar'), completa = () => !CELULAR || sinCompleta || !!document.fullscreenElement, revisar = () => { boton.hidden = audio.activo && completa(); };
+let sinCompleta = !document.documentElement.requestFullscreen;
 let abierto = false; const arrancar = () => { if (abierto || !listo || !audio.activo) return; abierto = true; audio.musica(NOCHE[modo][2]); situaciones.unshift({ tipo: 'abrir' }); };
 addEventListener('pointerdown', () => audio.activar().then(revisar).then(arrancar)); audio.ctx.onstatechange = revisar; revisar();
 if (CELULAR) {
@@ -952,7 +957,9 @@ if (CELULAR) {
   // al tocar: pantalla completa, y un video mudo de fondo para que el teléfono no apague la pantalla (sin https no hay otra forma)
   const despierto = Object.assign(document.createElement('video'), { src: 'despierto.webm', loop: true, playsInline: true }); document.body.prepend(despierto);
   const seguir = () => { if (!document.hidden && audio.activo) despierto.play().catch(() => {}); };
-  addEventListener('click', () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {}); despierto.play().catch(() => {}); audio.activar().then(revisar).then(arrancar).catch(() => {}); }); // con el dedo, el permiso del sonido llega al soltar
+  // al volver de TikTok, Chrome puede mostrar otra vez su barra: el botón sale hasta que se toca y todo queda limpio
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) boton.textContent = '👆 Toca para seguir'; revisar(); });
+  addEventListener('click', () => { if (!completa()) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => { sinCompleta = true; revisar(); }); despierto.play().catch(() => {}); audio.activar().then(revisar).then(arrancar).catch(() => {}); }); // con el dedo, el permiso del sonido llega al soltar
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { audio.activar().catch(() => {}).then(revisar); seguir(); } });
 }
 // música, efectos y dibujos quedan listos antes del primer cuadro (si algo tarda demasiado, se empieza igual)

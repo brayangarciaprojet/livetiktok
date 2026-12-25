@@ -32,10 +32,12 @@ Puedes poner otras ventanas encima del juego, pero no lo minimices: la imagen se
 Para cuentas que todavía no tienen acceso a TikTok LIVE Studio. El juego corre en la PC y se ve en el celular por el Wi-Fi; TikTok transmite la pantalla del celular.
 
 1. Cierra el juego si está abierto y haz doble clic en `iniciar-celular.bat`. Si Windows pregunta por Node.js, pulsa **Permitir** (redes privadas).
-2. En el panel sale una dirección, como `http://192.168.1.35:3000`. Ábrela en el Chrome del celular, conectado al mismo Wi-Fi, y toca **Toca para empezar**.
-3. En el celular activa **No molestar**, sube al máximo el tiempo de apagado de pantalla y conéctalo al cargador.
-4. En TikTok: **+** → **LIVE** → la opción de juegos móviles o compartir pantalla. Inicia y vuelve a Chrome. Si el juego quedó sin sonido, tócalo una vez.
+2. En el panel sale una dirección, como `http://192.168.1.35:3000`. Ábrela en el Chrome del celular, conectado al mismo Wi-Fi, y espera a que salga el botón **Toca para empezar**.
+3. En el celular activa **No molestar**, sube al máximo el tiempo de apagado de pantalla y conéctalo al cargador. Usa audífonos para que el micrófono no repita el sonido del juego.
+4. En TikTok: **+** → **LIVE** → **Juegos móviles** → pantalla completa. Inicia el live, vuelve a Chrome y toca el juego: ocupa toda la pantalla, sin la barra de Chrome.
 5. En el panel de la PC escribe tu `@usuario` y pulsa **Conectar**. Todo se maneja desde ahí.
+
+Cada vez que salgas del juego y regreses puede aparecer **Toca para seguir**: tócalo una vez y se limpia la pantalla.
 
 El celular solo puede mirar el juego: el panel no se abre desde otros aparatos. Con `iniciar.bat` el juego no se comparte en la red.
 

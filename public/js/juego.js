@@ -40,7 +40,7 @@ let calidad = config.calidad === 'baja' ? 2 : 0, cuadros = 0, desde = 0;
 function medir(ts) {
   if (config.calidad !== 'auto' || calidad > 1) return;
   if (document.hidden || !desde || ts - desde > 8000) { desde = ts; cuadros = 0; return; }
-  if (++cuadros && ts - desde > 5000) { if (cuadros / (ts - desde) * 1000 < 32 && ts > 12000) { calidad++; ajustar(); } desde = ts; cuadros = 0; }
+  if (++cuadros && ts - desde > 5000) { if (cuadros / (ts - desde) * 1000 < 32 && reloj > 8) { calidad++; ajustar(); } desde = ts; cuadros = 0; }
 }
 function ajustar() {
   const e = Math.min(innerWidth / 540, innerHeight / 960);
@@ -91,6 +91,14 @@ function moverCamara(dt, t) {
   mirar.copy(cam.ver); mirar.x += Math.sin(t * 0.43 + 2) * 0.07 * m; mirar.y += Math.sin(t * 0.61) * 0.05 * m; camara.lookAt(mirar); camara.rotateZ(cam.giro + Math.sin(t * 0.37) * 0.007);
   golpe *= Math.exp(-dt * 7); brinco = Math.max(0, brinco - dt * 5); const g = 48 - golpe * 1.9; if (Math.abs(g - camara.fov) > 0.01) { camara.fov = g; camara.updateProjectionMatrix(); }
 }
+// Los nombres que quedarían a medias detrás de una tarjeta de arriba (160 a 330 px) se esconden mientras esté puesta
+function destapar(dt) {
+  const tarjeta = $('#ficha.ver,#granRegalo.ver,#salvar.ver'), k = 1 - Math.exp(-dt * 14), alto = 960 / (2 * Math.tan(camara.fov * Math.PI / 360));
+  for (const s of [ayudante?.e, ...[...autos.values()].map(a => a.etiqueta)]) {
+    if (!s?.parent) continue; s.getWorldPosition(punto); const medio = 0.36 * s.parent.getWorldScale(mirar).y * alto / Math.max(1, punto.distanceTo(camara.position)), y = (1 - punto.project(camara).y) * 480;
+    s.material.opacity += ((tarjeta && y - medio < 330 && y + medio > 160 ? 0 : 1) - s.material.opacity) * k;
+  }
+}
 
 /* ---------- interfaz ---------- */
 const guardado = JSON.parse(localStorage.getItem('migraciones') || '{}');
@@ -129,7 +137,7 @@ const ponerFoto = (el, p) => {
   const i = new Image(); i.onload = () => { if (el.dataset.foto === p.foto) { el.textContent = ''; el.style.backgroundImage = `url("${p.foto}")`; } }; i.src = p.foto;
 };
 const arroba = p => '@' + (p.usuario || p.nombre);
-$('#aviso').textContent = config.avisoSuperior; { const [antes, clave, despues] = config.textoInvitacion.split('*'), b = document.createElement('b'); b.textContent = clave || ''; $('#titulo').append(antes, b, despues || ''); }
+{ const [antes, clave, despues] = config.textoInvitacion.split('*'), b = document.createElement('b'); b.textContent = clave || ''; $('#titulo').append(antes, b, despues || ''); }
 function destello() { const d = $('#destello'); d.classList.remove('ver'); void d.offsetWidth; d.classList.add('ver'); }
 const filas = new Map();
 if (config.mostrarPanelRegalos) for (const r of [...config.regalos].sort((a, b) => a.desdeMonedas - b.desdeMonedas)) {
@@ -559,24 +567,39 @@ async function dirigir() {
   } catch (e) { console.error(e); if (actual) { const a = autos.get(actual.id); if (a) { quitar(a); autos.delete(actual.id); } actual = null; } for (const q of ['#ficha', '#escaner', '#galaxia', '#podio', '#proximos', '#turno', '#salvar', '#mano']) $(q).classList.remove('ver'); jefe.grupo.position.copy(PUESTO); jefe.gafas = false; compas = null; salvando = null; jefe.compas = ciudad.fiesta.pulso = null; etiquetas = true; $('#cartel').className = ''; ambiente(); plano('principal', true); await esperar(500); }
 }
 
+/* ---------- preparar todo antes de empezar ---------- */
+// Dibuja una vez, tapado por la pantalla de carga, todo lo que puede salir después: así no hay tirones en pleno live.
+// Las muestras no se liberan: mientras existan, la tarjeta de video no tiene que preparar otra vez esos dibujos.
+const muestras = new THREE.Group();
+async function calentar() {
+  const u = { id: 'muestra', nombre: 'Ana' }, auto = crearAuto(u, config.siglas), cubo = new THREE.BoxGeometry(1, 1, 1);
+  auto.add(crearEtiqueta('Ana', '#1')); muestras.add(auto, crearMuneco('muestra', { mujer: true, uniforme: true, piernas: true, ropa: '#2b4a9e', gafas: false, lentes: true }), crearRetrato(u), crearEmoji('🎉'));
+  muestras.add(crearMeteorito(), crearCrater(), crearGuante(), crearTrampilla(), crearCepillo(), ...ANIMALES.map(crearAnimal));
+  for (const m of [new THREE.MeshBasicMaterial({ transparent: true }), new THREE.MeshStandardMaterial({ transparent: true }), new THREE.MeshBasicMaterial()]) muestras.add(new THREE.Mesh(cubo, m)); // humo, chispas y confeti
+  escena.add(muestras); const antes = []; escena.traverse(o => { antes.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
+  try { await render.compileAsync(escena, camara); render.render(escena, camara); }
+  finally { for (const [o, v, f] of antes) { o.visible = v; o.frustumCulled = f; } escena.remove(muestras); }
+}
+
 /* ---------- bucle ---------- */
-const animaciones = new Set(); let reloj = 0;
+const animaciones = new Set(); let reloj = 0, listo = false;
 function animar(seg, paso) { return new Promise(fin => animaciones.add({ e: 0, seg, paso, fin })); }
+async function ponerSonidos() { await audio.cargarPropios(); if (audio.quiero) audio.musica(audio.quiero, false, true); }
+const boton = $('#activar'), revisar = () => { boton.hidden = audio.activo; };
+let abierto = false; const arrancar = () => { if (abierto || !listo || !audio.activo) return; abierto = true; audio.musica(NOCHE[modo][2]); situaciones.unshift({ tipo: 'abrir' }); };
+addEventListener('pointerdown', () => audio.activar().then(revisar).then(arrancar)); audio.ctx.onstatechange = revisar; revisar();
+// música, efectos y dibujos quedan listos antes del primer cuadro (si algo tarda demasiado, se empieza igual)
+await Promise.race([Promise.allSettled([calentar(), ponerSonidos(), ...[...MUESTRAS, ...PUBLICO].map(n => audio.muestra(n))]), esperar(20000)]);
+listo = true; $('#carga').classList.add('fuera'); setTimeout(() => $('#carga').remove(), 700);
 const cronometro = new THREE.Timer(); cronometro.connect(document);
 render.setAnimationLoop(ts => {
   medir(ts); cronometro.update(ts); const dt = Math.min(0.1, cronometro.getDelta()); reloj += dt; const t = reloj;
   for (const a of animaciones) { a.e += dt; if (a.paso(Math.min(1, a.e / a.seg), dt) === true || a.e >= a.seg) { animaciones.delete(a); a.fin(); } }
   llevarRitmo(t); ciudad.actualizar(dt, t); moverAutos(dt, t); moverAyudante(dt, t); moverAnimales(dt, t); efectos.actualizar(dt); perro.userData.actualizar(t); moverPipo(dt, t);
   jefe.boca = hablando === 'jefe' ? audio.nivel(t) : suave(jefe.boca, 0, 14, dt); jefe.actualizar(dt, t);
-  moverCamara(dt, t);
+  moverCamara(dt, t); destapar(dt);
   render.render(escena, camara);
 });
-
-async function ponerSonidos() { await audio.cargarPropios(); if (audio.quiero) audio.musica(audio.quiero, false, true); }
-ponerSonidos(); for (const n of [...MUESTRAS, ...PUBLICO]) audio.muestra(n); // quedan listos para sonar al instante
-const boton = $('#activar'), revisar = () => { boton.hidden = audio.activo; };
-let abierto = false; const arrancar = () => { if (abierto || !audio.activo) return; abierto = true; audio.musica(NOCHE[modo][2]); situaciones.unshift({ tipo: 'abrir' }); };
-addEventListener('pointerdown', () => audio.activar().then(revisar).then(arrancar)); audio.ctx.onstatechange = revisar; revisar();
 (function conectar() { const w = conexion = new WebSocket(`ws://${location.host}/ws`); w.onmessage = e => { try { recibir(JSON.parse(e.data)); } catch (x) { console.error(x); } }; w.onclose = () => setTimeout(conectar, 1500); })();
 if (new URLSearchParams(location.search).has('pruebas')) window.juego = { hace, correPipo, opina, decir, audio, plano, PLANOS, perro, pipo, humor: cambiarHumor, escena, camara, fila, autos, jefe, cam, cuenta, render, ver: () => ({ calidad, sombras: sol.castShadow, actual: actual?.nombre, ayudante: ayudante?.u.nombre, humor, modo }) };
 pintarHumor(); ambiente(); arrancar(); dirigir();

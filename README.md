@@ -61,7 +61,7 @@ En el panel, sección **Tus sonidos**, sube tus audios (mp3, m4a, ogg, wav o el 
 
 Con «Empieza en» y «Dura» eliges qué parte suena. Si un sonido no está, se usa el del juego. Se guardan en `mis-sonidos/`.
 
-La música de fondo que viene puesta es «Monkeys Spinning Monkeys», de Kevin MacLeod ([incompetech.com](https://incompetech.com)), con licencia [Creative Commons Atribución 4.0](http://creativecommons.org/licenses/by/4.0/). Es gratis, pero hay que nombrar al autor: por eso sale en la franja de abajo (`consejos` en `config.json`). Si la cambias, quita ese aviso.
+La música de fondo que viene puesta es «Monkeys Spinning Monkeys», de Kevin MacLeod ([incompetech.com](https://incompetech.com)), con licencia [Creative Commons Atribución 4.0](http://creativecommons.org/licenses/by/4.0/). Es gratis, pero hay que nombrar al autor. No sale en pantalla: pega este texto en tu perfil de TikTok o en la descripción del live: `Música: Monkeys Spinning Monkeys - Kevin MacLeod (incompetech.com), CC BY 4.0`. Si la cambias, ya no hace falta.
 
 Ojo: la música con derechos de autor puede silenciar el live o limitarlo, sobre todo la de fondo, que suena todo el tiempo. Un efecto corto es menos riesgoso, pero no está garantizado.
 

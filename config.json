@@ -6,7 +6,6 @@
 
   "ciudad": "CIUDAD PARAÍSO",
   "siglas": "PAR",
-  "avisoSuperior": "Juego de humor · Personajes ficticios",
   "textoInvitacion": "Escribe *«VENGO A...»* y ponte en la cola",
 
   "probabilidadAprobar": 0.6,
@@ -34,7 +33,7 @@
   "humorDelOficial": true,
   "segundosDeModo": 60,
   "bailarCadaPersonas": 10,
-  "consejos": ["✍️ Escribe a qué vienes y entras a la cola. ¡Gratis!", "⛔ ¿Rechazado? Escribe otro motivo y vuelves", "🌹 Una rosa y avanzas un puesto", "👆 Tap tap a la pantalla y llenen la barra de premios", "❤️ ¿Van a rechazar a tu amigo? ¡Sálvalo con me gusta!", "🎵 Música: Monkeys Spinning Monkeys, de Kevin MacLeod (incompetech.com), CC BY 4.0"],
+  "consejos": ["✍️ Escribe a qué vienes y entras a la cola. ¡Gratis!", "⛔ ¿Rechazado? Escribe otro motivo y vuelves", "🌹 Una rosa y avanzas un puesto", "👆 Tap tap a la pantalla y llenen la barra de premios", "❤️ ¿Van a rechazar a tu amigo? ¡Sálvalo con me gusta!"],
 
   "voces": {
     "jefe": { "elevenlabs": "2lj4aExF052KSi14NJCI", "voz": "es-MX-JorgeNeural", "velocidad": "+8%", "tono": "-18Hz" },

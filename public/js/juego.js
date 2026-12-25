@@ -376,7 +376,7 @@ async function logro({ arriba = '¡META CUMPLIDA!', icono = '❤️', n, unidad,
   c.className = 'ver'; audio.efecto('redoble'); jefe.animo('sorpresa'); jefe.brinco(); jefe.pose('celebrar'); equipo('feliz', reloj, 2); const dice = decir('jefe', azar(frases[voz]));
   await animar(1.2, k => { const e = 1 - (1 - k) ** 2; c.style.setProperty('--k', `${e * 100}%`); q('b').textContent = Math.round(n * e); });
   c.className = 'ver llena'; audio.efecto('corneta'); publico('ovacion', 200); destello(); golpe = 1.5; for (const x of [-4, 0, 4]) efectos.confeti(V(x, 5, 4)); for (const a of autos.values()) { a.g.userData.saluda = 2.4; a.g.userData.brinca = 1; } await esperar(1250);
-  c.className = 'ver sigue'; audio.efecto('bum'); audio.efecto('tachan', 0.9, 0.1); golpe = 1.9; brinco = 1; await dice; await esperar(750); c.className = '';
+  c.className = 'ver sigue'; audio.efecto('bum'); audio.efecto('tachan', 0.9, 0.1); golpe = 1.9; brinco = 1; await Promise.all([dice, esperar(1500)]); c.className = '';
 }
 async function premiar(s) {
   const p = PREMIOS[s.cual], [top] = s.gracias;
@@ -907,7 +907,7 @@ async function dirigir() {
     if (s?.tipo === 'likes') { await pedirLikes(); continue; }
     if (s?.tipo === 'abrir') { await abrir(); continue; }
     if (s?.tipo === 'lluvia') { await lluvia(s.que); continue; }
-    if (s?.tipo === 'baile') { desdeBaile = 0; if (s.n) await logro({ icono: '🛂', n: s.n, unidad: 'PERSONAS ATENDIDAS', sigue: '🕺 ¡EMPIEZA EL BAILE!', voz: 'metaBaile' }); await bailen(s.n ? null : undefined); continue; }
+    if (s?.tipo === 'baile') { desdeBaile = 0; const n = s.n || hoy.likes; if (n) await logro({ arriba: s.n ? undefined : '¡YA LLEGAMOS!', icono: s.n ? '🛂' : '❤️', n, unidad: s.n ? 'PERSONAS ATENDIDAS' : 'ME GUSTA', sigue: '🕺 ¡EMPIEZA EL BAILE!', voz: 'metaBaile' }); await bailen(n ? null : undefined); continue; }
     if (s?.tipo === 'podio') { await podio(); continue; }
     if (s?.tipo === 'animal') { await animalCruza(); continue; }
     if (s?.tipo === 'toma') { await toma(); continue; }

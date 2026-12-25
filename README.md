@@ -27,6 +27,18 @@ Puedes poner otras ventanas encima del juego, pero no lo minimices: la imagen se
 
 **Nitidez**: la ventana del juego mide 720×1280, la medida del live, y por eso puede ser más alta que tu pantalla. Es a propósito: LIVE Studio la captura completa aunque no veas la parte de abajo. Si la achicas, el live sale borroso. Con una PC potente puedes subir `anchoVentana` a `1080` en `config.json`; con `0` queda del tamaño de la pantalla.
 
+## Salir en vivo desde el celular
+
+Para cuentas que todavía no tienen acceso a TikTok LIVE Studio. El juego corre en la PC y se ve en el celular por el Wi-Fi; TikTok transmite la pantalla del celular.
+
+1. Cierra el juego si está abierto y haz doble clic en `iniciar-celular.bat`. Si Windows pregunta por Node.js, pulsa **Permitir** (redes privadas).
+2. En el panel sale una dirección, como `http://192.168.1.35:3000`. Ábrela en el Chrome del celular, conectado al mismo Wi-Fi, y toca **Toca para empezar**.
+3. En el celular activa **No molestar**, sube al máximo el tiempo de apagado de pantalla y conéctalo al cargador.
+4. En TikTok: **+** → **LIVE** → la opción de juegos móviles o compartir pantalla. Inicia y vuelve a Chrome. Si el juego quedó sin sonido, tócalo una vez.
+5. En el panel de la PC escribe tu `@usuario` y pulsa **Conectar**. Todo se maneja desde ahí.
+
+El celular solo puede mirar el juego: el panel no se abre desde otros aparatos. Con `iniciar.bat` el juego no se comparte en la red.
+
 ## Regalos
 
 | Regalo | Monedas | Efecto |

@@ -22,6 +22,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const config = JSON.parse(readFileSync(path.join(RAIZ, 'config.json'), 'utf8')), base = `http://localhost:${process.env.PORT || config.puerto}`;
   for (let i = 0; i < 60; i++) { if (await fetch(base).then(r => r.ok, () => false)) break; await new Promise(r => setTimeout(r, 500)); }
   await normal(`${base}/panel`);
+  if (process.env.CELULAR === '1') process.exit(); // el juego se ve en el celular: aquí basta el panel
   const programa = process.env.NAVEGADOR || navegadores(process.env).find(p => existsSync(p));
   if (!programa || !await suelto(programa, opciones(`${base}/?ventana`, path.join(RAIZ, 'datos', 'ventana')))) await normal(base);
   else if (process.platform === 'win32' && config.anchoVentana) spawn('powershell', agrandar(Math.min(1080, Math.max(540, +config.anchoVentana || 720))), { stdio: 'ignore', windowsHide: true }).once('error', () => {});

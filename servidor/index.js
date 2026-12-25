@@ -9,6 +9,7 @@ import { ConexionTikTok } from './tiktok.js';
 import { Elegidor } from './ia.js';
 import { Voces, leerClave, frasesPagadas } from './voz.js';
 import { Leyendas } from './leyendas.js';
+import { deAqui, direcciones, puedeVer } from './celular.js';
 
 const RAIZ = fileURLToPath(new URL('../', import.meta.url));
 const DATOS = path.join(RAIZ, 'datos');
@@ -17,7 +18,7 @@ mkdirSync(DATOS, { recursive: true });
 const sonidos = new Sonidos(path.join(RAIZ, 'mis-sonidos'));
 const leer = n => JSON.parse(readFileSync(path.join(RAIZ, n), 'utf8'));
 const config = leer('config.json');
-const PUERTO = Number(process.env.PORT || config.puerto);
+const PUERTO = Number(process.env.PORT || config.puerto), CELULAR = process.env.CELULAR === '1';
 let ajustes = {};
 try { ajustes = JSON.parse(readFileSync(AJUSTES, 'utf8')); } catch { /* primera vez */ }
 
@@ -59,8 +60,10 @@ async function voz(res, rol, texto) {
 }
 
 const servidor = http.createServer((req, res) => {
+  if (!URL.canParse(req.url, 'http://localhost')) return res.writeHead(400).end();
   const u = new URL(req.url, 'http://localhost');
-  const p = decodeURIComponent(u.pathname);
+  let p; try { p = decodeURIComponent(u.pathname); } catch { return res.writeHead(400).end(); }
+  if (!deAqui(req.socket.remoteAddress) && !puedeVer({ metodo: req.method, host: req.headers.host, ruta: path.posix.normalize(p) }, PUERTO)) return res.writeHead(403).end();
   if (p === '/config.json') {
     const { claveEuler, ...publica } = { ...leer('config.json'), ...volumenes(ajustes.volumenes) }; // lo que se movió en el panel manda sobre config.json
     res.writeHead(200, { 'content-type': TIPOS['.json'], 'cache-control': 'no-store' });
@@ -82,17 +85,21 @@ const servidor = http.createServer((req, res) => {
 });
 
 const origenLocal = o => !o || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
-const wss = new WebSocketServer({ server: servidor, path: '/ws', maxPayload: 64 * 1024, verifyClient: ({ origin }) => origenLocal(origin) });
+const wss = new WebSocketServer({ server: servidor, path: '/ws', maxPayload: 64 * 1024, verifyClient: ({ origin, req }) => deAqui(req.socket.remoteAddress) ? origenLocal(origin) : origin === `http://${req.headers.host}` && puedeVer({ metodo: 'GET', host: req.headers.host, ruta: '/ws' }, PUERTO) });
 const emitir = m => { const t = JSON.stringify(m); for (const c of wss.clients) if (c.readyState === 1) c.send(t); };
+// el panel muestra qué dirección abrir en el celular y si ya entró
+const avisarCelular = () => { if (!CELULAR) return; const t = JSON.stringify({ tipo: 'celular', direcciones: direcciones().map(ip => `http://${ip}:${PUERTO}`), viendo: [...wss.clients].filter(c => c.lejos && c.readyState === 1).length }); for (const c of wss.clients) if (!c.lejos && c.readyState === 1) c.send(t); };
 const verLeyendas = () => ({ tipo: 'leyendas', lista: leyendas.lista() });
 const anotar = (m, prueba) => leyendas.anotar(m.usuario || {}, (+m.monedas || 0) * Math.max(1, +m.cantidad || 1), prueba).then(cambio => cambio && emitir(verLeyendas()), e => console.error('[Leyendas]', e.message));
 const tiktok = new ConexionTikTok(m => { emitir(m); if (m.tipo === 'regalo') anotar(m); }, config.claveEuler);
 
-wss.on('connection', c => {
+wss.on('connection', (c, req) => {
+  c.lejos = !deAqui(req.socket.remoteAddress); avisarCelular(); c.on('close', avisarCelular);
   c.send(JSON.stringify(tiktok.estado)); c.send(JSON.stringify({ tipo: 'ia', activa: ia.activa })); c.send(JSON.stringify(verLeyendas()));
   c.on('error', () => {});
   c.on('message', datos => {
     let m; try { m = JSON.parse(datos); } catch { return; }
+    if (c.lejos && m?.tipo !== 'elegir') return; // desde el celular no se manda nada
     if (m.tipo === 'conectar' && typeof m.usuario === 'string') {
       ajustes.usuario = m.usuario.trim().replace(/^@/, '');
       writeFileSync(AJUSTES, JSON.stringify(ajustes));
@@ -114,8 +121,9 @@ servidor.on('error', e => {
   console.error(e.code === 'EADDRINUSE' ? `El puerto ${PUERTO} ya está en uso: ¿el juego ya está abierto?` : e.message);
   process.exit(1);
 });
-servidor.listen(PUERTO, '127.0.0.1', () => {
+servidor.listen(PUERTO, CELULAR ? '0.0.0.0' : '127.0.0.1', () => {
   console.log(`\n  Juego:  http://localhost:${PUERTO}\n  Panel:  http://localhost:${PUERTO}/panel\n`);
+  if (CELULAR) console.log(`  En tu celular, con el mismo Wi-Fi, abre en Chrome:  ${direcciones().map(ip => `http://${ip}:${PUERTO}`).join('  o  ') || '(esta PC no está conectada a una red)'}\n`);
   const usuario = config.usuarioTikTok || ajustes.usuario;
   if (usuario && config.conectarAlIniciar) tiktok.conectar(usuario);
   else console.log('Escribe tu usuario de TikTok en el panel para conectar tu live.');

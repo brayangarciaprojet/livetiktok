@@ -38,8 +38,10 @@ const equipo = (n, t, seg) => { perro.userData.sentir(n, t, seg); hace(n === 'la
 const carcel = crearCarcel(escena), banos = crearBanos(escena); escena.add(jefe.grupo);
 
 // calidad: 0 toda la nitidez, 1 nitidez del live (720p), 2 sin nitidez extra, 3 sin sombras. En "auto" baja sola si la PC va lenta un buen rato, y vuelve a subir si se recupera
-let calidad = config.calidad === 'baja' ? 3 : 0, cuadros = 0, desde = 0, lentos = 0, buenos = 0, subidas = 0;
-const nitidez = () => { const r = Math.max(1, Math.min(innerWidth / 540, innerHeight / 960) * devicePixelRatio); return [Math.min(2, r), Math.min(1.34, r), 1, 1][calidad]; };
+// En el celular (iniciar-celular.bat) empieza más liviano: el teléfono también está transmitiendo
+const CELULAR = !['localhost', '127.0.0.1'].includes(location.hostname);
+let calidad = config.calidad === 'baja' ? 3 : CELULAR ? 2 : 0, cuadros = 0, desde = 0, lentos = 0, buenos = 0, subidas = 0;
+const nitidez = () => { const r = Math.max(1, Math.min(innerWidth / 540, innerHeight / 960) * devicePixelRatio); return [Math.min(CELULAR ? 1.34 : 2, r), Math.min(1.34, r), 1, 1][calidad]; };
 function cambiarCalidad(d) { const era = nitidez() + (calidad > 2 ? 0 : 9); do calidad += d; while (calidad > 0 && calidad < 3 && nitidez() + (calidad > 2 ? 0 : 9) === era); lentos = buenos = 0; ajustar(); }
 function medir(ts) {
   if (config.calidad !== 'auto') return;
@@ -945,6 +947,14 @@ async function ponerSonidos() { await audio.cargarPropios(); if (audio.quiero) a
 const boton = $('#activar'), revisar = () => { boton.hidden = audio.activo; };
 let abierto = false; const arrancar = () => { if (abierto || !listo || !audio.activo) return; abierto = true; audio.musica(NOCHE[modo][2]); situaciones.unshift({ tipo: 'abrir' }); };
 addEventListener('pointerdown', () => audio.activar().then(revisar).then(arrancar)); audio.ctx.onstatechange = revisar; revisar();
+if (CELULAR) {
+  document.body.classList.add('celular'); boton.textContent = '▶️ Toca para empezar';
+  // al tocar: pantalla completa, y un video mudo de fondo para que el teléfono no apague la pantalla (sin https no hay otra forma)
+  const despierto = Object.assign(document.createElement('video'), { src: 'despierto.webm', loop: true, playsInline: true }); document.body.prepend(despierto);
+  const seguir = () => { if (!document.hidden && audio.activo) despierto.play().catch(() => {}); };
+  addEventListener('click', () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {}); despierto.play().catch(() => {}); audio.activar().then(revisar).then(arrancar).catch(() => {}); }); // con el dedo, el permiso del sonido llega al soltar
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { audio.activar().catch(() => {}).then(revisar); seguir(); } });
+}
 // música, efectos y dibujos quedan listos antes del primer cuadro (si algo tarda demasiado, se empieza igual)
 await Promise.race([Promise.allSettled([calentar(), ponerSonidos(), ...[...MUESTRAS, ...PUBLICO].map(n => audio.muestra(n))]), esperar(20000)]);
 listo = true; $('#carga').classList.add('fuera'); setTimeout(() => $('#carga').remove(), 700);

@@ -31,6 +31,11 @@ Puedes poner otras ventanas encima del juego, pero no lo minimices: la imagen se
 | Cualquiera desde | 10 | Pasa primero |
 | Cualquiera desde | 50 | Meteorito: destruye toda la cola |
 | Cualquiera desde | 200 | Es oficial de Migraciones por 5 minutos |
+| Cualquiera desde | 1.000 | **Caravana**: alfombra roja, barrera arriba y toda la cola pasa gratis, cada quien con su foto y su nombre |
+| Cualquiera desde | 2.000 | **Estatua de oro**: cae del cielo una estatua de esa persona, con su foto y su nombre. Se queda todo el live y la cámara vuelve a mostrarla (hasta tres a la vez). «Vaciar fila y contadores», en el panel, las quita |
+| León y cualquiera desde | 10.000 | **León gigante**: todos retroceden, el león ruge, trae a quien lo regaló con corona y capa, le hacen reverencia y bailan juntos |
+
+Quien da uno de los tres grandes pasa además primero y aprobado. Si llegan varios a la vez, salen uno tras otro. En la pantalla, los regalos normales y los grandes se turnan.
 
 Cada regalo cuenta por su precio en monedas: usa la fila más alta que alcance. Con `nombres` en `config.json` un regalo concreto puede tener su propio efecto.
 
@@ -75,7 +80,7 @@ Ojo: la música con derechos de autor puede silenciar el live o limitarlo, sobre
 - `probabilidadAyudante`: cada cuánto opina el ayudante (0 a 1). Se llama Pipo (`nombreAyudante`) y está en su tarima, delante del jefe: reacciona a lo que dice cada persona, a los regalos, a los sellos y a los gritos del jefe, y cuando no pasa nada hace una de sus gracias (malabares, selfie, se duerme, imita al jefe…). Si alguien compra su puesto con un regalo de 200, le deja el lugar y habla esa persona. Sus frases están en los grupos `ayudante…` de `frases.json`.
 - `consejos`: los textos que rotan en la franja de abajo.
 - `calidad`: `auto` baja sola la calidad si la PC va lenta; también `alta` o `baja`.
-- **Voces de ElevenLabs**: las 659 frases del jefe, de Pipo y de las personas que pasan (una mujer y un hombre) ya vienen grabadas en `grabadas/`, así que no hace falta clave ni se gastan créditos. `agudo` (en `config.json`) sube el tono de una voz grabada sin volver a grabarla: 1 es la original, 1.12 un poquito más aguda, 1.3 bastante; también habla más rápido. Si cambias o agregas una frase en `frases.json`, esa frase sonará con la voz gratis, salvo que guardes tu clave en `clave-elevenlabs.txt` (junto a este README): entonces se graba sola una vez. `"frasesElevenLabs"` dice qué grupos pueden gastar créditos (`["todas"]` o una lista). Lo que escribe el chat siempre usa las voces gratis.
+- **Voces de ElevenLabs**: las 670 frases del jefe, de Pipo y de las personas que pasan (una mujer y un hombre) ya vienen grabadas en `grabadas/`, así que no hace falta clave ni se gastan créditos. `agudo` (en `config.json`) sube el tono de una voz grabada sin volver a grabarla: 1 es la original, 1.12 un poquito más aguda, 1.3 bastante; también habla más rápido. Si cambias o agregas una frase en `frases.json`, esa frase sonará con la voz gratis, salvo que guardes tu clave en `clave-elevenlabs.txt` (junto a este README): entonces se graba sola una vez. `"frasesElevenLabs"` dice qué grupos pueden gastar créditos (`["todas"]` o una lista). Lo que escribe el chat siempre usa las voces gratis.
 - **IA (opcional)**: guarda una clave de Gemini en `clave-gemini.txt`. Mientras la gente espera en la cola, elige cuál de las frases ya grabadas contesta mejor cada mensaje. Los mensajes (sin el nombre) se envían a Google. Sin clave, o si falla, responde el banco por temas.
 - `probabilidadToma`: cada cuánto la cámara recorre la cola entre persona y persona (0 a 1).
 - Cada voz de `config.json` acepta `actuada` (cambia de tono en cada oración) y `deforma` (1.4 suena a ardilla, 0.75 a gigante).

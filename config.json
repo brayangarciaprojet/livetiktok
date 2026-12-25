@@ -63,7 +63,10 @@
     { "accion": "adelantar", "puestos": 1, "desdeMonedas": 1, "icono": "🌹", "titulo": "ROSA", "texto": "Avanza 1 puesto" },
     { "accion": "primero", "desdeMonedas": 10, "icono": "🚀", "titulo": "PASE DIRECTO", "texto": "Pasa primero" },
     { "accion": "destruir", "desdeMonedas": 50, "icono": "☄️", "titulo": "METEORITO", "texto": "Destruye la cola" },
-    { "accion": "ayudante", "desdeMonedas": 200, "icono": "👮", "titulo": "AGENTE", "texto": "Sé el oficial" }
+    { "accion": "ayudante", "desdeMonedas": 200, "icono": "👮", "titulo": "AGENTE", "texto": "Sé el oficial" },
+    { "accion": "caravana", "desdeMonedas": 1000, "icono": "🎊", "titulo": "CARAVANA VIP", "texto": "Toda la cola pasa" },
+    { "accion": "estatua", "desdeMonedas": 2000, "icono": "🏆", "titulo": "ESTATUA DE ORO", "texto": "Tu estatua de oro" },
+    { "accion": "leon", "desdeMonedas": 10000, "icono": "🦁", "titulo": "LEÓN GIGANTE", "texto": "¡Mandas aquí!" }
   ],
 
   "palabrasBloqueadas": ["puta", "puto", "mierda", "verga", "pendejo", "pendeja", "maricon", "marica", "cabron", "cabrona", "concha tu madre", "conchatumadre", "ctm", "csm", "hdp", "hijo de puta", "zorra", "perra", "culo", "pene", "vagina", "porno", "sexo", "nazi", "hitler", "violar", "suicidio", "suicidarme", "matarme", "negro de mierda", "stripper", "estriper", "onlyfans"]

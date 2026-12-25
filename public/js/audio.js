@@ -14,7 +14,7 @@ export function sinSilencios(ctx, audio) {
   for (const [a, z] of tramos) { s.set(d.subarray(a, z), k); k += z - a; }
   return b;
 }
-export const MUESTRAS = ['frenazo', 'resorte', 'disco', 'tachan', 'drama', 'trombon', 'corneta', 'caja', 'barrido', 'bum', 'platillo'], PUBLICO = ['risa', 'carcajadas', 'ovacion', 'abucheo', 'ternura', 'asombro'];
+export const MUESTRAS = ['frenazo', 'resorte', 'disco', 'tachan', 'drama', 'trombon', 'corneta', 'caja', 'barrido', 'bum', 'platillo', 'rugido', 'fanfarria'], PUBLICO = ['risa', 'carcajadas', 'ovacion', 'abucheo', 'ternura', 'asombro'];
 export class Audio3 {
   constructor(config) {
     this.config = config; const c = this.ctx = new AudioContext(), caja = a => { const g = c.createGain(); g.connect(a); return g; };

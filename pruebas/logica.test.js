@@ -41,8 +41,8 @@ test('el filtro bloquea insultos, teléfonos y enlaces', () => {
 });
 test('cada regalo cae en su acción', () => {
   const a = m => { const r = reglaRegalo(m, config.regalos); return r.accion + (r.puestos || ''); };
-  assert.deepEqual([1, 9, 10, 49, 50, 199, 200, 44999].map(a),
-    ['adelantar1', 'adelantar1', 'primero', 'primero', 'destruir', 'destruir', 'ayudante', 'ayudante']);
+  assert.deepEqual([1, 9, 10, 49, 50, 199, 200, 999, 1000, 1999, 2000, 9999, 10000, 29999].map(a),
+    ['adelantar1', 'adelantar1', 'primero', 'primero', 'destruir', 'destruir', 'ayudante', 'ayudante', 'caravana', 'caravana', 'estatua', 'estatua', 'leon', 'leon']);
   assert.equal(reglaRegalo(7, [...config.regalos, { accion: 'especial', desdeMonedas: 99, nombres: ['Llamada de amor', 'Love Call'] }], 'love call').accion, 'especial');
   assert.equal(elegirFinal('quiero ser presidente', frases, 0.1), 'banos');
   for (let r = 0; r < 1; r += 0.01) for (const m of ['hola', 'vengo por mi ex']) assert.ok(FINALES.includes(elegirFinal(m, frases, r)));

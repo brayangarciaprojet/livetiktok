@@ -98,7 +98,7 @@ export function crearEtiqueta(titulo, sub, foto, color = '#101c4a') {
     if (subtitulo === ultimo) return; ultimo = subtitulo;
     const g = c.getContext('2d'); g.clearRect(0, 0, 512, 132); const x0 = foto !== undefined ? 132 : 26;
     g.font = '40px "Titular", "Arial Black", Arial'; let n = titulo; while (g.measureText(n).width > 480 - x0 && n.length > 2) n = [...n].slice(0, -2).join('') + '…';
-    const ancho = Math.min(504, x0 + Math.max(g.measureText(n).width, subtitulo ? 90 : 0) + 28), x = (512 - ancho) / 2;
+    const largoN = g.measureText(n).width; g.font = '34px "Titular", "Arial Black", Arial'; const ancho = Math.min(504, x0 + Math.max(largoN, subtitulo ? g.measureText(subtitulo).width : 0) + 28), x = (512 - ancho) / 2;
     const d = g.createLinearGradient(0, 0, 0, 132); d.addColorStop(0, '#24378c'); d.addColorStop(1, color); g.fillStyle = d; g.beginPath(); g.roundRect(x + 4, 4, ancho - 8, 124, 34); g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.stroke();
     if (foto !== undefined) {
       g.save(); g.beginPath(); g.arc(x + 70, 66, 49, 0, 7); g.clip(); g.fillStyle = '#5570e8'; g.fillRect(x + 14, 14, 112, 104);

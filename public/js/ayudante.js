@@ -38,6 +38,9 @@ const PASOS = [
   (p, b) => { const s = sin(b * PI), c = cos(b * PI); manos(p, [-0.35 + s * 0.65, 0.12, 0.35 * c], [0.35 + s * 0.65, 0.12, -0.35 * c]); puno(p, 1); p.x = -s * 0.2; p.tz = s * 0.16; p.cz = -s * 0.2; },
   (p, b) => { const s = floor(b) % 2; manos(p, s ? [-1.0, 1.8, 0.25] : [-0.4, 0.35, 0.6], s ? [0.4, 0.35, 0.6] : [1.0, 1.8, 0.25]); puno(p, 0.9); p.ip = p.dp = 1; p.tz = s ? 0.18 : -0.18; p.ty = s ? 0.4 : -0.4; p.cy = s ? 0.3 : -0.3; p.bz = s ? 0.4 : 0; p.az = s ? 0 : 0.4; },
   (p, b) => { const w = b * PI * 2; manos(p, [-0.4 + sin(w) * 0.16, 0.8 + cos(w) * 0.2, 0.75], [0.4 - sin(w) * 0.16, 0.8 - cos(w) * 0.2, 0.75]); puno(p, 1); p.ry = sin(b * PI / 2) * 0.7; p.ay = max(0, sin(b * PI)) * 0.5; p.az = max(0, sin(b * PI)) * 0.4; p.by = max(0, -sin(b * PI)) * 0.5; p.bz = max(0, -sin(b * PI)) * 0.4; },
+  (p, b) => { const k = blando(b % 4 / 3.4), s = abs(sin(b * PI)); manos(p, [-1.1, 1.75, 0.25], [1.1, 1.75, 0.25]); puno(p, 1); p.ry = k * DOS; p.y = s * 0.45; p.ax = -0.3 * s; p.bx = 0.3 * s; }, // vuelta entera a saltos
+  (p, b) => { const s = floor(b) % 2 ? 1 : -1, k = b % 1, q = sin(min(1, k * 1.6) * PI); manos(p, [-0.8, 0.9, s > 0 ? -0.2 : 0.7], [0.8, 0.9, s > 0 ? 0.7 : -0.2]); puno(p, 1); p.tx = -0.18 * q; p.y = q * 0.18; if (s > 0) { p.az = 0.95 * q; p.ay = 0.6 * q; p.arx = -0.9 * q; } else { p.bz = 0.95 * q; p.by = 0.6 * q; p.brx = -0.9 * q; } p.cz = s * 0.14; }, // patadas
+  (p, b) => { const k = b % 2 / 2; if (k < 0.3) { p.sq = 0.24; manos(p, [-0.7, -0.1, 0.2], [0.7, -0.1, 0.2]); } else { const q = (k - 0.3) / 0.7; salto(p, q, 1.0); p.sq = -0.12; manos(p, [-1.2, 1.7, 0.1], [1.2, 1.7, 0.1]); p.ax = -0.6 * sin(q * PI); p.bx = 0.6 * sin(q * PI); p.ay = p.by = p.y; } puno(p, 0); }, // salto en estrella
 ];
 
 /* ---------- actuaciones ---------- */
@@ -76,11 +79,14 @@ const ACTOS = {
   piensa(p, t) { manos(p, [-0.3, 0.55, 0.62], [0.36, 1.12, 0.86]); p.dc = 1; p.dp = 1; p.drz = -0.4; p.cz = 0.2 + sin(t * 2) * 0.05; p.cx = -0.12; p.tz = 0.06; p.ay = max(0, sin(t * 8)) * 0.08; },
   sello(p, t, d, o) { const c = 0.85, k = (t % c) / c; if (k < 0.55) { manos(p, [0.35, 1.45, 0.95], [0.98, 1.85, 0.62]); p.da = 1; p.drz = 0.35; p.ty = -0.25; p.cy = 0.25; p.rx = -0.18; p.sq = -0.1; o.m.g = 0; } else { manos(p, [-0.1, 0.7, 1.15], [0.32, 0.85, 1.12]); p.da = 1; p.rx = 0.3; p.sq = 0.18; if (!o.m.g && k > 0.62) { o.m.g = 1; o.avisar('mazo'); } } puno(p, 1); },
   firme(p, t) { p.sq = -0.06; manos(p, [-0.7, -0.02, 0.05], [0.86, 1.86, 0.5]); p.drz = -0.7; p.dc = 0; p.ax = -0.14; p.bx = 0.14; p.cx = -0.06; },
+  // un golpe de "¡huss!": puño al cielo con un salto, a un lado y al otro
+  hussA(p, t) { const k = lim(t / 0.32); salto(p, k, 0.55); p.sq = k < 1 ? -0.1 : 0.16; manos(p, [-0.75, 1.95, 0.35], [0.62, 0.45, 0.55]); puno(p, 1); p.tz = 0.2; p.ty = -0.25; p.cz = 0.14; p.ax = -0.3; p.bx = 0.3; p.ay = p.by = p.y * 0.8; },
+  hussB(p, t) { const k = lim(t / 0.32); salto(p, k, 0.55); p.sq = k < 1 ? -0.1 : 0.16; manos(p, [-0.62, 0.45, 0.55], [0.75, 1.95, 0.35]); puno(p, 1); p.tz = -0.2; p.ty = 0.25; p.cz = -0.14; p.ax = -0.3; p.bx = 0.3; p.ay = p.by = p.y * 0.8; },
   corre(p, t) { corre(p, t); const w = t * 3.2 * DOS; manos(p, [-0.7, 0.5 + sin(w) * 0.2, 0.1 - sin(w) * 0.65], [0.7, 0.5 - sin(w) * 0.2, 0.1 + sin(w) * 0.65]); puno(p, 1); },
-  baila(p, t, d, o) { const b = o.compas ?? t * 2.2, e = abs(sin(b * PI)); PASOS[floor(max(0, b) / 8) % PASOS.length](p, b); p.y = max(p.y, e * 0.2); p.sq = 0.1 - e * 0.2; p.ay = max(p.ay, p.y * 0.6); p.by = max(p.by, p.y * 0.6); },
+  baila(p, t, d, o) { const b = o.compas ?? t * 2.2, e = abs(sin(b * PI)); PASOS[floor(max(0, b) / 4) % PASOS.length](p, b); p.y = max(p.y, e * 0.2); p.sq = 0.1 - e * 0.2; p.ay = max(p.ay, p.y * 0.6); p.by = max(p.by, p.y * 0.6); },
 };
 const OBJETOS = { quieto: ['tabla'], susurra: ['tabla'], silbato: ['silbato'], megafono: ['megafono'], selfie: ['celular'], malabares: ['pelotas'], sello: ['sello'], corazon: ['corazon'] };
-const CARA_DE = { quieto: 'normal', explica: 'feliz', saluda: 'feliz', susurra: 'picaro', pase: 'feliz', festeja: 'risa', carcajada: 'carcajada', panza: 'risa', susto: 'susto', panico: 'susto', llora: 'llanto', ruega: 'triste', uy: 'asco', burla: 'picaro', imita: 'enojado', malabares: 'estrella', duerme: 'sueno', corazon: 'amor', tap: 'feliz', megafono: 'feliz', viento: 'apretado', selfie: 'feliz', piensa: 'duda', sello: 'orgulloso', firme: 'orgulloso', corre: 'risa', baila: 'risa' };
+const CARA_DE = { quieto: 'normal', explica: 'feliz', saluda: 'feliz', susurra: 'picaro', pase: 'feliz', festeja: 'risa', hussA: 'risa', hussB: 'risa', carcajada: 'carcajada', panza: 'risa', susto: 'susto', panico: 'susto', llora: 'llanto', ruega: 'triste', uy: 'asco', burla: 'picaro', imita: 'enojado', malabares: 'estrella', duerme: 'sueno', corazon: 'amor', tap: 'feliz', megafono: 'feliz', viento: 'apretado', selfie: 'feliz', piensa: 'duda', sello: 'orgulloso', firme: 'orgulloso', corre: 'risa', baila: 'risa' };
 // lo que hace solo, mientras atienden: [actuación, segundos]
 const OCIO = [['saluda', 1.9], ['malabares', 4], ['imita', 2.8], ['burla', 2], ['selfie', 1.9], ['piensa', 2.2], ['beso', 2.6], ['duerme', 4.5], ['corazon', 2], ['firme', 1.6], ['sello', 2.5], ['tap', 1.8]];
 

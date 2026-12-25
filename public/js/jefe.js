@@ -51,8 +51,10 @@ const POSES = {
   selloArriba: [[-2.5, -0.3, -0.7, 0], [-0.4, 0.1, -1.1, -0.3]], selloAbajo: [[-0.8, 0.06, -0.08, 0.05], [-0.4, 0.1, -1.1, -0.3]], celebrar: [[-0.3, -2.6, -0.2, 0], [-0.3, 2.6, -0.2, 0]], panza: [[-0.4, -0.3, -1.5, 0.85], [-0.4, 0.3, -1.5, -0.85]],
   palma: [[-1.45, 0.15, -2.05, 0.35], [-0.35, 0.12, -1.05, -0.35]], cachetes: [[-1.3, -0.25, -2.0, 0.1], [-1.3, 0.25, -2.0, -0.1]], encoger: [[-0.5, -0.6, -1.5, -0.7], [-0.5, 0.6, -1.5, 0.7]], puno: [[-1.0, -0.3, -1.7, 0], [-1.0, 0.3, -1.7, 0]],
   tap: [[-1.3, -0.12, -0.55, 0.1], [-0.35, 0.3, -1.3, -0.9]], taza: [[-1.05, 0.0, -1.55, 0.35], [-0.35, 0.12, -1.05, -0.35]], lupa: [[-1.25, -0.1, -1.55, 0.28], [-0.35, 0.12, -1.05, -0.35]], reloj: [[-0.35, -0.12, -1.0, 0.35], [-0.95, 0.05, -1.65, -0.75]], baile: [[-0.9, -0.4, -1.6, 0], [-0.9, 0.4, -1.6, 0]],
+  // pasos: un brazo al cielo y el otro en la cintura; los dos brazos a un lado
+  discoA: [[-0.35, -2.55, -0.15, 0], [-0.45, 0.75, -1.35, -1.1]], discoB: [[-0.45, -0.75, -1.35, 1.1], [-0.35, 2.55, -0.15, 0]], ladoA: [[-0.35, -1.05, -0.3, 0], [-1.15, -0.55, -0.5, 0]], ladoB: [[-1.15, 0.55, -0.5, 0], [-0.35, 1.05, -0.3, 0]],
 };
-const PUNOS = { dedo: 'I', tap: 'I', senalar: 'I', selloArriba: 'A', selloAbajo: 'A', puno: 'B', baile: 'B', cruzado: '', taza: 'A', lupa: 'A' };
+const PUNOS = { dedo: 'I', tap: 'I', senalar: 'I', selloArriba: 'A', selloAbajo: 'A', puno: 'B', baile: 'B', discoA: 'I', ladoA: 'B', ladoB: 'B', cruzado: '', taza: 'A', lupa: 'A' };
 
 // aspecto: "sueter" (pelo gris peinado, sin gorra, suéter azul con cierre), "canoso" (uniforme, barba gris) o "bigotes" (uniforme, moreno)
 export function crearJefe(aspecto = 'sueter', nombre = '') {
@@ -171,14 +173,14 @@ export function crearJefe(aspecto = 'sueter', nombre = '') {
    
     mirar(y, x = 0) { giro = y; inclina = x; }, pose(n) { pose = POSES[n] ? n : 'quieto'; }, animo(n) { animo = ANIMOS[n] ? n : 'serio'; },
     // cara pasajera que se impone unos segundos; "brinco" además lo hace saltar del susto
-    gesto(n, seg = 1.4) { breve = n; hastaBreve = reloj + seg; }, brinco(k = 1) { salto = k; }, get animoVisible() { return breve || animo; },
+    gesto(n, seg = 1.4) { breve = n; hastaBreve = reloj + seg; }, brinco(k = 1) { salto = k; }, get postura() { return pose; }, get animoVisible() { return breve || animo; },
     oreja(l) { return cabeza.localToWorld(v3.set(l * 0.95, 0.95, 0)).clone(); }, sobre(alto = 2.75) { return cabeza.localToWorld(v3.set(0, alto, 0)).clone(); },
     actualizar(dt, t) {
       reloj = t; if (breve && t > hastaBreve) breve = null; const meta = { ...CERO, ...ANIMOS[breve || animo] }, k = 1 - Math.exp(-dt * 11), kp = 1 - Math.exp(-dt * (pose.startsWith('sello') ? 20 : 8)); for (const c in a) a[c] += (meta[c] - a[c]) * k;
       const habla = this.boca, rie = a.bote * Math.abs(Math.sin(t * 10.5)), baila = pose === 'baile' || this.compas !== null ? 1 : 0, w = this.compas === null ? t * 4.2 : this.compas * Math.PI, destino = POSES[pose];
       brazos.forEach((b, i) => {
         const d = destino[i], l = i ? 1 : -1; let hx = d[0], hz = d[1], cx = d[2], cz = d[3];
-        if (pose === 'hablar') { const v = Math.sin(t * 3.2 + i * 1.7) * 0.24; hx += v * 0.5; cx += v; } if (pose === 'puno') { const v = Math.sin(t * 17 + i * 3) * 0.3; hx += v; } if (pose === 'celebrar') hz += l * Math.sin(t * 9) * 0.2; if (pose === 'dedo' && !i) cz += Math.sin(t * 8) * 0.28; if (pose === 'tap' && !i) cx += Math.sin(t * 15) * 0.42; if (pose === 'encoger') hz += l * Math.sin(t * 2) * 0.05; if (baila) { const f = pose === 'celebrar' ? 0.12 : 0.45; hx += Math.sin(w * 2 + i * Math.PI) * f; cx += Math.cos(w * 2 + i * Math.PI) * f * 0.66; if (pose === 'celebrar') hz += Math.sin(w) * 0.4; } if (pose === 'taza') { const s = Math.max(0, Math.sin(t * 1.1)); hx -= s * 0.42; cx -= s * 0.35; } if (pose === 'lupa') hx += Math.sin(t * 2) * 0.07;
+        if (pose === 'hablar') { const v = Math.sin(t * 3.2 + i * 1.7) * 0.24; hx += v * 0.5; cx += v; } if (pose === 'puno') { const v = Math.sin(t * 17 + i * 3) * 0.3; hx += v; } if (pose === 'celebrar') hz += l * Math.sin(t * 9) * 0.2; if (pose === 'dedo' && !i) cz += Math.sin(t * 8) * 0.28; if (pose === 'tap' && !i) cx += Math.sin(t * 15) * 0.42; if (pose === 'encoger') hz += l * Math.sin(t * 2) * 0.05; if (baila) { const f = pose === 'baile' || pose === 'puno' ? 0.45 : 0.12; hx += Math.sin(w * 2 + i * Math.PI) * f; cx += Math.cos(w * 2 + i * Math.PI) * f * 0.66; if (pose === 'celebrar') hz += Math.sin(w) * 0.4; } if (pose === 'taza') { const s = Math.max(0, Math.sin(t * 1.1)); hx -= s * 0.42; cx -= s * 0.35; } if (pose === 'lupa') hx += Math.sin(t * 2) * 0.07;
         b.h.rotation.x += (hx - b.h.rotation.x) * kp; b.h.rotation.z += (hz - b.h.rotation.z) * kp; b.codo.rotation.x += (cx - b.codo.rotation.x) * kp; b.codo.rotation.z += (cz - b.codo.rotation.z) * kp;
         const p = PUNOS[pose]; b.dedos.forEach((e, j) => { const cerrado = p === 'B' || (p === 'A' && !i) || (p === 'I' && !i && j !== 2); e.rotation.x += ((cerrado ? -1.75 : -0.28) - e.rotation.x) * kp; });
       });

@@ -10,7 +10,8 @@ import { Elegidor } from '../servidor/ia.js';
 import { Voces, frasesFijas, frasesPagadas, actuar } from '../servidor/voz.js';
 import { Sonidos, volumenes } from '../servidor/sonidos.js';
 import { Readable } from 'node:stream';
-import { navegadores } from '../servidor/abrir.js';
+import { agrandar, navegadores } from '../servidor/abrir.js';
+import { Leyendas } from '../servidor/leyendas.js';
 
 test('los eventos de TikTok llegan una sola vez y en formato del juego', async t => {
   t.mock.method(TikTokLiveConnection.prototype, 'connect', async () => ({}));
@@ -25,7 +26,8 @@ test('los eventos de TikTok llegan una sola vez y en formato del juego', async t
   k.emit(WebcastEvent.GIFT, { common: { msgId: '2' }, user, giftId: 5655, groupId: '1', repeatCount: 3, giftDetails: { giftType: 1, giftName: 'Rose', diamondCount: 1 } });
   k.emit(WebcastEvent.FOLLOW, { common: { msgId: '3' }, user });
   k.emit(WebcastEvent.LIKE, { common: { msgId: '4' }, user, likeCount: 15 });
-  assert.deepEqual(salida.map(x => x.tipo), ['chat', 'regalo', 'seguidor', 'like']);
+  k.emit(WebcastEvent.SHARE, { common: { msgId: '5' }, user });
+  assert.deepEqual(salida.map(x => x.tipo), ['chat', 'regalo', 'seguidor', 'like', 'compartir']); assert.equal(salida[4].usuario.nombre, 'Ana');
   assert.deepEqual([salida[3].usuario.nombre, salida[3].cantidad], ['Ana', 15]);
   assert.equal(salida[1].cantidad, 3);
   await c.desconectar(); k.emit(WebcastEvent.CHAT, { ...chat, common: { msgId: '9' } });
@@ -83,7 +85,7 @@ test('la IA solo elige frases ya grabadas y, si falla, no molesta', async () => 
 test('ElevenLabs graba todo lo del oficial, sin pasar de los créditos previstos', () => {
   const leer = n => JSON.parse(readFileSync(new URL('../' + n, import.meta.url), 'utf8')), frases = leer('frases.json'), pagadas = frasesPagadas(frases, leer('config.json').frasesElevenLabs);
   const suyas = frasesFijas(frases); assert.ok(suyas.some(([rol, f]) => rol === 'ayudante' && f === frases.ayudanteNo[0])); assert.ok(suyas.every(([, f]) => pagadas.has(f)));
-  assert.ok(suyas.reduce((n, [, f]) => n + f.length, 0) < 26000);
+  assert.ok(suyas.reduce((n, [, f]) => n + f.length, 0) < 32000);
   assert.deepEqual([...frasesPagadas({ risa: ['ja'], baile: ['a'] }, ['risa'])], ['ja']);
 });
 
@@ -106,4 +108,16 @@ test('la ventana del juego busca Chrome y después Edge', () => {
   assert.equal(lista[0], 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe');
   assert.ok(lista.includes('C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'));
   assert.ok(lista.findIndex(p => p.includes('Edge')) > lista.findLastIndex(p => p.includes('Chrome')));
+});
+
+test('el muro de leyendas recuerda a quien regaló en grande, pero no las pruebas del panel', async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'muro-')), bajar = async () => ({ tipo: 'image/png', datos: Buffer.from('foto') }), l = new Leyendas(dir, 2000, bajar), ana = { id: '7', nombre: 'Ana', usuario: 'ana', foto: 'https://p16.tiktokcdn.com/a.png' };
+  assert.equal(await l.anotar(ana, 1999), false); assert.equal(await l.anotar(ana, 5000), true); assert.equal(await l.anotar(ana, 10), true);
+  await l.anotar({ id: 'prueba-Luis', nombre: 'Luis', foto: '' }, 30000, true); assert.deepEqual(l.lista().map(p => [p.nombre, p.monedas]), [['Luis', 30000], ['Ana', 5010]]);
+  const otra = new Leyendas(dir, 2000, bajar); assert.deepEqual(otra.lista().map(p => p.nombre), ['Ana']); // al volver a abrir el juego
+  assert.match(otra.lista()[0].foto, /^\/leyendas\/[a-f0-9]{20}\.png$/); assert.equal(readFileSync(path.join(dir, otra.lista()[0].foto.replace('/leyendas/', 'leyendas/')), 'utf8'), 'foto');
+  otra.borrar(); assert.equal(new Leyendas(dir, 2000, bajar).lista().length, 0);
+});
+test('la ventana se agranda a la medida del live con el archivo que viene en el juego', () => {
+  const a = agrandar(720), f = a[a.indexOf('-File') + 1]; assert.ok(readFileSync(f, 'utf8').includes('Migraciones LIVE')); assert.deepEqual(a.slice(-2), ['-Ancho', '720']);
 });

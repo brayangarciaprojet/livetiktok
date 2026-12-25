@@ -149,6 +149,10 @@ export class Audio3 {
       redoble: () => { for (let i = 0; i < 20; i++) this.ruido(0.05, 1500, 0.12 + i * 0.012, i * 0.05); },
       regalo: () => [988, 1319].forEach((f, i) => this.tono(f, f, 0.25, 'sine', 0.3, i * 0.08)),
       motor: () => this.tono(60, 150, 1.3, 'sawtooth', 0.14),
+      helice: () => { for (let i = 0; i < 42; i++) { this.ruido(0.075, 620, 0.5, i * 0.082); if (i % 2) this.tono(74, 52, 0.07, 'triangle', 0.16, i * 0.082); } }, // unos 3.4 segundos
+      fuegos: () => { this.tono(520, 1900, 0.42, 'sine', 0.07); this.ruido(1.1, 2600, 0.55, 0.42); this.tono(95, 34, 0.6, 'sine', 0.5, 0.42); for (let i = 0; i < 7; i++) this.ruido(0.04, 7000, 0.22, 0.62 + Math.random() * 0.6); },
+      llaves: () => { for (let i = 0; i < 6; i++) this.tono(2600 + Math.random() * 1500, 2400, 0.12, 'triangle', 0.1, i * 0.07); },
+      claxon: () => { for (const c of [0, 0.2, 0.4, 0.75]) { this.tono(262, 260, c === 0.75 ? 0.5 : 0.15, 'sawtooth', 0.15, c); this.tono(330, 328, c === 0.75 ? 0.5 : 0.15, 'sawtooth', 0.13, c); } },
       oveja: () => { for (let i = 0; i < 7; i++) this.tono(430 - i * 8, 395 - i * 8, 0.1, 'sawtooth', 0.15, i * 0.085); },
       gallina: () => { [0, 0.16, 0.32].forEach(c => this.tono(620, 480, 0.08, 'square', 0.12, c)); this.tono(700, 980, 0.3, 'square', 0.12, 0.5); },
       vaca: () => this.tono(170, 120, 1.1, 'sawtooth', 0.28), cerdo: () => [0, 0.2].forEach(c => this.tono(180, 260, 0.14, 'sawtooth', 0.25, c)),

@@ -1,5 +1,5 @@
 // Conexión al LIVE de TikTok (librería no oficial). Convierte los mensajes de
-// TikTok en eventos simples para el juego: chat, regalo, seguidor.
+// TikTok en eventos simples para el juego: chat, regalo, seguidor, like y compartir.
 import { TikTokLiveConnection, WebcastEvent, ControlEvent, UserOfflineError, SignConfig } from 'tiktok-live-connector';
 
 // TikTok y la librería cambian los nombres de los campos cada cierto tiempo: se aceptan los de hoy y los anteriores.
@@ -85,6 +85,9 @@ export class ConexionTikTok {
       });
       c.on(WebcastEvent.FOLLOW, d => {
         if (vigente() && !this.repetido(d)) this.emitir({ tipo: 'seguidor', usuario: normalizarUsuario(d.user) });
+      });
+      c.on(WebcastEvent.SHARE, d => {
+        if (vigente() && !this.repetido(d)) this.emitir({ tipo: 'compartir', usuario: normalizarUsuario(d.user) });
       });
       c.on(WebcastEvent.LIKE, d => {
         if (vigente() && !this.repetido(d)) this.emitir({ tipo: 'like', usuario: normalizarUsuario(d.user), cantidad: cuantosLikes(d) });

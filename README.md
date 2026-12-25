@@ -20,8 +20,12 @@ En Mac o Linux: `npm install`, `npm run voces` y `npm start`.
 4. En el **mezclador de audio**, junto a Audio, pulsa **Añadir**, tipo **Aplicación**, y elige el navegador del juego (`chrome.exe` o `msedge.exe`). La barra debe moverse cuando el juego suena.
 5. Inicia el live.
 6. En el panel escribe tu `@usuario` y pulsa **Conectar**. No pide contraseña.
+7. Pulsa **Empezar en 3 min**: sale una cuenta regresiva mientras la gente guarda su puesto, y al llegar a cero abre el show.
+8. Para terminar, pulsa **Cerrar en 5 min**: el oficial avisa que son los últimos, al final pasan todos juntos, bailan y se despiden, y queda la pantalla de «Volvemos pronto». Después corta el live.
 
 Puedes poner otras ventanas encima del juego, pero no lo minimices: la imagen se corta. Abre el juego una sola vez.
+
+**Nitidez**: la ventana del juego mide 720×1280, la medida del live, y por eso puede ser más alta que tu pantalla. Es a propósito: LIVE Studio la captura completa aunque no veas la parte de abajo. Si la achicas, el live sale borroso. Con una PC potente puedes subir `anchoVentana` a `1080` en `config.json`; con `0` queda del tamaño de la pantalla.
 
 ## Regalos
 
@@ -30,12 +34,19 @@ Puedes poner otras ventanas encima del juego, pero no lo minimices: la imagen se
 | Rosa | 1 | Avanza 1 puesto por cada una |
 | Cualquiera desde | 10 | Pasa primero |
 | Cualquiera desde | 50 | Meteorito: destruye toda la cola |
+| Cualquiera desde | 100 | **Pasaporte VIP**: auto de oro, nombre en letras doradas, alfombra roja y nadie lo rechaza en todo el live |
 | Cualquiera desde | 200 | Es oficial de Migraciones por 5 minutos |
-| Cualquiera desde | 1.000 | **Caravana**: alfombra roja, barrera arriba y toda la cola pasa gratis, cada quien con su foto y su nombre |
-| Cualquiera desde | 2.000 | **Estatua de oro**: cae del cielo una estatua de esa persona, con su foto y su nombre. Se queda todo el live y la cámara vuelve a mostrarla (hasta tres a la vez). «Vaciar fila y contadores», en el panel, las quita |
-| León y cualquiera desde | 10.000 | **León gigante**: todos retroceden, el león ruge, trae a quien lo regaló con corona y capa, le hacen reverencia y bailan juntos |
+| Cualquiera desde | 500 | **Helicóptero**: llega volando con lentes, cadenas de oro y su foto, llueven billetes e invita a tres personas a pasar |
+| Cualquiera desde | 1.000 | **Caravana**: alfombra roja, barrera arriba y toda la cola pasa gratis, cada quien con su foto y su nombre. Después, **1 minuto de protagonista**: su foto grande queda en pantalla y todos le agradecen por su nombre |
+| Cualquiera desde | 2.000 | **Estatua de oro**: cae del cielo una estatua de esa persona, con su foto y su nombre. Se queda todo el live y la cámara vuelve a mostrarla (hasta tres a la vez). «Vaciar fila y contadores», en el panel, las quita. Después, **2 minutos de jefe mayor**: decide quién entra escribiendo SÍ o NO en el chat |
+| Cualquiera desde | 5.000 | **Alcalde por 3 minutos**: fuegos artificiales, la llave de la ciudad y el letrero «CIUDAD DE (su nombre)». Además de SÍ y NO, ordena en el chat BAILE, LLUVIA o METEORITO |
+| León y cualquiera desde | 10.000 | **León gigante**: todos retroceden, el león ruge, trae a quien lo regaló con corona y capa, le hacen reverencia y bailan juntos. Después, **5 minutos de rey**: se queda montado en el león, mandando sobre el oficial. Ordena todo lo anterior y también PASEN, FIESTA y RUGE |
 
-Quien da uno de los tres grandes pasa además primero y aprobado. Si llegan varios a la vez, salen uno tras otro. En la pantalla, los regalos normales y los grandes se turnan.
+El juego reconoce los regalos solo: al pulsar **Conectar**, TikTok le avisa quién lo mandó, qué regalo es, cuántos y cuánto vale. Sale en pantalla con su foto, su nombre y su usuario, y una voz lo **lee en voz alta** (las rachas se leen juntas: «5 rosas»). Se apaga con `"leerRegalos": false`.
+
+Desde 100 monedas, quien regala es VIP: pasa primero y nadie lo rechaza. Si llegan varios regalos grandes a la vez, salen uno tras otro. Si ya manda alguien, el regalo más grande toma el mando y el otro recupera después el tiempo que le quedaba. Los minutos se cambian con `minutos` en cada regalo de `config.json`.
+
+**Muro de leyendas**: quien regala 2.000 o más (`leyendaDesde`) queda con su foto en el cartel grande del fondo, también en los próximos lives. Se guarda en la carpeta `datos`: si descargas una versión nueva del juego, copia esa carpeta a la nueva. Los regalos de prueba del panel no se guardan.
 
 Cada regalo cuenta por su precio en monedas: usa la fila más alta que alcance. Con `nombres` en `config.json` un regalo concreto puede tener su propio efecto.
 
@@ -46,7 +57,9 @@ Cada regalo cuenta por su precio en monedas: usa la fila más alta que alcance. 
 - **Mucha gente en la cola**: con más de 2 esperando, las pausas se acortan y se saltan los adornos, para alcanzar a leer más mensajes.
 - **Aprobado**: se abre la barrera y entra a la ciudad con un oficio de broma.
 - **Rechazado**: cárcel, limpiar baños, guante de boxeo, convertirse en cerdo o en otro animal. Algunos motivos tienen su final propio: quien pide ser presidente suele limpiar baños.
-- **Me gusta (tap tap)**: llenan la barra de arriba. Cada `likesPorPremio` (250) llega un premio, en el orden de `premiosPorLikes`: lluvia, baile, pases gratis, baile, hora feliz, baile y vuelve a empezar. Con el orden de fábrica hay baile cada 500. Si hay mucha gente tocando, la meta sube sola para que salga más o menos un premio por minuto y dé tiempo de atender la cola. El oficial pide tap tap cada `pedirLikesCada` personas.
+- **Me gusta (tap tap)**: llenan la barra de arriba. Cada `likesPorPremio` (250) llega un premio, en el orden de `premiosPorLikes`: lluvia, baile, pases gratis, baile, hora feliz, fuegos artificiales con cinco pases, y vuelve a empezar. Antes de cada premio sale un título grande con su barra («250 ME GUSTA»), el nivel, la foto de quien más tocó y lo que se ganaron («¡EMPIEZA EL BAILE!»). Si hay mucha gente tocando, la meta sube sola para que salga más o menos un premio por minuto y dé tiempo de atender la cola. El oficial pide tap tap cada `pedirLikesCada` personas.
+- **Nuevo vecino**: cuando alguien sigue la cuenta, sale con su foto, el número de vecino del día y un «gracias por seguirnos» pequeño.
+- **Compartir**: quien comparte el live trae un bus lleno de turistas con su foto y su nombre (uno cada `segundosEntreBuses` como máximo; los demás salen con su aviso).
 - **¡Sálvalo!**: antes de rechazar a alguien, a veces (`probabilidadSalvar`) decide el público: si llegan suficientes me gusta en `segundosParaSalvar` segundos, pasa. La meta se ajusta sola a cuánta gente esté tocando la pantalla.
 - **Humor del oficial**: la barra de la derecha. Los me gusta y los regalos lo alegran; con mejor humor pasan más personas. Llena es **hora feliz** (casi todos pasan) y vacía es **modo furia** (casi nadie), durante `segundosDeModo` segundos. Se apaga con `"humorDelOficial": false`.
 - **¡A bailar!**: bailan todos, oficial incluido, como premio de los me gusta, cada `bailarCadaPersonas` personas atendidas (con `0` se apaga) o con el botón del panel.
@@ -79,12 +92,13 @@ Ojo: la música con derechos de autor puede silenciar el live o limitarlo, sobre
 - `oficial`: `sueter` (pelo gris, suéter azul con cierre), `canoso` (uniforme y barba gris) o `bigotes` (uniforme, moreno). `nombreOficial` es el nombre bordado en el suéter y el que sale cuando habla.
 - `probabilidadAyudante`: cada cuánto opina el ayudante (0 a 1). Se llama Pipo (`nombreAyudante`) y está en su tarima, delante del jefe: reacciona a lo que dice cada persona, a los regalos, a los sellos y a los gritos del jefe, y cuando no pasa nada hace una de sus gracias (malabares, selfie, se duerme, imita al jefe…). Si alguien compra su puesto con un regalo de 200, le deja el lugar y habla esa persona. Sus frases están en los grupos `ayudante…` de `frases.json`.
 - `consejos`: los textos que rotan en la franja de abajo.
+- `segundosParaDecidir`: cuánto espera el juego el SÍ o el NO de quien manda. Si no contesta, decide el oficial.
 - `calidad`: `auto` baja sola la calidad si la PC va lenta; también `alta` o `baja`.
-- **Voces de ElevenLabs**: las 670 frases del jefe, de Pipo y de las personas que pasan (una mujer y un hombre) ya vienen grabadas en `grabadas/`, así que no hace falta clave ni se gastan créditos. `agudo` (en `config.json`) sube el tono de una voz grabada sin volver a grabarla: 1 es la original, 1.12 un poquito más aguda, 1.3 bastante; también habla más rápido. Si cambias o agregas una frase en `frases.json`, esa frase sonará con la voz gratis, salvo que guardes tu clave en `clave-elevenlabs.txt` (junto a este README): entonces se graba sola una vez. `"frasesElevenLabs"` dice qué grupos pueden gastar créditos (`["todas"]` o una lista). Lo que escribe el chat siempre usa las voces gratis.
+- **Voces de ElevenLabs**: las 803 frases del jefe, de Pipo y de las personas que pasan (una mujer y un hombre) ya vienen grabadas en `grabadas/`, así que no hace falta clave ni se gastan créditos. `agudo` (en `config.json`) sube el tono de una voz grabada sin volver a grabarla: 1 es la original, 1.12 un poquito más aguda, 1.3 bastante; también habla más rápido. Si cambias o agregas una frase en `frases.json`, esa frase sonará con la voz gratis, salvo que guardes tu clave en `clave-elevenlabs.txt` (junto a este README): entonces se graba sola una vez. `"frasesElevenLabs"` dice qué grupos pueden gastar créditos (`["todas"]` o una lista). Lo que escribe el chat siempre usa las voces gratis.
 - **IA (opcional)**: guarda una clave de Gemini en `clave-gemini.txt`. Mientras la gente espera en la cola, elige cuál de las frases ya grabadas contesta mejor cada mensaje. Los mensajes (sin el nombre) se envían a Google. Sin clave, o si falla, responde el banco por temas.
 - `probabilidadToma`: cada cuánto la cámara recorre la cola entre persona y persona (0 a 1).
 - Cada voz de `config.json` acepta `actuada` (cambia de tono en cada oración) y `deforma` (1.4 suena a ardilla, 0.75 a gigante).
-- Las respuestas van con el mensaje: `porTema` de `frases.json` tiene 78 temas con sus palabras clave y sus frases. Gana el primer tema que se menciona y se toleran errores de escritura.
+- Las respuestas van con el mensaje: `porTema` de `frases.json` tiene 99 temas con sus palabras clave y sus frases. Gana el primer tema que se menciona y se toleran errores de escritura.
 - `frases.json`: todo lo que dicen el oficial y el ayudante, y los oficios de broma (`oficios`). Al cambiar una frase, su voz se graba sola.
 
 Reinicia el programa después de editar. Si TikTok limita la conexión, crea una clave gratuita en eulerstream.com y ponla en `claveEuler`.

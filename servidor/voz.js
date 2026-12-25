@@ -47,7 +47,7 @@ export class Voces {
 
   ruta(rol, texto, v = this.perfil(rol)) {
     const nombre = (v.elevenlabs ? 'el-' : '') + createHash('sha1').update(JSON.stringify([v, texto])).digest('hex') + '.mp3';
-    return path.join(rol.startsWith('espectador') ? this.temporales : this.fijas, nombre);
+    return path.join(/^(espectador|locutor)/.test(rol) ? this.temporales : this.fijas, nombre);
   }
 
   async obtener(rol, texto) {
@@ -126,7 +126,7 @@ export function frasesFijas(frases) {
   const recorrer = (valor, rol) => {
     if (typeof valor === 'string') lista.push([rol, valor]);
     else if (Array.isArray(valor)) valor.forEach(v => recorrer(v, rol));
-    else for (const [k, v] of Object.entries(valor)) if (!['palabras', 'final', 'prioridad', 'siempreAprueba', 'reaccion', 'oficios'].includes(k)) recorrer(v, /^ayudante(Responde|Si|No|Likes|Relleno|Llama|Salvar)$/.test(k) ? 'ayudante' : rol);
+    else for (const [k, v] of Object.entries(valor)) if (!['palabras', 'final', 'prioridad', 'siempreAprueba', 'reaccion', 'corto', 'pregunta', 'oficios'].includes(k)) recorrer(v, /^(pipo[A-Z]|ayudante(Responde|Si|No|Likes|Relleno|Llama|Salvar)$)/.test(k) ? 'ayudante' : rol);
   };
   const { personaSi = [], personaNo = [], ...resto } = frases;
   recorrer(resto, 'jefe');

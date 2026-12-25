@@ -3,7 +3,7 @@ import { esMujer } from './nombres.js';
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fusionar } from './fusion.js';
-import { aro, azarSemilla, bloque, caja, capsula, cilindro, CROMO, esfera, geo, lienzo, luz, mat, pieza, sombraSuelo, tubo } from './formas.js';
+import { ORO, aro, azarSemilla, bloque, caja, capsula, cilindro, CROMO, esfera, geo, lienzo, luz, mat, pieza, sombraSuelo, tubo } from './formas.js';
 import { crearMuneco } from './gente.js';
 
 const COLORES = ['#6d63ea', '#1fc4ab', '#f23c33', '#a045dd', '#ffc71f', '#2796f0', '#ff7a2b', '#7c9a3a', '#ff66a6', '#4bc35c', '#f3f1ea', '#23326b'];
@@ -25,7 +25,7 @@ const MODELOS = {
 export function crearAuto(persona, siglas) {
   const r = azarSemilla(persona.id + 'auto'), g = new THREE.Group(), de = l => l[Math.floor(r() * l.length)];
   const color = de(COLORES), modelo = de(['clasico', 'clasico', 'todoterreno', 'deportivo']), taxi = color === '#ffc71f' && modelo === 'clasico', M = MODELOS[modelo], jeep = modelo === 'todoterreno', veloz = modelo === 'deportivo';
-  const c = new THREE.Group(); g.add(c); const pintura = mat(color, { roughness: 0.2, metalness: 0.12 }), detalle = color === '#f3f1ea' ? '#d8322f' : '#fdfdf8';
+  const c = new THREE.Group(); g.add(c); const pintura = persona.vip ? ORO : mat(color, { roughness: 0.2, metalness: 0.12 }), detalle = persona.vip ? '#c3182c' : color === '#f3f1ea' ? '#d8322f' : '#fdfdf8';
   pieza(extruir('fondo' + modelo, () => perfil(-2.02, 1.98, M.fondo), 1.98, 0.13), pintura, c);
   const lado = extruir('lado' + modelo, () => perfil(-2.02, 1.98, M.lado), 0.27, 0.12); for (const l of [-1, 1]) pieza(lado, pintura, c, l * 1.03);
   caja(1.7, 0.06, 1.95, '#33241f', c, 0, 1.1, -0.5, 0.02); caja(1.75, 0.34, 0.3, '#2a2c38', c, 0, 1.28, 0.42, 0.1); caja(0.5, 0.14, 0.05, luz('#7fe3ff', 0.7), c, 0.05, 1.38, 0.26, 0.02);
@@ -88,7 +88,7 @@ function equipaje(c, r, jeep, veloz) {
 }
 
 /* ---------- etiqueta flotante con foto y nombre ---------- */
-export function crearEtiqueta(titulo, sub, foto, color = '#101c4a') {
+export function crearEtiqueta(titulo, sub, foto, color = '#101c4a', letra = '#ffffff') {
   const c = document.createElement('canvas'); c.width = 512; c.height = 132;
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: true, transparent: true, toneMapped: false }));
@@ -106,7 +106,7 @@ export function crearEtiqueta(titulo, sub, foto, color = '#101c4a') {
       else { g.fillStyle = '#fff'; g.font = '60px "Titular", "Arial Black", Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText([...titulo][0]?.toUpperCase() || '?', x + 70, 70); }
       g.restore(); g.strokeStyle = '#ffd23f'; g.lineWidth = 6; g.beginPath(); g.arc(x + 70, 66, 49, 0, 7); g.stroke();
     }
-    g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = '40px "Titular", "Arial Black", Arial'; g.fillText(n, x + x0, subtitulo ? 46 : 68);
+    g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = letra; g.font = '40px "Titular", "Arial Black", Arial'; g.fillText(n, x + x0, subtitulo ? 46 : 68);
     if (subtitulo) { g.fillStyle = '#ffd83a'; g.font = '34px "Titular", "Arial Black", Arial'; g.fillText(subtitulo, x + x0, 94); }
     t.needsUpdate = true;
   };

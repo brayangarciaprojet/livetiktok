@@ -19,21 +19,26 @@
   "modeloIA": "gemini-flash-lite-latest",
 
   "calidad": "auto",
+  "anchoVentana": 720,
   "oficial": "sueter",
   "nombreOficial": "DON RIGO",
   "nombreAyudante": "PIPO",
   "probabilidadAyudante": 0.4,
   "likesPorPremio": 250,
-  "premiosPorLikes": ["lluvia", "baile", "libres", "baile", "feliz", "baile"],
+  "premiosPorLikes": ["lluvia", "baile", "libres", "baile", "feliz", "fuegos"],
   "pasesLibres": 3,
   "probabilidadSalvar": 0.3,
   "segundosParaSalvar": 11,
+  "segundosParaDecidir": 10,
+  "leerRegalos": true,
+  "leyendaDesde": 2000,
+  "segundosEntreBuses": 60,
   "pedirLikesCada": 6,
   "gafasDelJefe": true,
   "humorDelOficial": true,
   "segundosDeModo": 60,
   "bailarCadaPersonas": 10,
-  "consejos": ["✍️ Escribe a qué vienes y entras a la cola. ¡Gratis!", "⛔ ¿Rechazado? Escribe otro motivo y vuelves", "🌹 Una rosa y avanzas un puesto", "👆 Tap tap a la pantalla y llenen la barra de premios", "❤️ ¿Van a rechazar a tu amigo? ¡Sálvalo con me gusta!"],
+  "consejos": ["✍️ Escribe a qué vienes y entras a la cola. ¡Gratis!", "🚌 Comparte el live y llega un bus con tu nombre", "⛔ ¿Rechazado? Escribe otro motivo y vuelves", "🏡 Cada vecino nuevo sale aquí con su foto", "🌹 Una rosa y avanzas un puesto", "👆 Tap tap a la pantalla y llenen la barra de premios", "❤️ ¿Van a rechazar a tu amigo? ¡Sálvalo con me gusta!"],
 
   "voces": {
     "jefe": { "elevenlabs": "2lj4aExF052KSi14NJCI", "voz": "es-MX-JorgeNeural", "velocidad": "+8%", "tono": "-18Hz" },
@@ -47,7 +52,8 @@
       { "genero": "hombre", "voz": "es-AR-TomasNeural", "velocidad": "-14%", "tono": "+65Hz", "actuada": true, "deforma": 1.35 },
       { "genero": "mujer", "voz": "es-VE-PaolaNeural", "velocidad": "-10%", "tono": "+50Hz", "actuada": true, "deforma": 1.18 },
       { "genero": "hombre", "voz": "es-MX-JorgeNeural", "velocidad": "-14%", "tono": "+65Hz", "actuada": true, "deforma": 1.35 }
-    ]
+    ],
+    "locutor": { "voz": "es-PE-CamilaNeural", "velocidad": "+14%", "tono": "+8Hz" }
   },
   "frasesElevenLabs": ["todas"],
   "volumenVoz": 1,
@@ -63,11 +69,13 @@
     { "accion": "adelantar", "puestos": 1, "desdeMonedas": 1, "icono": "🌹", "titulo": "ROSA", "texto": "Avanza 1 puesto" },
     { "accion": "primero", "desdeMonedas": 10, "icono": "🚀", "titulo": "PASE DIRECTO", "texto": "Pasa primero" },
     { "accion": "destruir", "desdeMonedas": 50, "icono": "☄️", "titulo": "METEORITO", "texto": "Destruye la cola" },
+    { "accion": "vip", "desdeMonedas": 100, "icono": "⭐", "titulo": "PASAPORTE VIP", "texto": "Auto de oro" },
     { "accion": "ayudante", "desdeMonedas": 200, "icono": "👮", "titulo": "AGENTE", "texto": "Sé el oficial" },
-    { "accion": "caravana", "desdeMonedas": 1000, "icono": "🎊", "titulo": "CARAVANA VIP", "texto": "Toda la cola pasa" },
-    { "accion": "estatua", "desdeMonedas": 2000, "icono": "🏆", "titulo": "ESTATUA DE ORO", "texto": "Tu estatua de oro" },
-    { "accion": "leon", "desdeMonedas": 10000, "icono": "🦁", "titulo": "LEÓN GIGANTE", "texto": "¡Mandas aquí!" }
+    { "accion": "helicoptero", "desdeMonedas": 500, "icono": "🚁", "titulo": "HELICÓPTERO", "texto": "Llega volando" },
+    { "accion": "caravana", "desdeMonedas": 1000, "icono": "🎊", "titulo": "CARAVANA VIP", "texto": "Pasan todos", "minutos": 1 },
+    { "accion": "estatua", "desdeMonedas": 2000, "icono": "🏆", "titulo": "JEFE MAYOR", "texto": "Tú decides", "minutos": 2 },
+    { "accion": "alcalde", "desdeMonedas": 5000, "icono": "👑", "titulo": "ALCALDE", "texto": "Mandas 3 min", "minutos": 3 },
+    { "accion": "leon", "desdeMonedas": 10000, "icono": "🦁", "titulo": "REY DEL LEÓN", "texto": "Mandas 5 min", "minutos": 5 }
   ],
-
   "palabrasBloqueadas": ["puta", "puto", "mierda", "verga", "pendejo", "pendeja", "maricon", "marica", "cabron", "cabrona", "concha tu madre", "conchatumadre", "ctm", "csm", "hdp", "hijo de puta", "zorra", "perra", "culo", "pene", "vagina", "porno", "sexo", "nazi", "hitler", "violar", "suicidio", "suicidarme", "matarme", "negro de mierda", "stripper", "estriper", "onlyfans"]
 }

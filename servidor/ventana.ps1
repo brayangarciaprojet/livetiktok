@@ -1,0 +1,37 @@
+# Agranda la ventana del juego a la medida real del live (720x1280), aunque no entre en la pantalla.
+# Solo toca la ventana que se llama "Migraciones LIVE". No cambia nada mas en la PC.
+param([int]$Ancho = 720, [string]$Titulo = 'Migraciones LIVE', [int]$Espera = 60)
+Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class Ventana {
+  public struct Caja { public int Izq, Arr, Der, Aba; }
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowW(string clase, string titulo);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowExW(IntPtr padre, IntPtr despues, string clase, string titulo);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr v, out Caja c);
+  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr v, IntPtr z, int x, int y, int ancho, int alto, uint modo);
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+}
+'@
+[void][Ventana]::SetProcessDPIAware()
+$Alto = [int]($Ancho * 16 / 9)
+$clase = 'Chrome_WidgetWin_1'
+$fin = (Get-Date).AddSeconds($Espera)
+$v = [IntPtr]::Zero
+while ($v -eq [IntPtr]::Zero -and (Get-Date) -lt $fin) { Start-Sleep -Milliseconds 400; $v = [Ventana]::FindWindowW($clase, $Titulo) }
+if ($v -eq [IntPtr]::Zero) { Write-Output 'No se encontro la ventana del juego'; exit 1 }
+Start-Sleep -Seconds 2
+for ($i = 0; $i -lt 4; $i++) {
+  $todo = New-Object Ventana+Caja; $pagina = New-Object Ventana+Caja
+  $p = [Ventana]::FindWindowExW($v, [IntPtr]::Zero, 'Chrome_RenderWidgetHostHWND', [NullString]::Value)
+  [void][Ventana]::GetWindowRect($v, [ref]$todo)
+  $dx = 16; $dy = 40
+  if ($p -ne [IntPtr]::Zero -and [Ventana]::GetWindowRect($p, [ref]$pagina)) {
+    $dx = ($todo.Der - $todo.Izq) - ($pagina.Der - $pagina.Izq); $dy = ($todo.Aba - $todo.Arr) - ($pagina.Aba - $pagina.Arr)
+    if (($pagina.Der - $pagina.Izq) -eq $Ancho -and ($pagina.Aba - $pagina.Arr) -eq $Alto) { break }
+  }
+  # 0x0414: no cambia el orden, no la activa y no le pregunta al navegador si acepta (si no, la recorta al alto de la pantalla)
+  [void][Ventana]::SetWindowPos($v, [IntPtr]::Zero, 0, 0, $Ancho + $dx, $Alto + $dy, 0x0414)
+  Start-Sleep -Milliseconds 900
+}
+[void][Ventana]::GetWindowRect($v, [ref]$todo)
+Write-Output ("ventana {0}x{1} pagina {2}x{3}" -f ($todo.Der - $todo.Izq), ($todo.Aba - $todo.Arr), ($pagina.Der - $pagina.Izq), ($pagina.Aba - $pagina.Arr))

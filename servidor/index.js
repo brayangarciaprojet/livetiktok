@@ -8,6 +8,7 @@ import { WebSocketServer } from 'ws';
 import { ConexionTikTok } from './tiktok.js';
 import { Elegidor } from './ia.js';
 import { Voces, leerClave, frasesPagadas } from './voz.js';
+import { Leyendas } from './leyendas.js';
 
 const RAIZ = fileURLToPath(new URL('../', import.meta.url));
 const DATOS = path.join(RAIZ, 'datos');
@@ -35,16 +36,21 @@ async function archivo(res, base, relativa) {
   } catch { res.writeHead(404).end('No existe'); }
 }
 
+// null si la dirección no es de TikTok; si TikTok no responde bien, lanza un error
+async function bajarFoto(direccion) {
+  const u = URL.canParse(direccion) ? new URL(direccion) : null;
+  if (u?.protocol !== 'https:' || !HOST_FOTO.test(u.hostname)) return null;
+  const r = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(8000) }), tipo = r.headers.get('content-type') || '';
+  if (!r.ok || !tipo.startsWith('image/') || Number(r.headers.get('content-length')) > 3e6) throw new Error('foto no disponible');
+  return { tipo, datos: Buffer.from(await r.arrayBuffer()) };
+}
 async function foto(res, direccion) {
   try {
-    const u = new URL(direccion);
-    if (u.protocol !== 'https:' || !HOST_FOTO.test(u.hostname)) return res.writeHead(400).end();
-    const r = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(8000) });
-    const tipo = r.headers.get('content-type') || '';
-    if (!r.ok || !tipo.startsWith('image/') || Number(r.headers.get('content-length')) > 3e6) return res.writeHead(502).end();
-    res.writeHead(200, { 'content-type': tipo, 'cache-control': 'max-age=3600' }).end(Buffer.from(await r.arrayBuffer()));
+    const f = await bajarFoto(direccion); if (!f) return res.writeHead(400).end();
+    res.writeHead(200, { 'content-type': f.tipo, 'cache-control': 'max-age=3600' }).end(f.datos);
   } catch { res.writeHead(502).end(); }
 }
+const leyendas = new Leyendas(DATOS, config.leyendaDesde || 2000, bajarFoto);
 
 async function voz(res, rol, texto) {
   if (!texto || texto.length > 240) return res.writeHead(400).end();
@@ -70,6 +76,7 @@ const servidor = http.createServer((req, res) => {
     return sonidos.atender(req, suyo[1], u.searchParams).then(() => { emitir({ tipo: 'sonidos' }); res.writeHead(204).end(); }, e => res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8', connection: 'close' }).end(e.message));
   }
   if (p.startsWith('/sonidos/')) return archivo(res, sonidos.carpeta, p.slice(9));
+  if (p.startsWith('/leyendas/')) return archivo(res, leyendas.fotos, p.slice(10));
   if (p.startsWith('/three/')) return archivo(res, path.join(RAIZ, 'node_modules/three/'), p.slice(7));
   archivo(res, path.join(RAIZ, 'public/'), p === '/' ? 'index.html' : p === '/panel' ? 'panel.html' : p);
 });
@@ -77,10 +84,12 @@ const servidor = http.createServer((req, res) => {
 const origenLocal = o => !o || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
 const wss = new WebSocketServer({ server: servidor, path: '/ws', maxPayload: 64 * 1024, verifyClient: ({ origin }) => origenLocal(origin) });
 const emitir = m => { const t = JSON.stringify(m); for (const c of wss.clients) if (c.readyState === 1) c.send(t); };
-const tiktok = new ConexionTikTok(emitir, config.claveEuler);
+const verLeyendas = () => ({ tipo: 'leyendas', lista: leyendas.lista() });
+const anotar = (m, prueba) => leyendas.anotar(m.usuario || {}, (+m.monedas || 0) * Math.max(1, +m.cantidad || 1), prueba).then(cambio => cambio && emitir(verLeyendas()), e => console.error('[Leyendas]', e.message));
+const tiktok = new ConexionTikTok(m => { emitir(m); if (m.tipo === 'regalo') anotar(m); }, config.claveEuler);
 
 wss.on('connection', c => {
-  c.send(JSON.stringify(tiktok.estado)); c.send(JSON.stringify({ tipo: 'ia', activa: ia.activa }));
+  c.send(JSON.stringify(tiktok.estado)); c.send(JSON.stringify({ tipo: 'ia', activa: ia.activa })); c.send(JSON.stringify(verLeyendas()));
   c.on('error', () => {});
   c.on('message', datos => {
     let m; try { m = JSON.parse(datos); } catch { return; }
@@ -94,7 +103,10 @@ wss.on('connection', c => {
       const mensajes = m.mensajes.slice(0, 15).filter(x => typeof x?.id === 'string' && typeof x.texto === 'string').map(x => ({ id: x.id, texto: x.texto.slice(0, 120) }));
       ia.elegir(mensajes).then(elegidas => c.readyState === 1 && c.send(JSON.stringify({ tipo: 'elegidas', elegidas })));
     }
-    else if (['chat', 'regalo', 'seguidor', 'like', 'orden', 'situacion'].includes(m.tipo)) emitir(m); // panel de prueba y órdenes
+    else if (m.tipo === 'borrarLeyendas') { leyendas.borrar(); emitir(verLeyendas()); }
+    else if (['chat', 'regalo', 'seguidor', 'compartir', 'like', 'orden', 'situacion'].includes(m.tipo)) { // panel de prueba y órdenes
+      emitir(m); if (m.tipo === 'regalo') anotar(m, true); if (m.tipo === 'orden' && m.nombre === 'reiniciar') { leyendas.olvidarPruebas(); emitir(verLeyendas()); }
+    }
   });
 });
 

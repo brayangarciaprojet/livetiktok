@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { elegirFinal, probabilidad, FINALES, Fila, filtrarMensaje, nombreSeguro, reglaRegalo, fraseVeredicto, siempreAprueba, temaDe } from '../public/js/logica.js';
+import { elegirFinal, leerRegalo, nombreHablado, ordenDe, probabilidad, FINALES, Fila, filtrarMensaje, nombreSeguro, reglaRegalo, fraseVeredicto, siempreAprueba, temaDe } from '../public/js/logica.js';
 import { esMujer, generoDe } from '../public/js/nombres.js';
 import { golpes, recorte, tempo } from '../public/js/ritmo.js';
 import { ContadorRachas, normalizarUsuario, textoChat, cuantosLikes, datosRegalo } from '../servidor/tiktok.js';
@@ -41,8 +41,8 @@ test('el filtro bloquea insultos, teléfonos y enlaces', () => {
 });
 test('cada regalo cae en su acción', () => {
   const a = m => { const r = reglaRegalo(m, config.regalos); return r.accion + (r.puestos || ''); };
-  assert.deepEqual([1, 9, 10, 49, 50, 199, 200, 999, 1000, 1999, 2000, 9999, 10000, 29999].map(a),
-    ['adelantar1', 'adelantar1', 'primero', 'primero', 'destruir', 'destruir', 'ayudante', 'ayudante', 'caravana', 'caravana', 'estatua', 'estatua', 'leon', 'leon']);
+  assert.deepEqual([1, 9, 10, 49, 50, 99, 100, 199, 200, 499, 500, 999, 1000, 1999, 2000, 4999, 5000, 9999, 10000, 29999].map(a),
+    ['adelantar1', 'adelantar1', 'primero', 'primero', 'destruir', 'destruir', 'vip', 'vip', 'ayudante', 'ayudante', 'helicoptero', 'helicoptero', 'caravana', 'caravana', 'estatua', 'estatua', 'alcalde', 'alcalde', 'leon', 'leon']);
   assert.equal(reglaRegalo(7, [...config.regalos, { accion: 'especial', desdeMonedas: 99, nombres: ['Llamada de amor', 'Love Call'] }], 'love call').accion, 'especial');
   assert.equal(elegirFinal('quiero ser presidente', frases, 0.1), 'banos');
   for (let r = 0; r < 1; r += 0.01) for (const m of ['hola', 'vengo por mi ex']) assert.ok(FINALES.includes(elegirFinal(m, frases, r)));
@@ -92,8 +92,23 @@ test('cada tema tiene su reacción y hay frases para cada momento', () => {
   const animos = readFileSync(new URL('../public/js/jefe.js', import.meta.url), 'utf8');
   for (const t of frases.porTema) { const [animo, emoji] = t.reaccion.split(' '); assert.ok(emoji && new RegExp(`\\b${animo}: `).test(animos), t.reaccion); }
   for (const g of ['risa', 'horaFeliz', 'modoFuria', 'furiaPasa', 'baile', 'oficios', 'pideLikes', 'salvar', 'salvado', 'noSalvado', 'barreraLibre', 'ayudanteSi', 'ayudanteNo', 'ayudanteLikes', 'ayudanteRelleno', 'ayudanteLlama', 'ayudanteSalvar']) assert.ok(frases[g].length, g);
-  assert.ok(config.premiosPorLikes.every(p => ['baile', 'lluvia', 'libres', 'feliz'].includes(p)));
-  assert.ok(config.premiosPorLikes.every((p, i) => (p === 'baile') === (i % 2 === 1)) && config.likesPorPremio === 250); // baile cada 500
+  assert.ok(config.premiosPorLikes.every(p => ['baile', 'lluvia', 'libres', 'feliz', 'fuegos'].includes(p)));
+  assert.ok(config.likesPorPremio === 250 && config.premiosPorLikes[1] === 'baile'); // el primer baile, a los 500
+});
+
+test('entiende las órdenes de quien manda, aunque las escriba a su manera', () => {
+  const casos = { 'LLUVIA': 'lluvia', 'síiii': 'si', 'nooo': 'no', 'que bailen todos': 'baile', 'Meteorito ya': 'meteorito', 'pasen': 'pasen', 'ruge': 'ruge' };
+  for (const [t, o] of Object.entries(casos)) assert.equal(ordenDe(t), o, t);
+  for (const t of ['vengo a comer una hamburguesa con todos', 'hola', 'quiero ver a mi abuelita']) assert.equal(ordenDe(t), '', t); // esto es un motivo, no una orden
+});
+test('los regalos se leen con nombres que se pueden pronunciar', () => {
+  assert.equal(nombreHablado('user8372738'), ''); assert.equal(nombreHablado('MateoGamer_07'), 'Mateo Gamer');
+  for (const [n, r, c] of [['Ana', 'Rose', 5], ['Luis', 'Lion', 1], ['💀', 'Rose', 1]]) { const t = leerRegalo(n, r, c); assert.ok(t.length > 8 && t.length < 240 && !/undefined|null/.test(t), t); }
+  assert.match(leerRegalo('Ana', 'Rose', 5), /Ana.*5 rosas/); assert.match(leerRegalo('Luis', 'Helicopter', 1), /helicóptero/);
+});
+test('hay voces para cada privilegio, el inicio y el final', () => {
+  for (const g of ['vip', 'helicoptero', 'protagonista', 'jefeMayor', 'jefeMayorPregunta', 'jefeMayorSi', 'jefeMayorNo', 'jefeMayorPiensa', 'alcalde', 'ordenAlcalde', 'rey', 'ordenRey', 'poderFin', 'leyenda', 'metaBaile', 'metaPremio', 'vecino', 'bus', 'inicioEspera', 'inicio', 'finalAviso', 'finalUltimo', 'finalAdios', 'pipoVip', 'pipoHelicoptero', 'pipoJefeMayor', 'pipoAlcalde', 'pipoRey', 'pipoVecino', 'pipoBus', 'pipoInicio', 'pipoFinal', 'pipoCompartir']) assert.ok(frases[g]?.length, g);
+  for (const a of ['caravana', 'estatua', 'alcalde', 'leon']) assert.ok(config.regalos.find(r => r.accion === a).minutos > 0, a);
 });
 
 test('solo se graba lo que alguien dice', () => {

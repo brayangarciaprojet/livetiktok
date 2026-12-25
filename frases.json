@@ -1,572 +1,2900 @@
 {
-  "aprobado": ["Está bien, pasa. Pero no toques nada en mi frontera.", "Eso no me lo esperaba. ¡Visa aprobada!", "Ese motivo de viaje me gusta. ¡Levanten la barrera!", "Es la mejor respuesta que escuché hoy en ventanilla.", "No entendí nada, pero suena bien. Pasa.", "Pasa rápido, antes de que me arrepienta del sello.", "Con esa explicación, imposible negarte la visa.", "Papeles raros, pero legales. Adelante."],
-  "rechazado": ["Con eso no se cruza una frontera. Fuera.", "Tu pasaporte dice que no. Y yo también.", "Ese motivo de viaje no lo cree ni tu abuelita.", "Lo leí dos veces. Visa negada.", "Falta el formulario veintisiete. Qué pena.", "Buen intento. Pésimo pasaporte.", "¿Eso es un motivo de viaje? Eso es un suspiro.", "Mi sello rojo tenía ganas de trabajar."],
-  "porTema": [
-    {
-      "palabras": ["muerto", "muerta", "murio", "fallecio", "fallecida", "difunto", "cementerio", "luto"],
-      "reaccion": "triste 🕊️",
-      "aprobado": ["Pasa, y quédate el tiempo que necesites.", "Hoy la barrera se abre sola. Adelante."],
-      "rechazado": [],
-      "prioridad": 2,
-      "siempreAprueba": true
-    },
-    {
-      "palabras": ["cancer", "hospital", "enfermo", "enferma", "operacion", "operar", "curarme", "medicina", "quimioterapia"],
-      "reaccion": "triste 🙏",
-      "aprobado": ["Eso va primero que todo. Pasa, y mucha fuerza.", "Abran rápido, que esto sí es importante."],
-      "rechazado": [],
-      "prioridad": 2,
-      "siempreAprueba": true
-    },
-    {
-      "palabras": ["irme", "salir", "marcharme", "volver", "regresar"],
-      "reaccion": "sorpresa 🚪",
-      "aprobado": ["¿Vienes para irte? Perfecto, ya vas por la mitad.", "Entra, da la vuelta y cuéntame qué tal.", "Rápido para llegar y rápido para irte. Respeto."],
-      "rechazado": ["¿Vienes a irte? Entonces ya terminaste.", "Te ahorro el viaje: la salida está detrás de ti.", "Qué eficiente. Ni entraste y ya te fuiste."]
-    },
-    {
-      "palabras": ["nada", "aburrido", "aburrida", "aburrimiento"],
-      "reaccion": "aburrido 🥱",
-      "aprobado": ["Honesto y sin planes. Me caes bien, pasa.", "Nada es justo lo que hacemos aquí. Adelante.", "Al fin alguien sincero en esta fila."],
-      "rechazado": ["Para no hacer nada ya estoy yo.", "Vienes a nada, pues te llevas nada.", "Hiciste toda la fila para eso. Aplausos."]
-    },
-    {
-      "palabras": ["hola", "saludos", "saludar", "buenas", "saludo", "holi"],
-      "reaccion": "feliz 👋",
-      "aprobado": ["Qué educado. Por saludar, pasas.", "Hola, hola. Ya puedes entrar.", "Me saludaste. Mi propia familia no lo hace."],
-      "rechazado": ["Hola y adiós. Qué rápido fue.", "Saludar está bien, pero falta el motivo.", "Hola. Listo, ya conversamos."]
-    },
-    {
-      "palabras": ["porfa", "favor", "ruego", "suplico", "porfis", "porfavor"],
-      "reaccion": "duda 🥺",
-      "aprobado": ["Con esa carita no puedo decir que no.", "Pediste por favor. Nadie lo hace. Pasa.", "Bueno, pero no le cuentes a nadie."],
-      "rechazado": ["Rogar no viene en el reglamento.", "Qué bonito ruegas. Sigue practicando.", "Dilo de rodillas. No, mejor ni así."]
-    },
-    {
-      "palabras": ["navidad", "papanoel", "santa", "regalos", "nochebuena", "arbolito", "villancicos"],
-      "reaccion": "feliz 🎅",
-      "aprobado": ["¡Feliz Navidad! Guárdame un regalo a mí.", "Pasa, que se enfría el pavo.", "Los duendes ya avisaron. Pasa."],
-      "rechazado": ["Este año te toca carbón.", "Papá Noel me pasó la lista. No estás.", "Este año fuiste malo. Tengo capturas."]
-    },
-    {
-      "palabras": ["regalo", "sorpresa", "obsequio"],
-      "reaccion": "sorpresa 🎁",
-      "aprobado": ["¿Un regalo? ¿Para mí? ¡Abran esa barrera!", "Con regalo se entra por la puerta grande.", "Ponlo en mi escritorio y no hagas preguntas."],
-      "rechazado": ["Lo sacudí y suena a caja vacía.", "Ese regalo lo compraste para ti. Te vi.", "Trae la etiqueta del precio. Dos soles."]
-    },
-    {
-      "palabras": ["cumpleanos", "cumple", "torta", "pastel", "piñata", "fiesta", "celebrar", "bailar", "baile", "discoteca"],
-      "reaccion": "feliz 🎂",
-      "aprobado": ["¿Hay torta? Entonces hay permiso.", "Fiesta aprobada. Yo llevo el suéter.", "Pasa a soplar las velas. Sin escupir, por favor."],
-      "rechazado": ["¿Fiesta, y no me invitaste? Mala idea.", "Bajen la música. Aquí se trabaja.", "¿Otra vez cumples? Ya fueron tres este año."]
-    },
-    {
-      "palabras": ["boda", "casarme", "matrimonio", "casamiento", "casar"],
-      "reaccion": "amor 💍",
-      "aprobado": ["¡Qué emoción! Pañuelos listos, adelante.", "Pasa, que ya están tirando el arroz.", "Pasa, que la suegra ya preguntó dos veces."],
-      "rechazado": ["Falta un detalle: ¿con quién te casas?", "Piénsalo bien. Te estoy haciendo un favor.", "Dijo que no. Me pidió que te avisara."],
-      "final": "cerdo"
-    },
-    {
-      "palabras": ["ex", "exnovio", "exnovia"],
-      "reaccion": "asco 💔",
-      "aprobado": ["Pasa, pero no le contestes los mensajes.", "Entra, recupera tus cosas y sal con dignidad.", "Tú sabrás. Yo ya traje las palomitas."],
-      "rechazado": ["¿Por tu ex? Te estoy salvando la vida.", "Tu ex llamó. Dijo que no te conoce.", "Tu ex está feliz. No lo arruines."],
-      "final": "cerdo"
-    },
-    {
-      "palabras": ["novia", "novio", "amor", "enamorado", "enamorada", "crush", "pareja", "esposa", "esposo", "besar", "beso"],
-      "reaccion": "amor 😍",
-      "aprobado": ["El amor pasa gratis. Solo por hoy.", "Corre, que el amor no espera. Yo tampoco.", "Ve, romántico. Pero lávate los dientes."],
-      "rechazado": ["El amor es ciego, pero yo vi tus papeles.", "Si te quisiera, vendría a recogerte.", "Está en línea. Solo que no para ti."],
-      "final": "cerdo"
-    },
-    {
-      "palabras": ["soltero", "soltera", "soltería", "tinder"],
-      "reaccion": "risa 😂",
-      "aprobado": ["Aquí hay mucha gente linda. Suerte, campeón.", "Pasa. Peor sola no te va a ir.", "Pasa. Adentro alguien también está desesperado."],
-      "rechazado": ["Soltero aquí o allá, da lo mismo.", "Con ese motivo ya entiendo todo.", "Con esa foto de perfil lo veo difícil."]
-    },
-    {
-      "palabras": ["mama", "mami", "madre", "mamita"],
-      "reaccion": "amor 🥰",
-      "aprobado": ["A la mamá no se le hace esperar. ¡Corre!", "Pasa, y dile que ya comiste.", "Ve, antes de que te llame por tu nombre completo."],
-      "rechazado": ["Tu mamá llamó. Que laves los platos.", "Ella sabe que estás aquí, ¿verdad?", "Primero ordena tu cuarto."]
-    },
-    {
-      "palabras": ["papa", "papi", "padre", "papito"],
-      "reaccion": "orgulloso 😎",
-      "aprobado": ["Pasa a ver a tu papá. Llévale un abrazo.", "Si fue por cigarros, avísame si lo encuentras.", "Pasa, y pídele plata de una vez."],
-      "rechazado": ["Tu papá dijo que ya vuelve. Espéralo.", "Pregúntale primero a tu mamá.", "Dijo que preguntes cuando esté de buenas. Nunca."]
-    },
-    {
-      "palabras": ["abuela", "abuelo", "abuelita", "abuelito"],
-      "reaccion": "amor 👵",
-      "aprobado": ["La abuela ya sirvió la comida. ¡Corre!", "Pasa, y prepárate para comer doble.", "Pasa, que te tejió una chompa horrible."],
-      "rechazado": ["Tu abuela dice que estás muy flaco. Come primero.", "Sin suéter no te dejo ver a tu abuela.", "Está viendo su novela. No la molestes."]
-    },
-    {
-      "palabras": ["familia", "hermano", "hermana", "primo", "prima", "tio", "tia", "sobrino", "sobrina", "hijo", "hija"],
-      "reaccion": "feliz 👪",
-      "aprobado": ["La familia es primero. Saluda de mi parte.", "Pasa, que ya preguntan por ti.", "Pasa. Hoy toca preguntar por tu pareja."],
-      "rechazado": ["Tu familia pidió cinco minutos de paz.", "Me dieron tu foto. Decía: no abrir.", "Están repartiendo la herencia. Tú no figuras."]
-    },
-    {
-      "palabras": ["amigo", "amiga", "amigos", "amigas", "causa", "parcero", "compadre"],
-      "reaccion": "feliz 🤝",
-      "aprobado": ["Los amigos esperan. Adelante.", "Pasa, y diles que me deben dinero.", "Pasa, que sin ti no hay a quién molestar."],
-      "rechazado": ["Tus amigos dijeron que no te conocen.", "Un amigo de verdad vendría a buscarte.", "Hicieron otro grupo sin ti. Perdón."]
-    },
-    {
-      "palabras": ["bebe", "embarazada", "parir", "nacer", "pañales"],
-      "reaccion": "sorpresa 🍼",
-      "aprobado": ["¡Abran paso! Los bebés no hacen fila.", "Pasa, y duerme mientras puedas.", "Pasa. Despídete de dormir."],
-      "rechazado": ["El bebé tiene pasaporte. Tú no.", "Silencio, que recién se durmió.", "Ese bebé tiene más papeles que tú."]
-    },
-    {
-      "palabras": ["perro", "perrito", "perrita", "perra", "cachorro"],
-      "reaccion": "amor 🐶",
-      "aprobado": ["Si vienes por un perro, eres buena gente.", "Pasa. El perro me cae mejor que tú.", "El perro te espera moviendo la cola. Corre."],
-      "rechazado": ["El perro sí pasa. Tú no.", "Le pregunté al perro y ladró que no.", "El perro olió tus mentiras."],
-      "final": "animal"
-    },
-    {
-      "palabras": ["gato", "gatito", "gatita", "gatos", "michi"],
-      "reaccion": "duda 🐱",
-      "aprobado": ["El michi manda. Yo solo obedezco. Pasa.", "Entra despacio. Está durmiendo en mi silla.", "Avisa que llegas. Aunque te va a ignorar."],
-      "rechazado": ["El gato te miró y se dio la vuelta.", "El michi revisó tus papeles y los tiró de la mesa.", "Tiene siete vidas y no quiere pasarlas contigo."],
-      "final": "animal"
-    },
-    {
-      "palabras": ["animales", "animal", "animalitos", "mascota", "mascotas", "zoologico", "veterinaria", "veterinario", "granja", "caballo", "vaca"],
-      "reaccion": "feliz 🐾",
-      "aprobado": ["Quien ayuda a los animales, pasa siempre.", "Los animalitos te esperan. ¡Rápido!", "Pasa, y sepárame al más bravo."],
-      "rechazado": ["Los animales votaron. Perdiste.", "Hoy el animal eres tú.", "El burro ya está completo."],
-      "final": "animal"
-    },
-    {
-      "palabras": ["pizza"],
-      "reaccion": "amor 🍕",
-      "aprobado": ["¿Con piña o sin piña? Mejor no me digas. Pasa.", "Pasa, y me guardas la última porción.", "Pasa. Si sobra, no sobra: es mía."],
-      "rechazado": ["La pizza llegó. Tú no.", "Dijiste con piña. Lo escuché clarito.", "Llegaste tarde. Solo queda el cartón."]
-    },
-    {
-      "palabras": ["taco", "tacos", "burrito", "burritos", "nachos", "mexicana"],
-      "reaccion": "amor 🌮",
-      "aprobado": ["¡Con todo y mucho picante! Pasa.", "Recién hechos. Anda, corre.", "Pasa. Tu estómago firmará la denuncia."],
-      "rechazado": ["Se acabó la salsa. Se acabó tu permiso.", "Los tacos eran para mí."]
-    },
-    {
-      "palabras": ["pollo", "pollito", "polleria", "brasa", "alitas", "nuggets"],
-      "reaccion": "amor 🍗",
-      "aprobado": ["¿Con papas y ensalada? Me convenciste.", "Pasa. La pechuga es mía.", "Pasa, y no olvides las cremas."],
-      "rechazado": ["El pollo cruzó la calle. Tú no.", "Se acabaron las papas. Hoy nadie sonríe.", "Ese pollo tenía más futuro que tú."],
-      "final": "animal"
-    },
-    {
-      "palabras": ["hamburguesa", "hamburguesas", "hotdog", "papitas", "salchipapa", "salchipapas", "papas"],
-      "reaccion": "amor 🍔",
-      "aprobado": ["Doble queso y doble permiso. ¡Pasa!", "Ese antojo es sagrado. Adelante.", "Pasa, que el colesterol no se sube solo."],
-      "rechazado": ["La dieta empieza hoy. De nada.", "Te faltó pedir una para el jefe.", "Pediste agua con hielo. Te conozco."]
-    },
-    {
-      "palabras": ["leche", "pan", "huevos", "mercado", "supermercado"],
-      "reaccion": "duda 🛒",
-      "aprobado": ["Pasa, y trae el vuelto completo.", "Ve rápido, que cierran.", "Pasa, pero esta vez sí regresa."],
-      "rechazado": ["El último que fue por leche no volvió.", "Fuiste por leche y no trajiste nada.", "Llevas veinte años yendo por leche."]
-    },
-    {
-      "palabras": ["cafe"],
-      "reaccion": "amor ☕",
-      "aprobado": ["¿Café? Trae dos y somos amigos.", "Al fin alguien que me entiende.", "Pasa. Antes del café no soy persona."],
-      "rechazado": ["Primero tomo yo. Después hablamos.", "Aquí el único café es mío.", "Descafeinado, como tu motivo."]
-    },
-    {
-      "palabras": ["cerveza", "chela", "pisco", "tequila", "vino", "ron", "borracho", "emborracharme", "tomar", "beber"],
-      "reaccion": "duda 🍺",
-      "aprobado": ["Una limonada y te portas bien. Pasa.", "Pasa, pero el auto se queda aquí.", "Una sola, dijo. Pasa, mentiroso."],
-      "rechazado": ["Sopla aquí. Ajá. Lo que pensaba.", "Hoy no manejas ni tu vida.", "La última vez terminaste cantando en mi techo."]
-    },
-    {
-      "palabras": ["helado", "chocolate", "dulce", "dulces", "postre", "galletas", "caramelos"],
-      "reaccion": "amor 🍦",
-      "aprobado": ["Pasa. La vida ya es bastante amarga.", "Dos bolas de vainilla para el jefe.", "Pasa antes de que se derrita."],
-      "rechazado": ["Se te derritió el permiso.", "Sin postre por mentir.", "Lo quería yo. Conflicto de intereses."]
-    },
-    {
-      "palabras": ["ceviche", "arroz", "chaufa", "anticuchos", "lomo", "sushi", "sopa"],
-      "reaccion": "amor 😋",
-      "aprobado": ["Me abriste el apetito. ¡Pasa!", "Ese plato merece alfombra roja.", "Pasa. Con ají, como valiente."],
-      "rechazado": ["Le falta limón a tu historia.", "Se enfrió. Igual que tus chances.", "Son más de las cinco. Ya no se come eso."]
-    },
-    {
-      "palabras": ["comida", "comer", "hambre", "almorzar", "almuerzo", "cenar", "desayunar", "cocinar", "restaurante"],
-      "reaccion": "amor 😋",
-      "aprobado": ["Con hambre no se discute. Pasa.", "Pasa, pero tráeme un plato a mí también.", "Tu barriga habló más fuerte que tú. Pasa."],
-      "rechazado": ["La cocina ya cerró.", "Todavía no es hora de comer.", "Hueles a que ya comiste."],
-      "prioridad": -0.5
-    },
-    {
-      "palabras": ["dinero", "plata", "billetes", "rico", "millonario", "millonaria", "soles", "dolares", "pobre"],
-      "reaccion": "sorpresa 🤑",
-      "aprobado": ["Si encuentras dinero, avísame primero.", "Pasa. Y acuérdate de los amigos.", "Pasa. Y si preguntan, somos socios."],
-      "rechazado": ["Si hubiera dinero, yo no estaría aquí parado.", "Rico en imaginación ya eres.", "Mi billetera también está de adorno."],
-      "final": "banos"
-    },
-    {
-      "palabras": ["robar", "ladron", "asaltar", "robo", "banco", "atraco"],
-      "reaccion": "enojado 🚨",
-      "aprobado": ["¿Lo dices tan tranquilo? Pasa, honesto.", "Se acabó lo que había que robar. Entra igual.", "Por tu honestidad, te doy cinco minutos."],
-      "rechazado": ["Gracias por confesar. Me ahorras trabajo.", "Ladrón, pero muy mal mentiroso.", "Sonríe. Sales en doce cámaras."],
-      "final": "carcel"
-    },
-    {
-      "palabras": ["prestame", "prestado", "deuda", "deudas", "debo", "cobrar", "pagar"],
-      "reaccion": "enojado 💸",
-      "aprobado": ["Si vienes a pagar, alfombra roja.", "Pasa, y cóbrale también lo mío.", "Pasa. El banco te extraña muchísimo."],
-      "rechazado": ["Aquí nadie te debe nada.", "Deudas ya tengo, muchas gracias.", "Me debes a mí desde marzo."]
-    },
-    {
-      "palabras": ["trabajar", "trabajo", "chamba", "empleo", "chambear", "laburo", "laburar", "camello"],
-      "reaccion": "risa 😂",
-      "aprobado": ["Alguien que quiere trabajar. ¡Milagro!", "Empiezas el lunes. Lunes de verdad.", "Pasa. Mañana ya vas a querer renunciar."],
-      "rechazado": ["Tengo una escoba con tu nombre.", "Revisé tu currículum. Me reí mucho.", "Pediste vacaciones antes de empezar."],
-      "final": "banos"
-    },
-    {
-      "palabras": ["negocio", "empresa", "vender", "ventas", "emprender", "emprendedor", "tienda"],
-      "reaccion": "duda 💼",
-      "aprobado": ["Un emprendedor. Me das el diez por ciento y pasas.", "Pasa, y hazme descuento.", "Pasa, futuro millonario. Acuérdate de mí."],
-      "rechazado": ["Otro que vende humo.", "Tu negocio es buenísimo. Para otro lado.", "Eso no es negocio, es una pirámide."]
-    },
-    {
-      "palabras": ["comprar", "compras", "zapatos", "zapatillas", "ropa", "celular", "iphone", "shopping"],
-      "reaccion": "orgulloso 🛍️",
-      "aprobado": ["Pasa. Tu tarjeta ya está llorando.", "Gasta con cuidado. Mentira, gasta todo.", "Pasa, pero escóndelo antes de llegar a casa."],
-      "rechazado": ["Me llamó tu tarjeta. Pide descanso.", "Solo mirabas, ¿verdad? Siempre solo miran.", "Tu saldo se rió antes que yo."],
-      "prioridad": -1
-    },
-    {
-      "palabras": ["auto", "autos", "carro", "carros", "coche", "moto", "camioneta", "ferrari"],
-      "reaccion": "orgulloso 🏎️",
-      "aprobado": ["Bonito motor. Pasa haciendo ruido.", "Buen auto. Lástima el conductor. Adelante.", "Pasa, y ponle gasolina de una vez."],
-      "rechazado": ["Ese auto pasa. Tú caminas.", "Tiene una llanta baja y cero permiso.", "Ese carro lo empujaste hasta aquí."],
-      "final": "guante"
-    },
-    {
-      "palabras": ["estudiar", "escuela", "colegio", "universidad", "clases", "tarea", "examen", "aprender"],
-      "reaccion": "orgulloso 📚",
-      "aprobado": ["Un estudiante. Especie protegida, pasa.", "Pasa, que ya sonó el timbre.", "Pasa. Uno de los dos tiene que salir listo."],
-      "rechazado": ["Examen sorpresa: reprobado.", "El perro se comió tu permiso, ¿no?", "Estudias la noche anterior. Ya sé cómo es."]
-    },
-    {
-      "palabras": ["profesor", "profesora", "maestro", "maestra", "enseñar"],
-      "reaccion": "sorpresa ✏️",
-      "aprobado": ["Profe, pase usted. Me porto bien.", "Adelante, pero sin dejar tarea.", "Pase. Yo era el del fondo."],
-      "rechazado": ["Levanta la mano antes de hablar.", "Hoy el que pone la nota soy yo.", "Hoy no hay clases. Celebremos."]
-    },
-    {
-      "palabras": ["doctor", "doctora", "medico", "medica", "enfermera", "enfermero", "dentista"],
-      "reaccion": "orgulloso 🩺",
-      "aprobado": ["¡Abran paso, llegó la ciencia!", "Pase, doctor. Me duele aquí, mire.", "Pase. Y dígame que lo mío no es grave."],
-      "rechazado": ["Esa letra no la entiende nadie.", "Te receto esperar ocho horas.", "Lo busqué en internet y dice que no."]
-    },
-    {
-      "palabras": ["abogado", "abogada", "ingeniero", "ingeniera", "arquitecto", "programador", "programadora", "contador"],
-      "reaccion": "orgulloso 👔",
-      "aprobado": ["Alguien con título. Qué miedo. Pasa.", "Pasa, y después me arreglas la impresora.", "Pasa, antes de que me demandes."],
-      "rechazado": ["Tu título está en trámite, igual que tu entrada.", "Objeción denegada.", "Todo lo que digas será usado para reírme."]
-    },
-    {
-      "palabras": ["policia", "911", "militar", "soldado", "bombero", "agente", "seguridad", "detective", "guardia"],
-      "reaccion": "orgulloso 👮",
-      "aprobado": ["Colega, pase usted.", "¿Uniforme? Me gusta la disciplina. Pasa.", "Pase, oficial. Eso ya estaba así."],
-      "rechazado": ["La autoridad aquí soy yo.", "Tu placa es de cereal. La reconozco.", "Muy bonito el disfraz. ¿Dónde lo alquilas?"]
-    },
-    {
-      "palabras": ["espia", "mision", "secreto", "secreta", "agenciasecreta", "infiltrado"],
-      "reaccion": "duda 🕵️",
-      "aprobado": ["No vi nada. No sé nada. Pasa.", "Misión aprobada. Este mensaje explotará.", "Nunca estuviste aquí. Guiño, guiño."],
-      "rechazado": ["Un espía no avisa que es espía.", "Tu bigote falso se está cayendo.", "Shhh. Te descubrió hasta el semáforo."]
-    },
-    {
-      "palabras": ["presidente", "presidenta", "alcalde", "gobernar", "congreso", "ministro", "politico"],
-      "reaccion": "risa 😂",
-      "aprobado": ["Ya me prometiste algo. Buen comienzo, pasa.", "Pasa, y arregla los baches.", "Pasa. Prometer ya sabes."],
-      "rechazado": ["Aquí el único que manda soy yo.", "Lo máximo que gobiernas es tu cuarto.", "Primero gana las elecciones de tu casa."],
-      "final": "banos"
-    },
-    {
-      "palabras": ["rey", "reina", "princesa", "principe", "corona", "majestad"],
-      "reaccion": "asco 👑",
-      "aprobado": ["Pase usted, majestad. Cuidado con la capa.", "Alfombra roja para la realeza.", "Pase, alteza. El castillo es inflable."],
-      "rechazado": ["Tu corona es de cartón.", "Se acabaron los tronos. Quedan inodoros.", "Tu reino llega hasta tu sofá."],
-      "final": "banos"
-    },
-    {
-      "palabras": ["jefe", "jefa", "tupuesto", "reemplazarte", "despedido", "mandar", "aduanero", "migraciones", "oficial"],
-      "reaccion": "enojado 😤",
-      "aprobado": ["Ambicioso. Pasa, pero te vigilo.", "Mi puesto no. Pero entra, mira y aprende.", "Pasa. Te dejo el sello y el dolor de espalda."],
-      "rechazado": ["¿Mi puesto? Primero gánate el suéter.", "Aquí solo cabe un jefe, y ocupa bastante.", "Este puesto viene con peinado incluido."],
-      "final": "guante"
-    },
-    {
-      "palabras": ["famoso", "famosa", "artista", "cantante", "cantar", "actor", "actriz", "musica", "reggaeton", "concierto"],
-      "reaccion": "sorpresa 🌟",
-      "aprobado": ["Una estrella en mi ventanilla. Fírmame un autógrafo.", "Pasa, pero no cantes todavía.", "Pasa. Te conocen en tu casa, por lo menos."],
-      "rechazado": ["Tu talento todavía está en trámite.", "Te escuché cantar. Por eso es que no.", "Tu club de fans es tu mamá."]
-    },
-    {
-      "palabras": ["youtuber", "tiktoker", "streamer", "influencer", "seguidores", "viral", "tiktok", "live", "video"],
-      "reaccion": "asco 🤳",
-      "aprobado": ["Me sigues, te sigo y pasas.", "Pasa, y sácame de mi mejor lado.", "Pasa. Dale me gusta a mi suéter."],
-      "rechazado": ["Se te cayó el internet y la fama.", "Sin filtro no te reconozco.", "Tres vistas, y dos son tuyas."]
-    },
-    {
-      "palabras": ["futbol", "futbolista", "jugar", "partido", "gol", "pelota", "messi", "cristiano", "mundial"],
-      "reaccion": "feliz ⚽",
-      "aprobado": ["¡Gol! Pasa celebrando.", "Pasa. El equipo te necesita. Un poquito.", "Pasa. Hoy sí metes una."],
-      "rechazado": ["Tarjeta roja. ¡A las duchas!", "Fuera de lugar, clarísimo.", "El balón pidió cambio de jugador."],
-      "final": "guante"
-    },
-    {
-      "palabras": ["gimnasio", "gym", "entrenar", "musculos", "correr", "deporte", "deportista", "ejercicio", "dieta"],
-      "reaccion": "orgulloso 💪",
-      "aprobado": ["Se nota el esfuerzo. Casi. Pasa.", "Pasa, pero hoy toca pierna.", "Pasa, y no me mires la barriga."],
-      "rechazado": ["Haz veinte flexiones y hablamos.", "El gimnasio lleva un año esperándote.", "Pagaste el año y fuiste un día."],
-      "final": "guante"
-    },
-    {
-      "palabras": ["videojuegos", "fortnite", "freefire", "minecraft", "roblox", "gamer", "play", "consola", "overwatch"],
-      "reaccion": "aburrido 🎮",
-      "aprobado": ["Pasa, jugador. Partida cargada.", "Nivel completado. Siguiente mundo.", "Pasa, pero di que es la última partida."],
-      "rechazado": ["Fin del juego. Inserta otra moneda.", "Te falló el internet. Siempre es el internet.", "Tu mamá desconectó el internet."]
-    },
-    {
-      "palabras": ["vacaciones", "playa", "viajar", "viaje", "pasear", "turista", "conocer", "turismo", "piscina", "sol"],
-      "reaccion": "feliz 🏖️",
-      "aprobado": ["Turista aprobado. No olvides el bloqueador.", "Pasa, y tráeme un llavero.", "Pasa, y mándame una foto. Mejor no."],
-      "rechazado": ["¿Vacaciones? Yo no tengo desde el noventa.", "Pronóstico: nublado para ti.", "Tu jefe acaba de llamar. Que regreses."]
-    },
-    {
-      "palabras": ["hotel", "vivir", "mudarme", "casa", "departamento", "alquilar", "quedarme"],
-      "reaccion": "duda 🏠",
-      "aprobado": ["Bienvenido, vecino. No hagas ruido.", "Pasa. El alquiler se paga el primero.", "Pasa. La ducha caliente es una leyenda."],
-      "rechazado": ["No hay habitaciones ni paciencia.", "Tu maleta es más grande que tu motivo.", "Conozco al casero. No te conviene."]
-    },
-    {
-      "palabras": ["dormir", "sueño", "descansar", "cama", "siesta", "cansado", "cansada"],
-      "reaccion": "aburrido 😴",
-      "aprobado": ["Pasa en silencio, que yo también quiero.", "Siesta aprobada. Te tengo envidia.", "Pasa. Cinco minutitos más."],
-      "rechazado": ["Aquí el único dormido eres tú.", "Despierta. Era un sueño.", "Roncas. Los vecinos ya votaron."]
-    },
-    {
-      "palabras": ["baño", "orinar", "pipi", "popo", "cagar"],
-      "reaccion": "asco 🚽",
-      "aprobado": ["¡Corre, corre, corre! No firmes nada.", "Pasa rápido, por el bien de todos.", "Pasa, que tu cara lo dice todo."],
-      "rechazado": ["Hay baño, pero lo limpias tú.", "Aguanta un poquito. Unas dos horas.", "No hay papel. Decide tú."],
-      "final": "banos"
-    },
-    {
-      "palabras": ["llorar", "triste", "depresion", "tristeza", "deprimido", "deprimida", "mal"],
-      "reaccion": "triste 🫂",
-      "aprobado": ["Ven, pasa. Aquí hoy nadie está solo.", "Adentro hay abrazos y chocolate. Entra."],
-      "rechazado": [],
-      "prioridad": 1,
-      "siempreAprueba": true
-    },
-    {
-      "palabras": ["feliz", "felicidad", "alegria", "reir", "divertirme", "diversion"],
-      "reaccion": "risa 😄",
-      "aprobado": ["Qué buena energía. Contágiame y pasa.", "Por esa sonrisa, barrera arriba.", "Pasa, y regálame un poquito de eso."],
-      "rechazado": ["Demasiada alegría para un lunes.", "Aquí la risa paga impuesto.", "Espera a ver las cuentas."]
-    },
-    {
-      "palabras": ["ayudar", "ayuda", "pobres", "voluntario", "donar", "niños"],
-      "reaccion": "amor 💛",
-      "aprobado": ["Quien ayuda, pasa siempre. Adelante.", "Un corazón noble. Barrera arriba.", "Pasa. El mundo necesita más como tú."],
-      "rechazado": ["Muy bonito el discurso. Falta la foto carnet.", "Ayúdame tú: da media vuelta.", "Empieza ayudándome con esta fila."]
-    },
-    {
-      "palabras": ["dios", "iglesia", "rezar", "misa", "orar", "bendicion"],
-      "reaccion": "feliz 🙏",
-      "aprobado": ["Pasa, y reza un poquito por mí.", "Bendiciones. Barrera arriba."],
-      "rechazado": [],
-      "siempreAprueba": true
-    },
-    {
-      "palabras": ["extraterrestre", "alien", "marte", "luna", "ovni", "nave", "espacio", "planeta"],
-      "reaccion": "sorpresa 👽",
-      "aprobado": ["Bienvenido a la Tierra. Mil disculpas.", "Deja la nave en doble fila y pasa.", "Pasa. Llévame a mí también."],
-      "rechazado": ["Tu visa es de otro planeta.", "Regresa a Marte. Allá hay lugar.", "Aquí ya tenemos suficientes raros."],
-      "final": "guante"
-    },
-    {
-      "palabras": ["fantasma", "zombie", "vampiro", "diablo", "demonio", "bruja", "monstruo", "terror"],
-      "reaccion": "sorpresa 👻",
-      "aprobado": ["Pasa, pasa, no me mires así.", "Con esa cara no necesitas disfraz.", "Pasa. Igual ibas a cruzar la pared."],
-      "rechazado": ["Buu. Te asusté yo primero.", "Aquí no atendemos después de muerto.", "Me asustas más sin maquillaje."],
-      "final": "cerdo"
-    },
-    {
-      "palabras": ["batman", "superman", "spiderman", "goku", "heroe", "superheroe", "naruto", "anime"],
-      "reaccion": "sorpresa 🦸",
-      "aprobado": ["¡El héroe que necesitábamos! Pasa.", "Pasa. La capa va por dentro.", "Pasa, héroe. Salva mi turno."],
-      "rechazado": ["Tu disfraz todavía tiene la etiqueta.", "Vuela entonces. Yo espero.", "Tu superpoder es hacerme perder el tiempo."],
-      "final": "guante"
-    },
-    {
-      "palabras": ["bomba", "guerra", "destruir", "conquistar", "dominar", "invadir", "explotar"],
-      "reaccion": "enojado 💣",
-      "aprobado": ["Conquista lo que quieras, pero antes de las seis.", "Pasa. Las guerras de almohadas son al fondo.", "Pasa. Lo único que explota aquí es mi paciencia."],
-      "rechazado": ["Gracias por avisar. Al cuarto de pensar.", "Dominas el mundo, pero no tu cama.", "Ni conquistas a tu crush."],
-      "final": "carcel"
-    },
-    {
-      "palabras": ["venganza", "vengarme", "pelear", "pelea", "golpear"],
-      "reaccion": "enojado 🥊",
-      "aprobado": ["Respira. Cuenta hasta diez. Ahora pasa.", "Pasa, pero arréglalo bailando.", "Pasa, y véngate siendo feliz."],
-      "rechazado": ["Aquí el único que reparte golpes es mi guante.", "Baja esos puños, campeón.", "La venganza se sirve fría. Tú estás tibio."],
-      "final": "guante"
-    },
-    {
-      "palabras": ["visitar", "ver", "visita", "encontrar", "buscar"],
-      "reaccion": "duda 🤔",
-      "aprobado": ["Visita corta y sin tocar nada. Pasa.", "Ya te están esperando. Adelante.", "Pasa. Lleva pan, que es de mala educación llegar sin nada."],
-      "rechazado": ["Hoy no reciben visitas.", "Toqué la puerta. Fingieron no estar.", "Apagaron la luz cuando te vieron."],
-      "prioridad": -1
-    },
-    {
-      "palabras": ["entrar", "pasar", "cruzar", "quiero", "dejame"],
-      "reaccion": "duda 🤨",
-      "aprobado": ["Corto, claro y directo. Pasa.", "Quieres entrar, y yo quiero irme. Pasa.", "Pasa, que me gustan los de pocas palabras."],
-      "rechazado": ["Eso ya lo sé. Falta el porqué.", "Todos quieren entrar. Esfuérzate.", "Y yo quiero vacaciones. Ya ves."],
-      "prioridad": -2
-    },
-    {
-      "palabras": ["chisme", "chismear", "chismes", "contar", "rumor"],
-      "reaccion": "sorpresa 👀",
-      "aprobado": ["Pasa, y me cuentas todo con detalles.", "El chisme es servicio público. Adelante.", "Pasa, que yo no lo dije, pero lo dije."],
-      "rechazado": ["El chisme eres tú, corazón.", "Ya me lo contaron, y mejor.", "Sin pruebas no hay chisme."]
-    },
-    {
-      "palabras": ["avion", "volar", "piloto", "aeropuerto", "vuelo", "helicoptero"],
-      "reaccion": "sorpresa ✈️",
-      "aprobado": ["Buen viaje. Abróchate el cinturón.", "Pasa, capitán. Sin turbulencia, por favor.", "Última llamada. ¡Corre!"],
-      "rechazado": ["Tu vuelo salió ayer.", "Exceso de equipaje y de imaginación.", "¿Quieres volar? Yo te ayudo."],
-      "final": "guante"
-    },
-    {
-      "palabras": ["peluqueria", "pelo", "cabello", "corte", "peinado", "maquillaje", "uñas", "belleza", "guapo", "guapa", "lindo", "linda"],
-      "reaccion": "risa 💇",
-      "aprobado": ["Pasa, y pregunta quién me peina a mí.", "Más belleza ya sería ilegal. Adelante.", "Pasa, que es una emergencia."],
-      "rechazado": ["Hay cosas que ni el peluquero arregla.", "Mi peinado no acepta competencia.", "Ni con filtro, corazón."]
-    },
-    {
-      "palabras": ["gorro", "gorra", "sombrero", "corbata", "traje", "disfraz", "feo", "fea", "horrible"],
-      "reaccion": "orgulloso 🎩",
-      "aprobado": ["¿Regalo para mi estilo? Pasa, pasa.", "Tienes buen gusto. Se nota que me miraste.", "Pasa, asesor de imagen."],
-      "rechazado": ["¿Mi ropa es fea? Tu entrada también.", "Lo dice alguien vestido así.", "Mi suéter se ofendió."],
-      "final": "cerdo"
-    },
-    {
-      "palabras": ["wifi", "internet", "contraseña", "señal", "datos", "bateria", "cargador", "cargar"],
-      "reaccion": "enojado 📶",
-      "aprobado": ["La clave es: pasa rápido.", "Pasa. Adentro hay dos rayitas.", "Enchufe libre al fondo. Corre."],
-      "rechazado": ["Sin señal, sin batería y sin permiso.", "La clave del wifi es no.", "Reiníciate y vuelve a intentar."]
-    },
-    {
-      "palabras": ["perdido", "perdida", "perdi", "direccion", "mapa", "ubicacion"],
-      "reaccion": "duda 🗺️",
-      "aprobado": ["Yo también estoy perdido. Entra y buscamos.", "Pasa, y gira a la derecha. Creo.", "Todos los caminos llevan aquí. Suerte."],
-      "rechazado": ["Recalculando. Es por el otro lado.", "Lo que perdiste fue la vergüenza.", "El mapa también dijo que no."]
-    },
-    {
-      "palabras": ["loteria", "apostar", "casino", "suerte", "ganar", "premio"],
-      "reaccion": "sorpresa 🎰",
-      "aprobado": ["Si ganas, somos familia.", "Pasa. Hoy es tu día. Más o menos.", "Compra uno para mí también."],
-      "rechazado": ["Tu premio es esta conversación.", "Número ganador: ninguno de los tuyos.", "Se acabó la suerte. Quedan facturas."]
-    },
-    {
-      "palabras": ["pescar", "pescado", "pez", "tiburon", "mar", "barco", "nadar"],
-      "reaccion": "asco 🐟",
-      "aprobado": ["Pasa, marinero. Trae uno grande.", "El mar está tranquilo. Yo no. Pasa.", "Pasa, pero no cuentes que era así de grande."],
-      "rechazado": ["Ese pez te lo inventaste.", "Naufragaste en la puerta.", "El tiburón pidió otro menú."]
-    },
-    {
-      "palabras": ["libro", "libros", "leer", "biblioteca", "poema", "escribir"],
-      "reaccion": "aburrido 📖",
-      "aprobado": ["Alguien que lee. Abran, abran.", "Pasa en silencio, cerebrito.", "Pasa, y cuéntame el final."],
-      "rechazado": ["Tu historia necesita otro final.", "Leí tu motivo. Una estrella.", "El libro no era de colorear."]
-    },
-    {
-      "palabras": ["raton", "cucaracha", "araña", "insecto", "paloma", "mosquito"],
-      "reaccion": "asco 🪳",
-      "aprobado": ["Pasa, valiente. Lleva la chancla.", "Pasa, y saluda a mis compañeros de oficina.", "Adentro hay varias. Son simpáticas."],
-      "rechazado": ["La cucaracha sí tiene permiso.", "Los mosquitos ya cenaron. Suerte.", "Aplastado. Tu permiso, digo."],
-      "final": "animal"
-    }
-  ],
-  "animal": {
-    "oveja": ["¡Que alguien abra el paso! La oveja quiere salir."],
-    "gallina": ["¡Una gallina en plena carretera! Vaya día de trabajo."],
-    "vaca": ["Una vaca sin pasaporte. Lo que me faltaba."],
-    "cerdo": ["Ese cerdito tiene mejor foto que yo."],
-    "general": ["¿Esto cuenta como pasajero con cuatro patas?", "No todos los permisos terminan con un humano."]
+ "aprobado": [
+  "Está bien, pasa. Pero no toques nada en mi frontera.",
+  "Eso no me lo esperaba. ¡Visa aprobada!",
+  "Ese motivo de viaje me gusta. ¡Levanten la barrera!",
+  "Es la mejor respuesta que escuché hoy en ventanilla.",
+  "No entendí nada, pero suena bien. Pasa.",
+  "Pasa rápido, antes de que me arrepienta del sello.",
+  "Con esa explicación, imposible negarte la visa.",
+  "Papeles raros, pero legales. Adelante.",
+  "No sé si eres genio o te falta dormir. Pasa.",
+  "Jamás escuché algo así. ¡Aprobado por original!",
+  "Firmo, sello y me hago el loco. Adelante.",
+  "Si alguien pregunta, yo no te vi. ¡Corre!",
+  "Me convenciste, y eso que no escuché la mitad.",
+  "Tienes cara de buena gente. No me falles."
+ ],
+ "rechazado": [
+  "Con eso no se cruza una frontera. Fuera.",
+  "Tu pasaporte dice que no. Y yo también.",
+  "Ese motivo de viaje no lo cree ni tu abuelita.",
+  "Lo leí dos veces. Visa negada.",
+  "Falta el formulario veintisiete. Qué pena.",
+  "Buen intento. Pésimo pasaporte.",
+  "¿Eso es un motivo de viaje? Eso es un suspiro.",
+  "Mi sello rojo tenía ganas de trabajar.",
+  "Lo consulté con mi sello. Dijo que no.",
+  "Muy interesante. No me interesa.",
+  "Casi me convences. Casi.",
+  "Eso lo vi en una película. Terminaba mal.",
+  "Vuelve cuando tengas una mejor historia.",
+  "Se me acabó la tinta verde. Justo contigo."
+ ],
+ "porTema": [
+  {
+   "palabras": [
+    "muerto",
+    "muerta",
+    "murio",
+    "fallecio",
+    "fallecida",
+    "difunto",
+    "cementerio",
+    "luto"
+   ],
+   "reaccion": "triste 🕊️",
+   "aprobado": [
+    "Pasa, y quédate el tiempo que necesites.",
+    "Hoy la barrera se abre sola. Adelante."
+   ],
+   "rechazado": [],
+   "prioridad": 2,
+   "siempreAprueba": true
   },
-  "graciasRosa": ["¡Gracias por la rosa! Migraciones registra ese avance.", "Una rosa para el jefe. Avanza, avanza.", "¡Una rosa! Nadie me regalaba flores desde mi primera multa.", "¡Qué linda rosa! Avanza, romántico.", "¡Rosa recibida! Esto queda en tu expediente, en la parte buena.", "Me encantan las rosas. No le digan a mi jefe."],
-  "graciasRosa5": ["¡Gracias por la rosa de diez! El avance está registrado.", "Cinco puestos de un salto. Así se hace."],
-  "graciasPrimero": ["¡Abran paso! Este viene directo al frente.", "Regalo de lujo. Primero en la fila.", "¡Atención! Pasajero importante. ¡Todos a un lado!", "¡Al frente! Así se viaja en primera clase.", "¿Hacer cola? Este no sabe qué es eso. ¡Adelante!"],
-  "destruir": ["Adiós a la fila. Qué paz.", "Se acabó la fila. Hoy salgo temprano.", "¡Fila limpia! Alguien tráigame una escoba."],
-  "ayudanteLlega": ["Tenemos ayudante nuevo. ¡Ponte la gorra!", "¡Refuerzos! Bienvenido, colega. No toques mi café."],
-  "ayudanteSi": ["¡Ese me cayó bien, jefe! ¡Otro igualito!", "¡Bienvenido! Las visas de broma están al fondo.", "¡Jefe, hoy está usted muy bueno! ¿Se siente bien?", "Yo también lo dejaba pasar. Bueno, yo dejo pasar a todos.", "¡Sello verde! ¡Me encanta ese sello!", "¡Pasó! ¡Y yo que había apostado que no!", "¿Vio la foto de su pasaporte? ¡Casi lloro, jefe!", "¡Uno más en la ciudad! ¡Que siga la fiesta!"],
-  "ayudanteNo": ["¡Uy! ¡Ese sello rojo dolió hasta acá!", "¡Pobrecito! Bueno, ya. ¡El siguiente!", "Jefe, un día de estos nos cierran la oficina.", "¡Yo le dije que trajera un mejor motivo de viaje!", "¿Y si lo dejamos volver mañana? ¿No? Bueno.", "¡Tranquilo, viajero! ¡Escribe otro motivo y vuelves!", "¡Qué carácter, jefe! Tome agüita.", "Ese ya no vuelve. ¡Ah, mira, ya está en la cola!"],
-  "ayudanteLikes": [
-    "¡Oigan! ¡Tap, tap, tap! ¡Que mi jefe anda de mal humor!",
-    "¡Si llenan la barra, yo bailo! ¡Lo prometo!",
-    "¡Corazones, corazones! ¡Yo como de eso!",
-    "¡Toquen la pantalla, que ya casi hay premio!",
-    "¡A ver quién toca más rápido! ¡Yo voy ganando!",
-    "¡Un corazoncito para el ayudante! ¡Uno solito!"
+  {
+   "palabras": [
+    "cancer",
+    "hospital",
+    "enfermo",
+    "enferma",
+    "operacion",
+    "operar",
+    "curarme",
+    "medicina",
+    "quimioterapia"
+   ],
+   "reaccion": "triste 🙏",
+   "aprobado": [
+    "Eso va primero que todo. Pasa, y mucha fuerza.",
+    "Abran rápido, que esto sí es importante."
+   ],
+   "rechazado": [],
+   "prioridad": 2,
+   "siempreAprueba": true
+  },
+  {
+   "palabras": [
+    "irme",
+    "salir",
+    "marcharme",
+    "volver",
+    "regresar"
+   ],
+   "reaccion": "sorpresa 🚪",
+   "aprobado": [
+    "¿Vienes para irte? Perfecto, ya vas por la mitad.",
+    "Entra, da la vuelta y cuéntame qué tal.",
+    "Rápido para llegar y rápido para irte. Respeto."
+   ],
+   "rechazado": [
+    "¿Vienes a irte? Entonces ya terminaste.",
+    "Te ahorro el viaje: la salida está detrás de ti.",
+    "Qué eficiente. Ni entraste y ya te fuiste."
+   ]
+  },
+  {
+   "palabras": [
+    "nada",
+    "aburrido",
+    "aburrida",
+    "aburrimiento"
+   ],
+   "reaccion": "aburrido 🥱",
+   "aprobado": [
+    "Honesto y sin planes. Me caes bien, pasa.",
+    "Nada es justo lo que hacemos aquí. Adelante.",
+    "Al fin alguien sincero en esta fila."
+   ],
+   "rechazado": [
+    "Para no hacer nada ya estoy yo.",
+    "Vienes a nada, pues te llevas nada.",
+    "Hiciste toda la fila para eso. Aplausos."
+   ]
+  },
+  {
+   "palabras": [
+    "hola",
+    "saludos",
+    "saludar",
+    "buenas",
+    "saludo",
+    "holi",
+    "ola",
+    "holaa",
+    "holis",
+    "buenos",
+    "dias",
+    "noches",
+    "hey",
+    "qhubo",
+    "quetal",
+    "oe",
+    "wey",
+    "hello",
+    "hi"
+   ],
+   "reaccion": "feliz 👋",
+   "aprobado": [
+    "Qué educado. Por saludar, pasas.",
+    "Hola, hola. Ya puedes entrar.",
+    "Me saludaste. Mi propia familia no lo hace."
+   ],
+   "rechazado": [
+    "Hola y adiós. Qué rápido fue.",
+    "Saludar está bien, pero falta el motivo.",
+    "Hola. Listo, ya conversamos."
+   ]
+  },
+  {
+   "palabras": [
+    "porfa",
+    "favor",
+    "ruego",
+    "suplico",
+    "porfis",
+    "porfavor",
+    "plis",
+    "please",
+    "porfavorcito",
+    "piedad",
+    "apiadate"
+   ],
+   "reaccion": "duda 🥺",
+   "aprobado": [
+    "Con esa carita no puedo decir que no.",
+    "Pediste por favor. Nadie lo hace. Pasa.",
+    "Bueno, pero no le cuentes a nadie."
+   ],
+   "rechazado": [
+    "Rogar no viene en el reglamento.",
+    "Qué bonito ruegas. Sigue practicando.",
+    "Dilo de rodillas. No, mejor ni así."
+   ]
+  },
+  {
+   "palabras": [
+    "navidad",
+    "papanoel",
+    "santa",
+    "regalos",
+    "nochebuena",
+    "arbolito",
+    "villancicos",
+    "navideño",
+    "navideña",
+    "reno",
+    "renos",
+    "panetón",
+    "paneton",
+    "pavo",
+    "polo norte"
+   ],
+   "reaccion": "feliz 🎅",
+   "aprobado": [
+    "¡Feliz Navidad! Guárdame un regalo a mí.",
+    "Pasa, que se enfría el pavo.",
+    "Los duendes ya avisaron. Pasa."
+   ],
+   "rechazado": [
+    "Este año te toca carbón.",
+    "Papá Noel me pasó la lista. No estás.",
+    "Este año fuiste malo. Tengo capturas."
+   ]
+  },
+  {
+   "palabras": [
+    "regalo",
+    "sorpresa",
+    "obsequio"
+   ],
+   "reaccion": "sorpresa 🎁",
+   "aprobado": [
+    "¿Un regalo? ¿Para mí? ¡Abran esa barrera!",
+    "Con regalo se entra por la puerta grande.",
+    "Ponlo en mi escritorio y no hagas preguntas."
+   ],
+   "rechazado": [
+    "Lo sacudí y suena a caja vacía.",
+    "Ese regalo lo compraste para ti. Te vi.",
+    "Trae la etiqueta del precio. Dos soles."
+   ]
+  },
+  {
+   "palabras": [
+    "cumpleanos",
+    "cumple",
+    "torta",
+    "pastel",
+    "piñata",
+    "fiesta",
+    "celebrar",
+    "bailar",
+    "baile",
+    "discoteca"
+   ],
+   "reaccion": "feliz 🎂",
+   "aprobado": [
+    "¿Hay torta? Entonces hay permiso.",
+    "Fiesta aprobada. Yo llevo el suéter.",
+    "Pasa a soplar las velas. Sin escupir, por favor."
+   ],
+   "rechazado": [
+    "¿Fiesta, y no me invitaste? Mala idea.",
+    "Bajen la música. Aquí se trabaja.",
+    "¿Otra vez cumples? Ya fueron tres este año."
+   ]
+  },
+  {
+   "palabras": [
+    "boda",
+    "casarme",
+    "matrimonio",
+    "casamiento",
+    "casar",
+    "luna de miel",
+    "anillo"
+   ],
+   "reaccion": "amor 💍",
+   "aprobado": [
+    "¡Qué emoción! Pañuelos listos, adelante.",
+    "Pasa, que ya están tirando el arroz.",
+    "Pasa, que la suegra ya preguntó dos veces."
+   ],
+   "rechazado": [
+    "Falta un detalle: ¿con quién te casas?",
+    "Piénsalo bien. Te estoy haciendo un favor.",
+    "Dijo que no. Me pidió que te avisara."
+   ],
+   "final": "cerdo"
+  },
+  {
+   "palabras": [
+    "ex",
+    "exnovio",
+    "exnovia"
+   ],
+   "reaccion": "asco 💔",
+   "aprobado": [
+    "Pasa, pero no le contestes los mensajes.",
+    "Entra, recupera tus cosas y sal con dignidad.",
+    "Tú sabrás. Yo ya traje las palomitas."
+   ],
+   "rechazado": [
+    "¿Por tu ex? Te estoy salvando la vida.",
+    "Tu ex llamó. Dijo que no te conoce.",
+    "Tu ex está feliz. No lo arruines."
+   ],
+   "final": "cerdo"
+  },
+  {
+   "palabras": [
+    "novia",
+    "novio",
+    "amor",
+    "enamorado",
+    "enamorada",
+    "crush",
+    "pareja",
+    "esposa",
+    "esposo",
+    "besar",
+    "beso",
+    "enamorados",
+    "cita",
+    "ligar",
+    "casada",
+    "casado"
+   ],
+   "reaccion": "amor 😍",
+   "aprobado": [
+    "El amor pasa gratis. Solo por hoy.",
+    "Corre, que el amor no espera. Yo tampoco.",
+    "Ve, romántico. Pero lávate los dientes."
+   ],
+   "rechazado": [
+    "El amor es ciego, pero yo vi tus papeles.",
+    "Si te quisiera, vendría a recogerte.",
+    "Está en línea. Solo que no para ti."
+   ],
+   "final": "cerdo"
+  },
+  {
+   "palabras": [
+    "soltero",
+    "soltera",
+    "soltería",
+    "tinder"
+   ],
+   "reaccion": "risa 😂",
+   "aprobado": [
+    "Aquí hay mucha gente linda. Suerte, campeón.",
+    "Pasa. Peor sola no te va a ir.",
+    "Pasa. Adentro alguien también está desesperado."
+   ],
+   "rechazado": [
+    "Soltero aquí o allá, da lo mismo.",
+    "Con ese motivo ya entiendo todo.",
+    "Con esa foto de perfil lo veo difícil."
+   ]
+  },
+  {
+   "palabras": [
+    "mama",
+    "mami",
+    "madre",
+    "mamita"
+   ],
+   "reaccion": "amor 🥰",
+   "aprobado": [
+    "A la mamá no se le hace esperar. ¡Corre!",
+    "Pasa, y dile que ya comiste.",
+    "Ve, antes de que te llame por tu nombre completo."
+   ],
+   "rechazado": [
+    "Tu mamá llamó. Que laves los platos.",
+    "Ella sabe que estás aquí, ¿verdad?",
+    "Primero ordena tu cuarto."
+   ]
+  },
+  {
+   "palabras": [
+    "papa",
+    "papi",
+    "padre",
+    "papito"
+   ],
+   "reaccion": "orgulloso 😎",
+   "aprobado": [
+    "Pasa a ver a tu papá. Llévale un abrazo.",
+    "Si fue por cigarros, avísame si lo encuentras.",
+    "Pasa, y pídele plata de una vez."
+   ],
+   "rechazado": [
+    "Tu papá dijo que ya vuelve. Espéralo.",
+    "Pregúntale primero a tu mamá.",
+    "Dijo que preguntes cuando esté de buenas. Nunca."
+   ]
+  },
+  {
+   "palabras": [
+    "abuela",
+    "abuelo",
+    "abuelita",
+    "abuelito"
+   ],
+   "reaccion": "amor 👵",
+   "aprobado": [
+    "La abuela ya sirvió la comida. ¡Corre!",
+    "Pasa, y prepárate para comer doble.",
+    "Pasa, que te tejió una chompa horrible."
+   ],
+   "rechazado": [
+    "Tu abuela dice que estás muy flaco. Come primero.",
+    "Sin suéter no te dejo ver a tu abuela.",
+    "Está viendo su novela. No la molestes."
+   ]
+  },
+  {
+   "palabras": [
+    "familia",
+    "hermano",
+    "hermana",
+    "primo",
+    "prima",
+    "tio",
+    "tia",
+    "sobrino",
+    "sobrina",
+    "hijo",
+    "hija"
+   ],
+   "reaccion": "feliz 👪",
+   "aprobado": [
+    "La familia es primero. Saluda de mi parte.",
+    "Pasa, que ya preguntan por ti.",
+    "Pasa. Hoy toca preguntar por tu pareja."
+   ],
+   "rechazado": [
+    "Tu familia pidió cinco minutos de paz.",
+    "Me dieron tu foto. Decía: no abrir.",
+    "Están repartiendo la herencia. Tú no figuras."
+   ]
+  },
+  {
+   "palabras": [
+    "amigo",
+    "amiga",
+    "amigos",
+    "amigas",
+    "causa",
+    "parcero",
+    "compadre"
+   ],
+   "reaccion": "feliz 🤝",
+   "aprobado": [
+    "Los amigos esperan. Adelante.",
+    "Pasa, y diles que me deben dinero.",
+    "Pasa, que sin ti no hay a quién molestar."
+   ],
+   "rechazado": [
+    "Tus amigos dijeron que no te conocen.",
+    "Un amigo de verdad vendría a buscarte.",
+    "Hicieron otro grupo sin ti. Perdón."
+   ]
+  },
+  {
+   "palabras": [
+    "bebe",
+    "embarazada",
+    "parir",
+    "nacer",
+    "pañales",
+    "bebes",
+    "gemelos"
+   ],
+   "reaccion": "sorpresa 🍼",
+   "aprobado": [
+    "¡Abran paso! Los bebés no hacen fila.",
+    "Pasa, y duerme mientras puedas.",
+    "Pasa. Despídete de dormir."
+   ],
+   "rechazado": [
+    "El bebé tiene pasaporte. Tú no.",
+    "Silencio, que recién se durmió.",
+    "Ese bebé tiene más papeles que tú."
+   ]
+  },
+  {
+   "palabras": [
+    "perro",
+    "perrito",
+    "perrita",
+    "perra",
+    "cachorro",
+    "perros",
+    "perritos",
+    "firulais"
+   ],
+   "reaccion": "amor 🐶",
+   "aprobado": [
+    "Si vienes por un perro, eres buena gente.",
+    "Pasa. El perro me cae mejor que tú.",
+    "El perro te espera moviendo la cola. Corre."
+   ],
+   "rechazado": [
+    "El perro sí pasa. Tú no.",
+    "Le pregunté al perro y ladró que no.",
+    "El perro olió tus mentiras."
+   ],
+   "final": "animal"
+  },
+  {
+   "palabras": [
+    "gato",
+    "gatito",
+    "gatita",
+    "gatos",
+    "michi",
+    "gatitos",
+    "miau"
+   ],
+   "reaccion": "duda 🐱",
+   "aprobado": [
+    "El michi manda. Yo solo obedezco. Pasa.",
+    "Entra despacio. Está durmiendo en mi silla.",
+    "Avisa que llegas. Aunque te va a ignorar."
+   ],
+   "rechazado": [
+    "El gato te miró y se dio la vuelta.",
+    "El michi revisó tus papeles y los tiró de la mesa.",
+    "Tiene siete vidas y no quiere pasarlas contigo."
+   ],
+   "final": "animal"
+  },
+  {
+   "palabras": [
+    "animales",
+    "animal",
+    "animalitos",
+    "mascota",
+    "mascotas",
+    "zoologico",
+    "veterinaria",
+    "veterinario",
+    "granja",
+    "caballo",
+    "vaca"
+   ],
+   "reaccion": "feliz 🐾",
+   "aprobado": [
+    "Quien ayuda a los animales, pasa siempre.",
+    "Los animalitos te esperan. ¡Rápido!",
+    "Pasa, y sepárame al más bravo."
+   ],
+   "rechazado": [
+    "Los animales votaron. Perdiste.",
+    "Hoy el animal eres tú.",
+    "El burro ya está completo."
+   ],
+   "final": "animal"
+  },
+  {
+   "palabras": [
+    "pizza"
+   ],
+   "reaccion": "amor 🍕",
+   "aprobado": [
+    "¿Con piña o sin piña? Mejor no me digas. Pasa.",
+    "Pasa, y me guardas la última porción.",
+    "Pasa. Si sobra, no sobra: es mía."
+   ],
+   "rechazado": [
+    "La pizza llegó. Tú no.",
+    "Dijiste con piña. Lo escuché clarito.",
+    "Llegaste tarde. Solo queda el cartón."
+   ]
+  },
+  {
+   "palabras": [
+    "taco",
+    "tacos",
+    "burrito",
+    "burritos",
+    "nachos",
+    "mexicana"
+   ],
+   "reaccion": "amor 🌮",
+   "aprobado": [
+    "¡Con todo y mucho picante! Pasa.",
+    "Recién hechos. Anda, corre.",
+    "Pasa. Tu estómago firmará la denuncia."
+   ],
+   "rechazado": [
+    "Se acabó la salsa. Se acabó tu permiso.",
+    "Los tacos eran para mí."
+   ]
+  },
+  {
+   "palabras": [
+    "pollo",
+    "pollito",
+    "polleria",
+    "brasa",
+    "alitas",
+    "nuggets",
+    "gallina",
+    "pavita"
+   ],
+   "reaccion": "amor 🍗",
+   "aprobado": [
+    "¿Con papas y ensalada? Me convenciste.",
+    "Pasa. La pechuga es mía.",
+    "Pasa, y no olvides las cremas."
+   ],
+   "rechazado": [
+    "El pollo cruzó la calle. Tú no.",
+    "Se acabaron las papas. Hoy nadie sonríe.",
+    "Ese pollo tenía más futuro que tú."
+   ],
+   "final": "animal"
+  },
+  {
+   "palabras": [
+    "hamburguesa",
+    "hamburguesas",
+    "hotdog",
+    "papitas",
+    "salchipapa",
+    "salchipapas",
+    "papas",
+    "mcdonalds",
+    "kfc",
+    "burger",
+    "pancho",
+    "hotdogs"
+   ],
+   "reaccion": "amor 🍔",
+   "aprobado": [
+    "Doble queso y doble permiso. ¡Pasa!",
+    "Ese antojo es sagrado. Adelante.",
+    "Pasa, que el colesterol no se sube solo."
+   ],
+   "rechazado": [
+    "La dieta empieza hoy. De nada.",
+    "Te faltó pedir una para el jefe.",
+    "Pediste agua con hielo. Te conozco."
+   ]
+  },
+  {
+   "palabras": [
+    "leche",
+    "pan",
+    "huevos",
+    "mercado",
+    "supermercado"
+   ],
+   "reaccion": "duda 🛒",
+   "aprobado": [
+    "Pasa, y trae el vuelto completo.",
+    "Ve rápido, que cierran.",
+    "Pasa, pero esta vez sí regresa."
+   ],
+   "rechazado": [
+    "El último que fue por leche no volvió.",
+    "Fuiste por leche y no trajiste nada.",
+    "Llevas veinte años yendo por leche."
+   ]
+  },
+  {
+   "palabras": [
+    "cafe",
+    "cafecito",
+    "capuchino",
+    "starbucks"
+   ],
+   "reaccion": "amor ☕",
+   "aprobado": [
+    "¿Café? Trae dos y somos amigos.",
+    "Al fin alguien que me entiende.",
+    "Pasa. Antes del café no soy persona."
+   ],
+   "rechazado": [
+    "Primero tomo yo. Después hablamos.",
+    "Aquí el único café es mío.",
+    "Descafeinado, como tu motivo."
+   ]
+  },
+  {
+   "palabras": [
+    "cerveza",
+    "chela",
+    "pisco",
+    "tequila",
+    "vino",
+    "ron",
+    "borracho",
+    "emborracharme",
+    "tomar",
+    "beber",
+    "fernet",
+    "cocktail",
+    "trago",
+    "tragos",
+    "borrachera"
+   ],
+   "reaccion": "duda 🍺",
+   "aprobado": [
+    "Una limonada y te portas bien. Pasa.",
+    "Pasa, pero el auto se queda aquí.",
+    "Una sola, dijo. Pasa, mentiroso."
+   ],
+   "rechazado": [
+    "Sopla aquí. Ajá. Lo que pensaba.",
+    "Hoy no manejas ni tu vida.",
+    "La última vez terminaste cantando en mi techo."
+   ]
+  },
+  {
+   "palabras": [
+    "helado",
+    "chocolate",
+    "dulce",
+    "dulces",
+    "postre",
+    "galletas",
+    "caramelos",
+    "chocolates",
+    "sundae",
+    "brownie",
+    "churros",
+    "donas"
+   ],
+   "reaccion": "amor 🍦",
+   "aprobado": [
+    "Pasa. La vida ya es bastante amarga.",
+    "Dos bolas de vainilla para el jefe.",
+    "Pasa antes de que se derrita."
+   ],
+   "rechazado": [
+    "Se te derritió el permiso.",
+    "Sin postre por mentir.",
+    "Lo quería yo. Conflicto de intereses."
+   ]
+  },
+  {
+   "palabras": [
+    "ceviche",
+    "arroz",
+    "chaufa",
+    "anticuchos",
+    "lomo",
+    "sushi",
+    "sopa"
+   ],
+   "reaccion": "amor 😋",
+   "aprobado": [
+    "Me abriste el apetito. ¡Pasa!",
+    "Ese plato merece alfombra roja.",
+    "Pasa. Con ají, como valiente."
+   ],
+   "rechazado": [
+    "Le falta limón a tu historia.",
+    "Se enfrió. Igual que tus chances.",
+    "Son más de las cinco. Ya no se come eso."
+   ]
+  },
+  {
+   "palabras": [
+    "comida",
+    "comer",
+    "hambre",
+    "almorzar",
+    "almuerzo",
+    "cenar",
+    "desayunar",
+    "cocinar",
+    "restaurante",
+    "comidita",
+    "buffet",
+    "menu",
+    "parrilla",
+    "asado",
+    "carne",
+    "empanada",
+    "empanadas",
+    "arepa",
+    "arepas",
+    "tamales",
+    "pupusas"
+   ],
+   "reaccion": "amor 😋",
+   "aprobado": [
+    "Con hambre no se discute. Pasa.",
+    "Pasa, pero tráeme un plato a mí también.",
+    "Tu barriga habló más fuerte que tú. Pasa."
+   ],
+   "rechazado": [
+    "La cocina ya cerró.",
+    "Todavía no es hora de comer.",
+    "Hueles a que ya comiste."
+   ],
+   "prioridad": -0.5
+  },
+  {
+   "palabras": [
+    "dinero",
+    "plata",
+    "billetes",
+    "rico",
+    "millonario",
+    "millonaria",
+    "soles",
+    "dolares",
+    "pobre",
+    "billete",
+    "yape",
+    "efectivo",
+    "lana",
+    "feria"
+   ],
+   "reaccion": "sorpresa 🤑",
+   "aprobado": [
+    "Si encuentras dinero, avísame primero.",
+    "Pasa. Y acuérdate de los amigos.",
+    "Pasa. Y si preguntan, somos socios."
+   ],
+   "rechazado": [
+    "Si hubiera dinero, yo no estaría aquí parado.",
+    "Rico en imaginación ya eres.",
+    "Mi billetera también está de adorno."
+   ],
+   "final": "banos"
+  },
+  {
+   "palabras": [
+    "robar",
+    "ladron",
+    "asaltar",
+    "robo",
+    "banco",
+    "atraco"
+   ],
+   "reaccion": "enojado 🚨",
+   "aprobado": [
+    "¿Lo dices tan tranquilo? Pasa, honesto.",
+    "Se acabó lo que había que robar. Entra igual.",
+    "Por tu honestidad, te doy cinco minutos."
+   ],
+   "rechazado": [
+    "Gracias por confesar. Me ahorras trabajo.",
+    "Ladrón, pero muy mal mentiroso.",
+    "Sonríe. Sales en doce cámaras."
+   ],
+   "final": "carcel"
+  },
+  {
+   "palabras": [
+    "prestame",
+    "prestado",
+    "deuda",
+    "deudas",
+    "debo",
+    "cobrar",
+    "pagar"
+   ],
+   "reaccion": "enojado 💸",
+   "aprobado": [
+    "Si vienes a pagar, alfombra roja.",
+    "Pasa, y cóbrale también lo mío.",
+    "Pasa. El banco te extraña muchísimo."
+   ],
+   "rechazado": [
+    "Aquí nadie te debe nada.",
+    "Deudas ya tengo, muchas gracias.",
+    "Me debes a mí desde marzo."
+   ]
+  },
+  {
+   "palabras": [
+    "trabajar",
+    "trabajo",
+    "chamba",
+    "empleo",
+    "chambear",
+    "laburo",
+    "laburar",
+    "camello",
+    "obrero",
+    "oficina",
+    "turno",
+    "sueldo"
+   ],
+   "reaccion": "risa 😂",
+   "aprobado": [
+    "Alguien que quiere trabajar. ¡Milagro!",
+    "Empiezas el lunes. Lunes de verdad.",
+    "Pasa. Mañana ya vas a querer renunciar."
+   ],
+   "rechazado": [
+    "Tengo una escoba con tu nombre.",
+    "Revisé tu currículum. Me reí mucho.",
+    "Pediste vacaciones antes de empezar."
+   ],
+   "final": "banos"
+  },
+  {
+   "palabras": [
+    "negocio",
+    "empresa",
+    "vender",
+    "ventas",
+    "emprender",
+    "emprendedor",
+    "tienda"
+   ],
+   "reaccion": "duda 💼",
+   "aprobado": [
+    "Un emprendedor. Me das el diez por ciento y pasas.",
+    "Pasa, y hazme descuento.",
+    "Pasa, futuro millonario. Acuérdate de mí."
+   ],
+   "rechazado": [
+    "Otro que vende humo.",
+    "Tu negocio es buenísimo. Para otro lado.",
+    "Eso no es negocio, es una pirámide."
+   ]
+  },
+  {
+   "palabras": [
+    "comprar",
+    "compras",
+    "zapatos",
+    "zapatillas",
+    "ropa",
+    "celular",
+    "iphone",
+    "shopping",
+    "nike",
+    "adidas",
+    "gucci",
+    "perfume"
+   ],
+   "reaccion": "orgulloso 🛍️",
+   "aprobado": [
+    "Pasa. Tu tarjeta ya está llorando.",
+    "Gasta con cuidado. Mentira, gasta todo.",
+    "Pasa, pero escóndelo antes de llegar a casa."
+   ],
+   "rechazado": [
+    "Me llamó tu tarjeta. Pide descanso.",
+    "Solo mirabas, ¿verdad? Siempre solo miran.",
+    "Tu saldo se rió antes que yo."
+   ],
+   "prioridad": -1
+  },
+  {
+   "palabras": [
+    "auto",
+    "autos",
+    "carro",
+    "carros",
+    "coche",
+    "moto",
+    "camioneta",
+    "ferrari",
+    "lamborghini",
+    "bugatti",
+    "toyota",
+    "chofer",
+    "manejar",
+    "conducir",
+    "licencia",
+    "brevete"
+   ],
+   "reaccion": "orgulloso 🏎️",
+   "aprobado": [
+    "Bonito motor. Pasa haciendo ruido.",
+    "Buen auto. Lástima el conductor. Adelante.",
+    "Pasa, y ponle gasolina de una vez."
+   ],
+   "rechazado": [
+    "Ese auto pasa. Tú caminas.",
+    "Tiene una llanta baja y cero permiso.",
+    "Ese carro lo empujaste hasta aquí."
+   ],
+   "final": "guante"
+  },
+  {
+   "palabras": [
+    "estudiar",
+    "escuela",
+    "colegio",
+    "universidad",
+    "clases",
+    "tarea",
+    "examen",
+    "aprender",
+    "matematicas",
+    "tareas",
+    "curso",
+    "notas",
+    "jalado",
+    "desaprobado"
+   ],
+   "reaccion": "orgulloso 📚",
+   "aprobado": [
+    "Un estudiante. Especie protegida, pasa.",
+    "Pasa, que ya sonó el timbre.",
+    "Pasa. Uno de los dos tiene que salir listo."
+   ],
+   "rechazado": [
+    "Examen sorpresa: reprobado.",
+    "El perro se comió tu permiso, ¿no?",
+    "Estudias la noche anterior. Ya sé cómo es."
+   ]
+  },
+  {
+   "palabras": [
+    "profesor",
+    "profesora",
+    "maestro",
+    "maestra",
+    "enseñar"
+   ],
+   "reaccion": "sorpresa ✏️",
+   "aprobado": [
+    "Profe, pase usted. Me porto bien.",
+    "Adelante, pero sin dejar tarea.",
+    "Pase. Yo era el del fondo."
+   ],
+   "rechazado": [
+    "Levanta la mano antes de hablar.",
+    "Hoy el que pone la nota soy yo.",
+    "Hoy no hay clases. Celebremos."
+   ]
+  },
+  {
+   "palabras": [
+    "doctor",
+    "doctora",
+    "medico",
+    "medica",
+    "enfermera",
+    "enfermero",
+    "dentista"
+   ],
+   "reaccion": "orgulloso 🩺",
+   "aprobado": [
+    "¡Abran paso, llegó la ciencia!",
+    "Pase, doctor. Me duele aquí, mire.",
+    "Pase. Y dígame que lo mío no es grave."
+   ],
+   "rechazado": [
+    "Esa letra no la entiende nadie.",
+    "Te receto esperar ocho horas.",
+    "Lo busqué en internet y dice que no."
+   ]
+  },
+  {
+   "palabras": [
+    "abogado",
+    "abogada",
+    "ingeniero",
+    "ingeniera",
+    "arquitecto",
+    "programador",
+    "programadora",
+    "contador"
+   ],
+   "reaccion": "orgulloso 👔",
+   "aprobado": [
+    "Alguien con título. Qué miedo. Pasa.",
+    "Pasa, y después me arreglas la impresora.",
+    "Pasa, antes de que me demandes."
+   ],
+   "rechazado": [
+    "Tu título está en trámite, igual que tu entrada.",
+    "Objeción denegada.",
+    "Todo lo que digas será usado para reírme."
+   ]
+  },
+  {
+   "palabras": [
+    "policia",
+    "911",
+    "militar",
+    "soldado",
+    "bombero",
+    "agente",
+    "seguridad",
+    "detective",
+    "guardia",
+    "bomberos",
+    "ejercito",
+    "policias",
+    "sargento"
+   ],
+   "reaccion": "orgulloso 👮",
+   "aprobado": [
+    "Colega, pase usted.",
+    "¿Uniforme? Me gusta la disciplina. Pasa.",
+    "Pase, oficial. Eso ya estaba así."
+   ],
+   "rechazado": [
+    "La autoridad aquí soy yo.",
+    "Tu placa es de cereal. La reconozco.",
+    "Muy bonito el disfraz. ¿Dónde lo alquilas?"
+   ]
+  },
+  {
+   "palabras": [
+    "espia",
+    "mision",
+    "secreto",
+    "secreta",
+    "agenciasecreta",
+    "infiltrado"
+   ],
+   "reaccion": "duda 🕵️",
+   "aprobado": [
+    "No vi nada. No sé nada. Pasa.",
+    "Misión aprobada. Este mensaje explotará.",
+    "Nunca estuviste aquí. Guiño, guiño."
+   ],
+   "rechazado": [
+    "Un espía no avisa que es espía.",
+    "Tu bigote falso se está cayendo.",
+    "Shhh. Te descubrió hasta el semáforo."
+   ]
+  },
+  {
+   "palabras": [
+    "presidente",
+    "presidenta",
+    "alcalde",
+    "gobernar",
+    "congreso",
+    "ministro",
+    "politico"
+   ],
+   "reaccion": "risa 😂",
+   "aprobado": [
+    "Ya me prometiste algo. Buen comienzo, pasa.",
+    "Pasa, y arregla los baches.",
+    "Pasa. Prometer ya sabes."
+   ],
+   "rechazado": [
+    "Aquí el único que manda soy yo.",
+    "Lo máximo que gobiernas es tu cuarto.",
+    "Primero gana las elecciones de tu casa."
+   ],
+   "final": "banos"
+  },
+  {
+   "palabras": [
+    "rey",
+    "reina",
+    "princesa",
+    "principe",
+    "corona",
+    "majestad"
+   ],
+   "reaccion": "asco 👑",
+   "aprobado": [
+    "Pase usted, majestad. Cuidado con la capa.",
+    "Alfombra roja para la realeza.",
+    "Pase, alteza. El castillo es inflable."
+   ],
+   "rechazado": [
+    "Tu corona es de cartón.",
+    "Se acabaron los tronos. Quedan inodoros.",
+    "Tu reino llega hasta tu sofá."
+   ],
+   "final": "banos"
+  },
+  {
+   "palabras": [
+    "jefe",
+    "jefa",
+    "tupuesto",
+    "reemplazarte",
+    "despedido",
+    "mandar",
+    "aduanero",
+    "migraciones",
+    "oficial"
+   ],
+   "reaccion": "enojado 😤",
+   "aprobado": [
+    "Ambicioso. Pasa, pero te vigilo.",
+    "Mi puesto no. Pero entra, mira y aprende.",
+    "Pasa. Te dejo el sello y el dolor de espalda."
+   ],
+   "rechazado": [
+    "¿Mi puesto? Primero gánate el suéter.",
+    "Aquí solo cabe un jefe, y ocupa bastante.",
+    "Este puesto viene con peinado incluido."
+   ],
+   "final": "guante"
+  },
+  {
+   "palabras": [
+    "famoso",
+    "famosa",
+    "artista",
+    "cantante",
+    "cantar",
+    "actor",
+    "actriz",
+    "musica",
+    "reggaeton",
+    "concierto",
+    "badbunny",
+    "shakira",
+    "karolg",
+    "cancion",
+    "salsa",
+    "cumbia",
+    "rock",
+    "kpop",
+    "bts"
+   ],
+   "reaccion": "sorpresa 🌟",
+   "aprobado": [
+    "Una estrella en mi ventanilla. Fírmame un autógrafo.",
+    "Pasa, pero no cantes todavía.",
+    "Pasa. Te conocen en tu casa, por lo menos."
+   ],
+   "rechazado": [
+    "Tu talento todavía está en trámite.",
+    "Te escuché cantar. Por eso es que no.",
+    "Tu club de fans es tu mamá."
+   ]
+  },
+  {
+   "palabras": [
+    "youtuber",
+    "tiktoker",
+    "streamer",
+    "influencer",
+    "seguidores",
+    "viral",
+    "tiktok",
+    "live",
+    "video"
+   ],
+   "reaccion": "asco 🤳",
+   "aprobado": [
+    "Me sigues, te sigo y pasas.",
+    "Pasa, y sácame de mi mejor lado.",
+    "Pasa. Dale me gusta a mi suéter."
+   ],
+   "rechazado": [
+    "Se te cayó el internet y la fama.",
+    "Sin filtro no te reconozco.",
+    "Tres vistas, y dos son tuyas."
+   ]
+  },
+  {
+   "palabras": [
+    "futbol",
+    "futbolista",
+    "jugar",
+    "partido",
+    "gol",
+    "pelota",
+    "messi",
+    "cristiano",
+    "mundial",
+    "barcelona",
+    "madrid",
+    "alianza",
+    "river",
+    "seleccion",
+    "neymar",
+    "mbappe",
+    "yamal"
+   ],
+   "reaccion": "feliz ⚽",
+   "aprobado": [
+    "¡Gol! Pasa celebrando.",
+    "Pasa. El equipo te necesita. Un poquito.",
+    "Pasa. Hoy sí metes una."
+   ],
+   "rechazado": [
+    "Tarjeta roja. ¡A las duchas!",
+    "Fuera de lugar, clarísimo.",
+    "El balón pidió cambio de jugador."
+   ],
+   "final": "guante"
+  },
+  {
+   "palabras": [
+    "gimnasio",
+    "gym",
+    "entrenar",
+    "musculos",
+    "correr",
+    "deporte",
+    "deportista",
+    "ejercicio",
+    "dieta"
+   ],
+   "reaccion": "orgulloso 💪",
+   "aprobado": [
+    "Se nota el esfuerzo. Casi. Pasa.",
+    "Pasa, pero hoy toca pierna.",
+    "Pasa, y no me mires la barriga."
+   ],
+   "rechazado": [
+    "Haz veinte flexiones y hablamos.",
+    "El gimnasio lleva un año esperándote.",
+    "Pagaste el año y fuiste un día."
+   ],
+   "final": "guante"
+  },
+  {
+   "palabras": [
+    "videojuegos",
+    "fortnite",
+    "freefire",
+    "minecraft",
+    "roblox",
+    "gamer",
+    "play",
+    "consola",
+    "overwatch",
+    "ps5",
+    "xbox",
+    "nintendo",
+    "gta",
+    "fifa",
+    "valorant",
+    "stumble",
+    "brawl"
+   ],
+   "reaccion": "aburrido 🎮",
+   "aprobado": [
+    "Pasa, jugador. Partida cargada.",
+    "Nivel completado. Siguiente mundo.",
+    "Pasa, pero di que es la última partida."
+   ],
+   "rechazado": [
+    "Fin del juego. Inserta otra moneda.",
+    "Te falló el internet. Siempre es el internet.",
+    "Tu mamá desconectó el internet."
+   ]
+  },
+  {
+   "palabras": [
+    "vacaciones",
+    "playa",
+    "viajar",
+    "viaje",
+    "pasear",
+    "turista",
+    "conocer",
+    "turismo",
+    "piscina",
+    "sol"
+   ],
+   "reaccion": "feliz 🏖️",
+   "aprobado": [
+    "Turista aprobado. No olvides el bloqueador.",
+    "Pasa, y tráeme un llavero.",
+    "Pasa, y mándame una foto. Mejor no."
+   ],
+   "rechazado": [
+    "¿Vacaciones? Yo no tengo desde el noventa.",
+    "Pronóstico: nublado para ti.",
+    "Tu jefe acaba de llamar. Que regreses."
+   ]
+  },
+  {
+   "palabras": [
+    "hotel",
+    "vivir",
+    "mudarme",
+    "casa",
+    "departamento",
+    "alquilar",
+    "quedarme"
+   ],
+   "reaccion": "duda 🏠",
+   "aprobado": [
+    "Bienvenido, vecino. No hagas ruido.",
+    "Pasa. El alquiler se paga el primero.",
+    "Pasa. La ducha caliente es una leyenda."
+   ],
+   "rechazado": [
+    "No hay habitaciones ni paciencia.",
+    "Tu maleta es más grande que tu motivo.",
+    "Conozco al casero. No te conviene."
+   ]
+  },
+  {
+   "palabras": [
+    "dormir",
+    "sueño",
+    "descansar",
+    "cama",
+    "siesta",
+    "cansado",
+    "cansada",
+    "pijama",
+    "almohada",
+    "sueñito"
+   ],
+   "reaccion": "aburrido 😴",
+   "aprobado": [
+    "Pasa en silencio, que yo también quiero.",
+    "Siesta aprobada. Te tengo envidia.",
+    "Pasa. Cinco minutitos más."
+   ],
+   "rechazado": [
+    "Aquí el único dormido eres tú.",
+    "Despierta. Era un sueño.",
+    "Roncas. Los vecinos ya votaron."
+   ]
+  },
+  {
+   "palabras": [
+    "baño",
+    "orinar",
+    "pipi",
+    "popo",
+    "cagar",
+    "caca",
+    "pis",
+    "diarrea"
+   ],
+   "reaccion": "asco 🚽",
+   "aprobado": [
+    "¡Corre, corre, corre! No firmes nada.",
+    "Pasa rápido, por el bien de todos.",
+    "Pasa, que tu cara lo dice todo."
+   ],
+   "rechazado": [
+    "Hay baño, pero lo limpias tú.",
+    "Aguanta un poquito. Unas dos horas.",
+    "No hay papel. Decide tú."
+   ],
+   "final": "banos"
+  },
+  {
+   "palabras": [
+    "llorar",
+    "triste",
+    "depresion",
+    "tristeza",
+    "deprimido",
+    "deprimida",
+    "mal",
+    "llorando",
+    "decepcion",
+    "sad"
+   ],
+   "reaccion": "triste 🫂",
+   "aprobado": [
+    "Ven, pasa. Aquí hoy nadie está solo.",
+    "Adentro hay abrazos y chocolate. Entra."
+   ],
+   "rechazado": [],
+   "prioridad": 1,
+   "siempreAprueba": true
+  },
+  {
+   "palabras": [
+    "feliz",
+    "felicidad",
+    "alegria",
+    "reir",
+    "divertirme",
+    "diversion",
+    "alegre",
+    "contento",
+    "contenta",
+    "gozar",
+    "disfrutar"
+   ],
+   "reaccion": "risa 😄",
+   "aprobado": [
+    "Qué buena energía. Contágiame y pasa.",
+    "Por esa sonrisa, barrera arriba.",
+    "Pasa, y regálame un poquito de eso."
+   ],
+   "rechazado": [
+    "Demasiada alegría para un lunes.",
+    "Aquí la risa paga impuesto.",
+    "Espera a ver las cuentas."
+   ]
+  },
+  {
+   "palabras": [
+    "ayudar",
+    "ayuda",
+    "pobres",
+    "voluntario",
+    "donar",
+    "niños"
+   ],
+   "reaccion": "amor 💛",
+   "aprobado": [
+    "Quien ayuda, pasa siempre. Adelante.",
+    "Un corazón noble. Barrera arriba.",
+    "Pasa. El mundo necesita más como tú."
+   ],
+   "rechazado": [
+    "Muy bonito el discurso. Falta la foto carnet.",
+    "Ayúdame tú: da media vuelta.",
+    "Empieza ayudándome con esta fila."
+   ]
+  },
+  {
+   "palabras": [
+    "dios",
+    "iglesia",
+    "rezar",
+    "misa",
+    "orar",
+    "bendicion",
+    "jesus",
+    "cristo",
+    "biblia",
+    "fe"
+   ],
+   "reaccion": "feliz 🙏",
+   "aprobado": [
+    "Pasa, y reza un poquito por mí.",
+    "Bendiciones. Barrera arriba."
+   ],
+   "rechazado": [],
+   "siempreAprueba": true
+  },
+  {
+   "palabras": [
+    "extraterrestre",
+    "alien",
+    "marte",
+    "luna",
+    "ovni",
+    "nave",
+    "espacio",
+    "planeta",
+    "extraterrestres",
+    "aliens",
+    "cohete",
+    "astronauta",
+    "estrellas",
+    "saturno"
+   ],
+   "reaccion": "sorpresa 👽",
+   "aprobado": [
+    "Bienvenido a la Tierra. Mil disculpas.",
+    "Deja la nave en doble fila y pasa.",
+    "Pasa. Llévame a mí también."
+   ],
+   "rechazado": [
+    "Tu visa es de otro planeta.",
+    "Regresa a Marte. Allá hay lugar.",
+    "Aquí ya tenemos suficientes raros."
+   ],
+   "final": "guante"
+  },
+  {
+   "palabras": [
+    "fantasma",
+    "zombie",
+    "vampiro",
+    "diablo",
+    "demonio",
+    "bruja",
+    "monstruo",
+    "terror",
+    "fantasmas",
+    "zombies",
+    "momia",
+    "cementerio embrujado",
+    "halloween",
+    "infierno"
+   ],
+   "reaccion": "sorpresa 👻",
+   "aprobado": [
+    "Pasa, pasa, no me mires así.",
+    "Con esa cara no necesitas disfraz.",
+    "Pasa. Igual ibas a cruzar la pared."
+   ],
+   "rechazado": [
+    "Buu. Te asusté yo primero.",
+    "Aquí no atendemos después de muerto.",
+    "Me asustas más sin maquillaje."
+   ],
+   "final": "cerdo"
+  },
+  {
+   "palabras": [
+    "batman",
+    "superman",
+    "spiderman",
+    "goku",
+    "heroe",
+    "superheroe",
+    "naruto",
+    "anime",
+    "ironman",
+    "hulk",
+    "thor",
+    "flash",
+    "vengadores",
+    "avengers",
+    "pikachu",
+    "luffy",
+    "vegeta",
+    "saitama"
+   ],
+   "reaccion": "sorpresa 🦸",
+   "aprobado": [
+    "¡El héroe que necesitábamos! Pasa.",
+    "Pasa. La capa va por dentro.",
+    "Pasa, héroe. Salva mi turno."
+   ],
+   "rechazado": [
+    "Tu disfraz todavía tiene la etiqueta.",
+    "Vuela entonces. Yo espero.",
+    "Tu superpoder es hacerme perder el tiempo."
+   ],
+   "final": "guante"
+  },
+  {
+   "palabras": [
+    "bomba",
+    "guerra",
+    "destruir",
+    "conquistar",
+    "dominar",
+    "invadir",
+    "explotar",
+    "tanque",
+    "dinamita",
+    "misil"
+   ],
+   "reaccion": "enojado 💣",
+   "aprobado": [
+    "Conquista lo que quieras, pero antes de las seis.",
+    "Pasa. Las guerras de almohadas son al fondo.",
+    "Pasa. Lo único que explota aquí es mi paciencia."
+   ],
+   "rechazado": [
+    "Gracias por avisar. Al cuarto de pensar.",
+    "Dominas el mundo, pero no tu cama.",
+    "Ni conquistas a tu crush."
+   ],
+   "final": "carcel"
+  },
+  {
+   "palabras": [
+    "venganza",
+    "vengarme",
+    "pelear",
+    "pelea",
+    "golpear"
+   ],
+   "reaccion": "enojado 🥊",
+   "aprobado": [
+    "Respira. Cuenta hasta diez. Ahora pasa.",
+    "Pasa, pero arréglalo bailando.",
+    "Pasa, y véngate siendo feliz."
+   ],
+   "rechazado": [
+    "Aquí el único que reparte golpes es mi guante.",
+    "Baja esos puños, campeón.",
+    "La venganza se sirve fría. Tú estás tibio."
+   ],
+   "final": "guante"
+  },
+  {
+   "palabras": [
+    "visitar",
+    "ver",
+    "visita",
+    "encontrar",
+    "buscar",
+    "vengo a verte",
+    "conocerte",
+    "verte"
+   ],
+   "reaccion": "duda 🤔",
+   "aprobado": [
+    "Visita corta y sin tocar nada. Pasa.",
+    "Ya te están esperando. Adelante.",
+    "Pasa. Lleva pan, que es de mala educación llegar sin nada."
+   ],
+   "rechazado": [
+    "Hoy no reciben visitas.",
+    "Toqué la puerta. Fingieron no estar.",
+    "Apagaron la luz cuando te vieron."
+   ],
+   "prioridad": -1
+  },
+  {
+   "palabras": [
+    "entrar",
+    "pasar",
+    "cruzar",
+    "quiero",
+    "dejame"
+   ],
+   "reaccion": "duda 🤨",
+   "aprobado": [
+    "Corto, claro y directo. Pasa.",
+    "Quieres entrar, y yo quiero irme. Pasa.",
+    "Pasa, que me gustan los de pocas palabras."
+   ],
+   "rechazado": [
+    "Eso ya lo sé. Falta el porqué.",
+    "Todos quieren entrar. Esfuérzate.",
+    "Y yo quiero vacaciones. Ya ves."
+   ],
+   "prioridad": -2
+  },
+  {
+   "palabras": [
+    "chisme",
+    "chismear",
+    "chismes",
+    "contar",
+    "rumor"
+   ],
+   "reaccion": "sorpresa 👀",
+   "aprobado": [
+    "Pasa, y me cuentas todo con detalles.",
+    "El chisme es servicio público. Adelante.",
+    "Pasa, que yo no lo dije, pero lo dije."
+   ],
+   "rechazado": [
+    "El chisme eres tú, corazón.",
+    "Ya me lo contaron, y mejor.",
+    "Sin pruebas no hay chisme."
+   ]
+  },
+  {
+   "palabras": [
+    "avion",
+    "volar",
+    "piloto",
+    "aeropuerto",
+    "vuelo",
+    "helicoptero",
+    "aviones",
+    "paracaidas",
+    "boleto"
+   ],
+   "reaccion": "sorpresa ✈️",
+   "aprobado": [
+    "Buen viaje. Abróchate el cinturón.",
+    "Pasa, capitán. Sin turbulencia, por favor.",
+    "Última llamada. ¡Corre!"
+   ],
+   "rechazado": [
+    "Tu vuelo salió ayer.",
+    "Exceso de equipaje y de imaginación.",
+    "¿Quieres volar? Yo te ayudo."
+   ],
+   "final": "guante"
+  },
+  {
+   "palabras": [
+    "peluqueria",
+    "pelo",
+    "cabello",
+    "corte",
+    "peinado",
+    "maquillaje",
+    "uñas",
+    "belleza",
+    "guapo",
+    "guapa",
+    "lindo",
+    "linda",
+    "barba",
+    "tinte",
+    "bigote",
+    "salon"
+   ],
+   "reaccion": "risa 💇",
+   "aprobado": [
+    "Pasa, y pregunta quién me peina a mí.",
+    "Más belleza ya sería ilegal. Adelante.",
+    "Pasa, que es una emergencia."
+   ],
+   "rechazado": [
+    "Hay cosas que ni el peluquero arregla.",
+    "Mi peinado no acepta competencia.",
+    "Ni con filtro, corazón."
+   ]
+  },
+  {
+   "palabras": [
+    "gorro",
+    "gorra",
+    "sombrero",
+    "corbata",
+    "traje",
+    "disfraz",
+    "feo",
+    "fea",
+    "horrible"
+   ],
+   "reaccion": "orgulloso 🎩",
+   "aprobado": [
+    "¿Regalo para mi estilo? Pasa, pasa.",
+    "Tienes buen gusto. Se nota que me miraste.",
+    "Pasa, asesor de imagen."
+   ],
+   "rechazado": [
+    "¿Mi ropa es fea? Tu entrada también.",
+    "Lo dice alguien vestido así.",
+    "Mi suéter se ofendió."
+   ],
+   "final": "cerdo"
+  },
+  {
+   "palabras": [
+    "wifi",
+    "internet",
+    "contraseña",
+    "señal",
+    "datos",
+    "bateria",
+    "cargador",
+    "cargar",
+    "megas",
+    "router",
+    "netflix"
+   ],
+   "reaccion": "enojado 📶",
+   "aprobado": [
+    "La clave es: pasa rápido.",
+    "Pasa. Adentro hay dos rayitas.",
+    "Enchufe libre al fondo. Corre."
+   ],
+   "rechazado": [
+    "Sin señal, sin batería y sin permiso.",
+    "La clave del wifi es no.",
+    "Reiníciate y vuelve a intentar."
+   ]
+  },
+  {
+   "palabras": [
+    "perdido",
+    "perdida",
+    "perdi",
+    "direccion",
+    "mapa",
+    "ubicacion"
+   ],
+   "reaccion": "duda 🗺️",
+   "aprobado": [
+    "Yo también estoy perdido. Entra y buscamos.",
+    "Pasa, y gira a la derecha. Creo.",
+    "Todos los caminos llevan aquí. Suerte."
+   ],
+   "rechazado": [
+    "Recalculando. Es por el otro lado.",
+    "Lo que perdiste fue la vergüenza.",
+    "El mapa también dijo que no."
+   ]
+  },
+  {
+   "palabras": [
+    "loteria",
+    "apostar",
+    "casino",
+    "suerte",
+    "ganar",
+    "premio",
+    "bingo",
+    "tombola",
+    "jackpot"
+   ],
+   "reaccion": "sorpresa 🎰",
+   "aprobado": [
+    "Si ganas, somos familia.",
+    "Pasa. Hoy es tu día. Más o menos.",
+    "Compra uno para mí también."
+   ],
+   "rechazado": [
+    "Tu premio es esta conversación.",
+    "Número ganador: ninguno de los tuyos.",
+    "Se acabó la suerte. Quedan facturas."
+   ]
+  },
+  {
+   "palabras": [
+    "pescar",
+    "pescado",
+    "pez",
+    "tiburon",
+    "mar",
+    "barco",
+    "nadar",
+    "peces",
+    "ballena",
+    "delfin",
+    "oceano"
+   ],
+   "reaccion": "asco 🐟",
+   "aprobado": [
+    "Pasa, marinero. Trae uno grande.",
+    "El mar está tranquilo. Yo no. Pasa.",
+    "Pasa, pero no cuentes que era así de grande."
+   ],
+   "rechazado": [
+    "Ese pez te lo inventaste.",
+    "Naufragaste en la puerta.",
+    "El tiburón pidió otro menú."
+   ]
+  },
+  {
+   "palabras": [
+    "libro",
+    "libros",
+    "leer",
+    "biblioteca",
+    "poema",
+    "escribir"
+   ],
+   "reaccion": "aburrido 📖",
+   "aprobado": [
+    "Alguien que lee. Abran, abran.",
+    "Pasa en silencio, cerebrito.",
+    "Pasa, y cuéntame el final."
+   ],
+   "rechazado": [
+    "Tu historia necesita otro final.",
+    "Leí tu motivo. Una estrella.",
+    "El libro no era de colorear."
+   ]
+  },
+  {
+   "palabras": [
+    "raton",
+    "cucaracha",
+    "araña",
+    "insecto",
+    "paloma",
+    "mosquito",
+    "ratas",
+    "rata",
+    "cucarachas",
+    "serpiente",
+    "culebra"
+   ],
+   "reaccion": "asco 🪳",
+   "aprobado": [
+    "Pasa, valiente. Lleva la chancla.",
+    "Pasa, y saluda a mis compañeros de oficina.",
+    "Adentro hay varias. Son simpáticas."
+   ],
+   "rechazado": [
+    "La cucaracha sí tiene permiso.",
+    "Los mosquitos ya cenaron. Suerte.",
+    "Aplastado. Tu permiso, digo."
+   ],
+   "final": "animal"
+  },
+  {
+   "palabras": [
+    "jaja",
+    "jeje",
+    "jiji",
+    "xd",
+    "lol",
+    "jsjs",
+    "risas",
+    "carcajada"
+   ],
+   "reaccion": "risa 😂",
+   "aprobado": [
+    "¿De qué te ríes? Ya me contagiaste. Pasa.",
+    "Pasajero contento no da problemas. Adelante."
+   ],
+   "rechazado": [
+    "¿Te da risa mi ventanilla? Ríete afuera.",
+    "El último chiste es mi sello rojo."
+   ],
+   "prioridad": -3
+  },
+  {
+   "palabras": [
+    "peru",
+    "mexico",
+    "colombia",
+    "argentina",
+    "chile",
+    "españa",
+    "venezuela",
+    "ecuador",
+    "bolivia",
+    "eeuu",
+    "usa",
+    "miami",
+    "brasil",
+    "paraguay",
+    "uruguay",
+    "guatemala",
+    "honduras",
+    "salvador",
+    "nicaragua",
+    "costarica",
+    "panama",
+    "cuba",
+    "dominicana",
+    "puertorico",
+    "lima",
+    "bogota",
+    "caracas",
+    "santiago",
+    "quito",
+    "peruano",
+    "peruana",
+    "mexicano",
+    "colombiano",
+    "colombiana",
+    "chileno",
+    "chilena",
+    "argentino",
+    "venezolano",
+    "venezolana",
+    "ecuatoriano",
+    "boliviano",
+    "pais",
+    "extranjero"
+   ],
+   "reaccion": "feliz 🌎",
+   "aprobado": [
+    "¡Gran tierra la tuya! Sello bonito para ti.",
+    "De tan lejos y con esa energía. ¡Pasa!"
+   ],
+   "rechazado": [
+    "Tu país me encanta. Tu pasaporte, no.",
+    "Queda lejísimos. Buen viaje de regreso."
+   ],
+   "prioridad": -2
+  },
+  {
+   "palabras": [
+    "crack",
+    "genio",
+    "capo",
+    "elmejor",
+    "grande",
+    "amable",
+    "admiro",
+    "teamo",
+    "tequiero",
+    "idolo",
+    "maquina",
+    "lomaximo",
+    "buenagente",
+    "eresbueno"
+   ],
+   "reaccion": "orgulloso 😌",
+   "aprobado": [
+    "Por fin alguien con buen gusto. ¡Adelante!",
+    "Dilo más fuerte, que no escuchó mi mamá. Pasa."
+   ],
+   "rechazado": [
+    "Los halagos me gustan. Tu pasaporte, no.",
+    "Muy bonito. Igual te falta un papel."
+   ],
+   "prioridad": -1
+  },
+  {
+   "palabras": [
+    "calvo",
+    "viejo",
+    "gordo",
+    "narizon",
+    "amargado",
+    "renegon",
+    "gruñon",
+    "malo",
+    "tonto",
+    "loco",
+    "abusivo",
+    "corrupto",
+    "mentiroso",
+    "payaso"
+   ],
+   "reaccion": "enojado 😤",
+   "aprobado": [
+    "Me lo dijiste en la cara. Qué valiente. Pasa.",
+    "Amargado no, concentrado. Pasa ya."
+   ],
+   "rechazado": [
+    "Lo escuché clarito. ¡Fuera de mi vista!",
+    "Y tú con esa foto de pasaporte. ¡Fuera!"
+   ],
+   "prioridad": -1,
+   "final": "guante"
+  },
+  {
+   "palabras": [
+    "saludame",
+    "mandame",
+    "mencioname",
+    "leeme",
+    "leelo",
+    "respondeme",
+    "hazmecaso",
+    "caso",
+    "saludito",
+    "minombre"
+   ],
+   "reaccion": "feliz 📣",
+   "aprobado": [
+    "¡Saludo oficial, con sello y todo! Pasa.",
+    "¡Un saludo para toda tu cuadra! Adelante."
+   ],
+   "rechazado": [
+    "Saludo concedido. La entrada, no.",
+    "Dos saludos en uno: hola y chau."
+   ],
+   "prioridad": 1
+  },
+  {
+   "palabras": [
+    "juego",
+    "juega",
+    "explicame",
+    "entiendo",
+    "primeravez",
+    "primera",
+    "reglas",
+    "funciona",
+    "consiste",
+    "trata"
+   ],
+   "reaccion": "duda 🎲",
+   "aprobado": [
+    "Fácil: tú hablas y yo sello. ¡Hoy pasas!",
+    "¿Primera vez? La casa invita. ¡Adelante!"
+   ],
+   "rechazado": [
+    "Primera lección: a veces digo que no.",
+    "El juego es así: fuera, y lo intentas otra vez."
+   ],
+   "prioridad": -0.5
+  },
+  {
+   "palabras": [
+    "frio",
+    "calor",
+    "lluvia",
+    "llover",
+    "nieve",
+    "tormenta",
+    "abrigo",
+    "invierno",
+    "verano",
+    "clima",
+    "sudando"
+   ],
+   "reaccion": "duda 🌦️",
+   "aprobado": [
+    "Adentro hay aire acondicionado. Pasa.",
+    "Con este clima no dejo a nadie afuera."
+   ],
+   "rechazado": [
+    "El pronóstico dice: lluvia de sellos rojos.",
+    "Abrígate bien, porque te quedas afuera."
+   ]
+  },
+  {
+   "palabras": [
+    "suegra",
+    "suegro",
+    "cuñado",
+    "cuñada",
+    "nuera",
+    "yerno"
+   ],
+   "reaccion": "sorpresa 😱",
+   "aprobado": [
+    "¿La suegra? Corre, yo la distraigo.",
+    "Ya tienes bastante castigo. Adelante."
+   ],
+   "rechazado": [
+    "Tu suegra me llamó. Dijo que no.",
+    "Por tu bien, no te dejo pasar."
+   ]
+  },
+  {
+   "palabras": [
+    "pirata",
+    "tesoro",
+    "oro",
+    "cofre",
+    "isla",
+    "diamante",
+    "diamantes",
+    "joyas"
+   ],
+   "reaccion": "sorpresa 🏴‍☠️",
+   "aprobado": [
+    "La mitad del tesoro es mía. ¡Trato hecho!",
+    "Deje el loro en la entrada y pase, capitán."
+   ],
+   "rechazado": [
+    "Aquí no se acepta oro enterrado.",
+    "¿Tesoro? Devuélvelo donde estaba."
+   ]
+  },
+  {
+   "palabras": [
+    "robot",
+    "ia",
+    "chatgpt",
+    "bot",
+    "inteligencia",
+    "siri",
+    "alexa",
+    "computadora"
+   ],
+   "reaccion": "sorpresa 🤖",
+   "aprobado": [
+    "Un robot con modales. Pasa.",
+    "¿Inteligencia artificial? Aquí falta de la otra. Pasa."
+   ],
+   "rechazado": [
+    "Marca la casilla: no soy un robot. Fallaste.",
+    "Error cuatrocientos cuatro: tu visa no existe."
+   ]
+  },
+  {
+   "palabras": [
+    "dinosaurio",
+    "dragon",
+    "unicornio",
+    "sirena",
+    "hada",
+    "duende",
+    "magia",
+    "mago",
+    "hechizo",
+    "poderes",
+    "hogwarts",
+    "harry",
+    "potter",
+    "pokemon"
+   ],
+   "reaccion": "sorpresa 🪄",
+   "aprobado": [
+    "Seres mágicos por la fila de siempre. ¡Adelante!",
+    "Desaparece esta cola y la visa es tuya. ¡Pasa!"
+   ],
+   "rechazado": [
+    "¡Abracadabra! Desapareciste de mi lista.",
+    "Tu magia no funciona en mi ventanilla."
+   ],
+   "final": "animal"
+  },
+  {
+   "palabras": [
+    "añonuevo",
+    "año",
+    "uvas",
+    "brindar",
+    "brindis",
+    "propositos",
+    "fuegosartificiales"
+   ],
+   "reaccion": "feliz 🎆",
+   "aprobado": [
+    "Año nuevo, visa nueva. ¡Pasa!",
+    "¡Doce uvas y un sello verde! Adelante."
+   ],
+   "rechazado": [
+    "Propósito de año nuevo: otro pasaporte.",
+    "Vuelve el próximo año. Falta poquito."
+   ]
+  },
+  {
+   "palabras": [
+    "hacker",
+    "hackear",
+    "hackeo",
+    "virus",
+    "codigo",
+    "sistema",
+    "trampa",
+    "hack",
+    "clave"
+   ],
+   "reaccion": "enojado 💻",
+   "aprobado": [
+    "Arréglame la computadora y no vi nada. Pasa.",
+    "Ya estabas adentro del sistema. Pasa nomás."
+   ],
+   "rechazado": [
+    "Mi contraseña es fuera. Con mayúscula.",
+    "Ingreso fallido. Te quedan cero intentos."
+   ],
+   "final": "carcel"
+  },
+  {
+   "palabras": [
+    "carcel",
+    "preso",
+    "presa",
+    "libertad",
+    "escapar",
+    "escaparme",
+    "fugarme",
+    "fuga",
+    "inocente",
+    "huir",
+    "libre"
+   ],
+   "reaccion": "enojado ⛓️",
+   "aprobado": [
+    "Inocente hasta nuevo aviso. Pasa.",
+    "Yo no te vi, tú no me viste. ¡Corre!"
+   ],
+   "rechazado": [
+    "¿Escapar? Te guardé una celda con vista.",
+    "De la cárcel a mi ventanilla, y de regreso."
+   ],
+   "final": "carcel"
+  },
+  {
+   "palabras": [
+    "gratis",
+    "descuento",
+    "oferta",
+    "promocion",
+    "rebaja",
+    "barato",
+    "cupon",
+    "sorteo"
+   ],
+   "reaccion": "orgulloso 🏷️",
+   "aprobado": [
+    "Hoy hay dos por uno en sellos verdes. ¡Pasa!",
+    "Gratis es mi palabra favorita. Adelante."
+   ],
+   "rechazado": [
+    "La oferta terminó justo antes de ti.",
+    "La salida también es gratis. Aprovecha."
+   ]
+  },
+  {
+   "palabras": [
+    "perdon",
+    "perdoname",
+    "disculpa",
+    "disculpe",
+    "losiento",
+    "arrepentido",
+    "arrepentida",
+    "oportunidad",
+    "denuevo",
+    "otravez"
+   ],
+   "reaccion": "duda 🥹",
+   "aprobado": [
+    "Segunda oportunidad concedida. No la gastes.",
+    "Hoy amanecí blando. Pasa, pasa."
+   ],
+   "rechazado": [
+    "Perdonado sí. Aprobado no.",
+    "Acepto la disculpa. La visa, todavía no."
+   ],
+   "prioridad": 0.5
+  },
+  {
+   "palabras": [
+    "chiste",
+    "broma",
+    "cuento",
+    "comedia",
+    "circo",
+    "chistoso"
+   ],
+   "reaccion": "risa 🎪",
+   "aprobado": [
+    "Me reí por dentro. Cuenta como visa.",
+    "El circo queda adentro. ¡Adelante, colega!"
+   ],
+   "rechazado": [
+    "Ese chiste ya tenía canas. Fuera.",
+    "Payaso ya tengo uno, y se llama Pipo."
+   ]
+  },
+  {
+   "palabras": [
+    "miedo",
+    "nervioso",
+    "nerviosa",
+    "susto",
+    "asustado",
+    "asustada",
+    "panico"
+   ],
+   "reaccion": "sorpresa 😰",
+   "aprobado": [
+    "Respira hondo. Solo muerdo los lunes. Pasa."
+   ],
+   "rechazado": [
+    "El miedo se te nota. La visa, no."
+   ]
+  },
+  {
+   "palabras": [
+    "tarde",
+    "apurado",
+    "apurada",
+    "apuro",
+    "rapido",
+    "prisa",
+    "urgente",
+    "emergencia",
+    "hora",
+    "temprano"
+   ],
+   "reaccion": "duda ⏰",
+   "aprobado": [
+    "Justo a tiempo. ¡Corre, corre!",
+    "Tanto apuro me dio risa. Pasa."
+   ],
+   "rechazado": [
+    "Llegaste tarde. Por un segundo, pero tarde.",
+    "El apuro es tuyo. La calma es mía."
+   ],
+   "prioridad": -0.5
+  },
+  {
+   "palabras": [
+    "si",
+    "no",
+    "ok",
+    "okay",
+    "aja",
+    "dale",
+    "vamos",
+    "bueno",
+    "listo",
+    "yo",
+    "ya",
+    "aqui",
+    "presente"
+   ],
+   "reaccion": "duda 😐",
+   "aprobado": [
+    "Pocas palabras y bien dichas. Pasa."
+   ],
+   "rechazado": [
+    "Tan pocas palabras, y ninguna me convenció."
+   ],
+   "prioridad": -6,
+   "corto": true
+  },
+  {
+   "palabras": [
+    "porque",
+    "que",
+    "como",
+    "cuando",
+    "donde",
+    "quien",
+    "cual",
+    "cuanto",
+    "cuantos",
+    "pregunta",
+    "saber"
+   ],
+   "reaccion": "duda ❓",
+   "aprobado": [
+    "Las preguntas las hago yo, pero esa me gustó. Pasa.",
+    "No tengo respuesta, pero tengo sello verde."
+   ],
+   "rechazado": [
+    "Demasiadas preguntas para tan poco pasaporte.",
+    "La respuesta es no. ¿Cuál era la pregunta?"
+   ],
+   "prioridad": -5,
+   "pregunta": true
+  }
+ ],
+ "animal": {
+  "oveja": [
+   "¡Que alguien abra el paso! La oveja quiere salir."
   ],
-  "ayudanteRelleno": ["Jefe, ¿ya es hora de almorzar? ¿Y ahora? ¿Y ahora?", "¡Escriban a qué vienen! ¡Es gratis y yo me aburro!", "Jefe, no hay nadie en la frontera. ¿Jugamos a las escondidas?", "Una rosita y avanzan un puesto. ¡Yo les aviso nomás!", "Jefe, ¿en la foto de su pasaporte también salió enojado?", "¡Pasen, pasen! ¡El jefe no muerde! Yo sí, pero poquito.", "Yo aquí mando un poquito. Muy poquito. Casi nada.", "¡Compartan el live, que quiero ser famoso!"],
-  "ayudanteLlama": ["¡El siguiente! ¡Pasaporte en la mano!", "¡Pase, pase! ¡Sonría para la foto del pasaporte!", "¡Jefe, llegó otro! ¡Y trae cara de turista!", "¡Motor apagado y papeles listos, por favor!", "¡Siguiente en ventanilla! ¡Sin empujar!", "¡Atención, viajero nuevo! ¿Cuál es su motivo de viaje?", "¡Avance, avance! ¡La raya amarilla es para respetarla!"],
-  "ayudanteSalvar": ["¡Jefe, espere! ¡No le ponga el sello rojo!", "¡Rápido, corazones! ¡Que se nos va!", "¡Vamos, vamos! ¡Toquen la pantalla, que sí se puede!", "¡No lo dejen solito en la frontera! ¡Tap, tap, tap!"],
-  "ayudanteResponde": ["¡A la orden, jefe! ¿Dónde está el café?", "¡Mucho! Me he ganado un café imaginario."],
-  "ayudanteSeVa": ["Hora de fichar la salida, ayudante. Espero que te gustara la oficina."],
-  "recorridoInicio": ["Cinco historias nuevas nos esperan.", "Veamos quién viene en la fila.", "A ver, ¿qué caras tenemos hoy en la fila?", "Voy a revisar la cola. ¡Todos derechitos!"],
-  "recorridoFin": ["Bien, volvamos a la ventanilla.", "Ya los vi a todos. Uno me dio miedo.", "Muy bien. ¡A trabajar!"],
-  "relleno": ["Escribe tu motivo de viaje en el chat. Es gratis, como mi paciencia.", "¿Quién sigue en la frontera? No me hagan salir a buscarlos.", "Aquí se entra con un buen motivo, o no se entra.", "Llevo dos horas sellando pasaportes y nadie me trajo café.", "Este suéter no se plancha solo.", "La frontera está muy tranquila. Eso me da mala espina.", "Si no viene ningún viajero, me voy a poner a bailar solo.", "Cuéntenme, ¿a qué vienen? Prometo reírme bajito.", "Hoy amanecí con ganas de dar visas. Aprovechen antes del almuerzo.", "Mi perro ya revisó más pasaportes que yo."],
-  "seguidor": ["¡Nuevo seguidor! Ese sí sabe elegir.", "¡Bienvenido a la familia! Se sirve café a las cinco.", "¡Uno más que me sigue! Ya necesito guardaespaldas.", "Gracias por seguirme. Pero no me sigas hasta mi casa."],
-  "carcel": ["Esa cara no me convence. ¡Directo a la cárcel!", "Cara no válida. ¡Llévenselo!", "Tu foto y tu cara no coinciden. ¡A la celda!"],
-  "carcelDentro": ["Disfruta tu suite. No incluye desayuno.", "Aquí te quedas, por sospechoso y por guapo.", "La fianza cuesta una rosa. O dos."],
-  "banos": ["Lo máximo que puedo ofrecerte es... ¡limpiar baños!", "Tengo el puesto perfecto para ti: ¡jefe de inodoros!"],
-  "banosDentro": ["¡Frota con ganas! Quiero ver mi reflejo.", "Te faltó una esquina. Siempre falta una esquina."],
-  "cerdo": ["¡Ahora eres un cerdo! Te queda precioso.", "¡Oink, oink! Por fin alguien honesto."],
-  "guante": ["¡Rechazado con mucho cariño!", "¡Buen viaje! Escribe cuando aterrices."],
-  "lluvia": ["¡Lo lograron! ¡Que llueva comida!", "¡Tantos me gusta que el cielo se rompió!", "¡Abran la boca, que está lloviendo premio!", "¡Paraguas no, plato! ¡Traigan un plato!"],
-  "podio": ["Un aplauso para los más generosos de Migraciones.", "Estos tres tienen mi respeto. Y mi café.", "Miren qué elegancia. ¡Aplausos para los tres!"],
-  "meteoritoLlega": ["¿Eso que viene es un meteorito? ¡Corran!", "¡Meteorito a la vista! ¡Sálvese quien pueda!"],
-  "risa": ["¡Ja, ja, ja! ¿Vieron la cara que puso?", "¡Ja, ja! Por esto no pido vacaciones.", "¡Ja, ja, ja! Lo voy a contar en el almuerzo.", "¡Ay, me duele la panza de tanto reír!", "¡Ja, ja! Y todavía me pagan por esto."],
-  "caravana": ["¡Arriba esa barrera! ¡Alguien pagó la entrada de todos!", "¡Pasen, pasen, pasen! ¡Hoy no reviso nada!"],
-  "caravanaFin": ["Pasó la cola entera. Me quedé sin trabajo en un minuto."],
-  "estatua": ["¿Una estatua? ¡A mí nunca me hicieron ni un llavero!", "¡De oro puro! ¡Nadie la toque, que la estoy mirando yo!"],
-  "leonRuido": ["¿Qué fue ese ruido? ¡Que nadie se mueva!"],
-  "leonLlega": ["¡Un león en mi ventanilla! ¡Y no trajo pasaporte!"],
-  "leonReverencia": ["¡Arrodíllense todos! ¡Llegó la realeza!"],
-  "leonAprobado": ["Aprobado, aprobado. ¿Quién le va a decir que no?"],
-  "leonBaile": ["¡Que suene la música! ¡La realeza quiere bailar!"],
-  "graciasGigante": ["Con ese regalo compro la frontera entera."],
-  "horaFeliz": ["¡Hora feliz! ¡Hoy pasan casi todos! ¡Escriban ya!", "¡Me pusieron de buenas! ¡Abran esa barrera!", "¡Estoy tan feliz que hoy apruebo hasta a mi suegra!"],
-  "modoFuria": ["¡Se acabó mi paciencia! ¡Hoy no pasa nadie!", "¡Modo furia! ¡O me dan me gusta, o los rechazo a todos!"],
-  "furiaPasa": ["Uf. Ya respiré. Gracias, me hacía falta.", "Bueno, ya se me pasó. Pero los estoy vigilando."],
-  "baile": ["¡A bailar todos! ¡Es una orden oficial!", "¡Música, maestro! ¡Nadie se queda sentado!", "¡Suelten el volante y muevan ese cuerpo!", "¡El que no baila, no pasa!", "¡Suban el volumen! ¡Que tiemble la frontera!"],
-  "pideLikes": ["¡Tap, tap, tap! ¡Denle a esa pantalla, que no muerde!", "¿Quieren premio? ¡Toquen la pantalla hasta que les duela el dedo!", "¡Denle corazones! Con cada uno me pongo un poquito más guapo.", "¡Falta poquito para el premio! ¡Todos a tocar la pantalla!", "A ver esos dedos. ¡Tap, tap, tap! ¡Más rápido!", "El que no toque la pantalla, se va al final de la fila.", "¡Quiero ver corazones! Mi mamá me está mirando.", "¿Solo eso? Mi abuelita toca más rápido. ¡Denle, denle!"],
-  "salvar": ["Lo voy a rechazar... ¡a menos que lo salven! ¡Tap, tap, tap!", "¿Lo quieren en la ciudad? ¡Demuéstrenlo! ¡Toquen la pantalla!", "No me convence. ¡Tienen unos segundos para salvarlo!", "Tengo el sello rojo en la mano. ¡Tap, tap si quieren que pase!", "Ustedes deciden. ¡Corazones, y se queda! ¡Silencio, y se va!"],
-  "salvado": ["¡El público manda! Pasa, antes de que me arrepienta.", "¡Te salvaron! Les debes un helado a todos.", "¡Cuántos corazones! Está bien, está bien. ¡Adentro!", "¿Tantos amigos tienes? ¡Aprobado por el pueblo!"],
-  "noSalvado": ["Nadie movió un dedo por ti. ¡Fuera!", "¿Escuchas eso? Es el silencio de tus amigos. Rechazado.", "Casi te salvan. Casi. ¡Rechazado!", "El público habló. Bueno, no habló. ¡Fuera!"],
-  "barreraLibre": ["¡Barrera libre! Los siguientes pasan gratis, por orden del público.", "¡Se lo ganaron! A los próximos ni les reviso el pasaporte."],
-  "oficios": ["🛏️ Probador de almohadas", "🦆 Entrenador de patos", "🥄 Afilador de cucharas", "☁️ Contador de nubes", "🧦 Detective de medias perdidas", "🍞 Guardián del pan caliente", "🐢 Paseador de tortugas", "🥔 Peluquero de papas", "📣 Gritador de ofertas", "🛗 Aplaudidor de ascensores", "🕶️ Modelo de tapas de olla", "🐌 Juez de carreras de caracoles", "🌵 Masajista de cactus", "🥚 Pulidor de huevos", "🪑 Calentador de sillas", "🧊 Domador de cubos de hielo", "🎈 Inflador de egos", "🚿 Cantante de ducha", "🍌 Vigilante de plátanos", "📺 Buscador del control remoto", "🐓 Despertador de gallos", "🥁 Baterista de ollas", "🧀 Escalador de quesos", "🪞 Doble de tu propio espejo", "🍝 Peinador de fideos", "🐧 Vendedor de helados a pingüinos", "🧹 Piloto de escoba", "🥱 Entrenador de bostezos", "🍟 Escolta de papas fritas", "👻 Asustador de fantasmas", "🕺 Bailarín de semáforo"],
-  "personaSi": ["¡Gracias, jefecito!", "¡Sííí! ¡Lo logré!", "¡No lo puedo creer!", "¡Te amo, jefe!", "¡Mamá, ya entré!", "¡Eso, eso, eso!", "¡Lloro de felicidad!", "¡Sabía que me querías!", "¡Vámonos, que se arrepiente!", "¡Hoy es mi día!"],
-  "personaNo": ["¡Nooooo!", "¡Pero, jefecito!", "¡No es justo!", "¡Exijo hablar con el gerente!", "¿Y ahora qué le digo a mi mamá?", "¡Me vas a extrañar!", "¡Yo te seguía!", "¡Hice toda la fila para esto!", "¡Ay, no, otra vez no!", "¡Esto lo sabrá todo TikTok!"]
+  "gallina": [
+   "¡Una gallina en plena carretera! Vaya día de trabajo."
+  ],
+  "vaca": [
+   "Una vaca sin pasaporte. Lo que me faltaba."
+  ],
+  "cerdo": [
+   "Ese cerdito tiene mejor foto que yo."
+  ],
+  "general": [
+   "¿Esto cuenta como pasajero con cuatro patas?",
+   "No todos los permisos terminan con un humano."
+  ]
+ },
+ "graciasRosa": [
+  "¡Gracias por la rosa! Migraciones registra ese avance.",
+  "Una rosa para el jefe. Avanza, avanza.",
+  "¡Una rosa! Nadie me regalaba flores desde mi primera multa.",
+  "¡Qué linda rosa! Avanza, romántico.",
+  "¡Rosa recibida! Esto queda en tu expediente, en la parte buena.",
+  "Me encantan las rosas. No le digan a mi jefe."
+ ],
+ "graciasRosa5": [
+  "¡Gracias por la rosa de diez! El avance está registrado.",
+  "Cinco puestos de un salto. Así se hace."
+ ],
+ "graciasPrimero": [
+  "¡Abran paso! Este viene directo al frente.",
+  "Regalo de lujo. Primero en la fila.",
+  "¡Atención! Pasajero importante. ¡Todos a un lado!",
+  "¡Al frente! Así se viaja en primera clase.",
+  "¿Hacer cola? Este no sabe qué es eso. ¡Adelante!"
+ ],
+ "destruir": [
+  "Adiós a la fila. Qué paz.",
+  "Se acabó la fila. Hoy salgo temprano.",
+  "¡Fila limpia! Alguien tráigame una escoba."
+ ],
+ "ayudanteLlega": [
+  "Tenemos ayudante nuevo. ¡Ponte la gorra!",
+  "¡Refuerzos! Bienvenido, colega. No toques mi café."
+ ],
+ "ayudanteSi": [
+  "¡Ese me cayó bien, jefe! ¡Otro igualito!",
+  "¡Bienvenido! Las visas de broma están al fondo.",
+  "¡Jefe, hoy está usted muy bueno! ¿Se siente bien?",
+  "Yo también lo dejaba pasar. Bueno, yo dejo pasar a todos.",
+  "¡Sello verde! ¡Me encanta ese sello!",
+  "¡Pasó! ¡Y yo que había apostado que no!",
+  "¿Vio la foto de su pasaporte? ¡Casi lloro, jefe!",
+  "¡Uno más en la ciudad! ¡Que siga la fiesta!"
+ ],
+ "ayudanteNo": [
+  "¡Uy! ¡Ese sello rojo dolió hasta acá!",
+  "¡Pobrecito! Bueno, ya. ¡El siguiente!",
+  "Jefe, un día de estos nos cierran la oficina.",
+  "¡Yo le dije que trajera un mejor motivo de viaje!",
+  "¿Y si lo dejamos volver mañana? ¿No? Bueno.",
+  "¡Tranquilo, viajero! ¡Escribe otro motivo y vuelves!",
+  "¡Qué carácter, jefe! Tome agüita.",
+  "Ese ya no vuelve. ¡Ah, mira, ya está en la cola!"
+ ],
+ "ayudanteLikes": [
+  "¡Oigan! ¡Tap, tap, tap! ¡Que mi jefe anda de mal humor!",
+  "¡Si llenan la barra, yo bailo! ¡Lo prometo!",
+  "¡Corazones, corazones! ¡Yo como de eso!",
+  "¡Toquen la pantalla, que ya casi hay premio!",
+  "¡A ver quién toca más rápido! ¡Yo voy ganando!",
+  "¡Un corazoncito para el ayudante! ¡Uno solito!"
+ ],
+ "ayudanteRelleno": [
+  "Jefe, ¿ya es hora de almorzar? ¿Y ahora? ¿Y ahora?",
+  "¡Escriban a qué vienen! ¡Es gratis y yo me aburro!",
+  "Jefe, no hay nadie en la frontera. ¿Jugamos a las escondidas?",
+  "Una rosita y avanzan un puesto. ¡Yo les aviso nomás!",
+  "Jefe, ¿en la foto de su pasaporte también salió enojado?",
+  "¡Pasen, pasen! ¡El jefe no muerde! Yo sí, pero poquito.",
+  "Yo aquí mando un poquito. Muy poquito. Casi nada.",
+  "¡Compartan el live, que quiero ser famoso!"
+ ],
+ "ayudanteLlama": [
+  "¡El siguiente! ¡Pasaporte en la mano!",
+  "¡Pase, pase! ¡Sonría para la foto del pasaporte!",
+  "¡Jefe, llegó otro! ¡Y trae cara de turista!",
+  "¡Motor apagado y papeles listos, por favor!",
+  "¡Siguiente en ventanilla! ¡Sin empujar!",
+  "¡Atención, viajero nuevo! ¿Cuál es su motivo de viaje?",
+  "¡Avance, avance! ¡La raya amarilla es para respetarla!"
+ ],
+ "ayudanteSalvar": [
+  "¡Jefe, espere! ¡No le ponga el sello rojo!",
+  "¡Rápido, corazones! ¡Que se nos va!",
+  "¡Vamos, vamos! ¡Toquen la pantalla, que sí se puede!",
+  "¡No lo dejen solito en la frontera! ¡Tap, tap, tap!"
+ ],
+ "ayudanteResponde": [
+  "¡A la orden, jefe! ¿Dónde está el café?",
+  "¡Mucho! Me he ganado un café imaginario."
+ ],
+ "ayudanteSeVa": [
+  "Hora de fichar la salida, ayudante. Espero que te gustara la oficina."
+ ],
+ "recorridoInicio": [
+  "Cinco historias nuevas nos esperan.",
+  "Veamos quién viene en la fila.",
+  "A ver, ¿qué caras tenemos hoy en la fila?",
+  "Voy a revisar la cola. ¡Todos derechitos!"
+ ],
+ "recorridoFin": [
+  "Bien, volvamos a la ventanilla.",
+  "Ya los vi a todos. Uno me dio miedo.",
+  "Muy bien. ¡A trabajar!"
+ ],
+ "relleno": [
+  "Escribe tu motivo de viaje en el chat. Es gratis, como mi paciencia.",
+  "¿Quién sigue en la frontera? No me hagan salir a buscarlos.",
+  "Aquí se entra con un buen motivo, o no se entra.",
+  "Llevo dos horas sellando pasaportes y nadie me trajo café.",
+  "Este suéter no se plancha solo.",
+  "La frontera está muy tranquila. Eso me da mala espina.",
+  "Si no viene ningún viajero, me voy a poner a bailar solo.",
+  "Cuéntenme, ¿a qué vienen? Prometo reírme bajito.",
+  "Hoy amanecí con ganas de dar visas. Aprovechen antes del almuerzo.",
+  "Mi perro ya revisó más pasaportes que yo."
+ ],
+ "seguidor": [
+  "¡Nuevo seguidor! Ese sí sabe elegir.",
+  "¡Bienvenido a la familia! Se sirve café a las cinco.",
+  "¡Uno más que me sigue! Ya necesito guardaespaldas.",
+  "Gracias por seguirme. Pero no me sigas hasta mi casa."
+ ],
+ "carcel": [
+  "Esa cara no me convence. ¡Directo a la cárcel!",
+  "Cara no válida. ¡Llévenselo!",
+  "Tu foto y tu cara no coinciden. ¡A la celda!"
+ ],
+ "carcelDentro": [
+  "Disfruta tu suite. No incluye desayuno.",
+  "Aquí te quedas, por sospechoso y por guapo.",
+  "La fianza cuesta una rosa. O dos."
+ ],
+ "banos": [
+  "Lo máximo que puedo ofrecerte es... ¡limpiar baños!",
+  "Tengo el puesto perfecto para ti: ¡jefe de inodoros!"
+ ],
+ "banosDentro": [
+  "¡Frota con ganas! Quiero ver mi reflejo.",
+  "Te faltó una esquina. Siempre falta una esquina."
+ ],
+ "cerdo": [
+  "¡Ahora eres un cerdo! Te queda precioso.",
+  "¡Oink, oink! Por fin alguien honesto."
+ ],
+ "guante": [
+  "¡Rechazado con mucho cariño!",
+  "¡Buen viaje! Escribe cuando aterrices."
+ ],
+ "lluvia": [
+  "¡Lo lograron! ¡Que llueva comida!",
+  "¡Tantos me gusta que el cielo se rompió!",
+  "¡Abran la boca, que está lloviendo premio!",
+  "¡Paraguas no, plato! ¡Traigan un plato!"
+ ],
+ "podio": [
+  "Un aplauso para los más generosos de Migraciones.",
+  "Estos tres tienen mi respeto. Y mi café.",
+  "Miren qué elegancia. ¡Aplausos para los tres!"
+ ],
+ "meteoritoLlega": [
+  "¿Eso que viene es un meteorito? ¡Corran!",
+  "¡Meteorito a la vista! ¡Sálvese quien pueda!"
+ ],
+ "risa": [
+  "¡Ja, ja, ja! ¿Vieron la cara que puso?",
+  "¡Ja, ja! Por esto no pido vacaciones.",
+  "¡Ja, ja, ja! Lo voy a contar en el almuerzo.",
+  "¡Ay, me duele la panza de tanto reír!",
+  "¡Ja, ja! Y todavía me pagan por esto."
+ ],
+ "caravana": [
+  "¡Arriba esa barrera! ¡Alguien pagó la entrada de todos!",
+  "¡Pasen, pasen, pasen! ¡Hoy no reviso nada!"
+ ],
+ "caravanaFin": [
+  "Pasó la cola entera. Me quedé sin trabajo en un minuto."
+ ],
+ "estatua": [
+  "¿Una estatua? ¡A mí nunca me hicieron ni un llavero!",
+  "¡De oro puro! ¡Nadie la toque, que la estoy mirando yo!"
+ ],
+ "leonRuido": [
+  "¿Qué fue ese ruido? ¡Que nadie se mueva!"
+ ],
+ "leonLlega": [
+  "¡Un león en mi ventanilla! ¡Y no trajo pasaporte!"
+ ],
+ "leonReverencia": [
+  "¡Arrodíllense todos! ¡Llegó la realeza!"
+ ],
+ "leonAprobado": [
+  "Aprobado, aprobado. ¿Quién le va a decir que no?"
+ ],
+ "leonBaile": [
+  "¡Que suene la música! ¡La realeza quiere bailar!"
+ ],
+ "graciasGigante": [
+  "Con ese regalo compro la frontera entera."
+ ],
+ "horaFeliz": [
+  "¡Hora feliz! ¡Hoy pasan casi todos! ¡Escriban ya!",
+  "¡Me pusieron de buenas! ¡Abran esa barrera!",
+  "¡Estoy tan feliz que hoy apruebo hasta a mi suegra!"
+ ],
+ "modoFuria": [
+  "¡Se acabó mi paciencia! ¡Hoy no pasa nadie!",
+  "¡Modo furia! ¡O me dan me gusta, o los rechazo a todos!"
+ ],
+ "furiaPasa": [
+  "Uf. Ya respiré. Gracias, me hacía falta.",
+  "Bueno, ya se me pasó. Pero los estoy vigilando."
+ ],
+ "baile": [
+  "¡A bailar todos! ¡Es una orden oficial!",
+  "¡Música, maestro! ¡Nadie se queda sentado!",
+  "¡Suelten el volante y muevan ese cuerpo!",
+  "¡El que no baila, no pasa!",
+  "¡Suban el volumen! ¡Que tiemble la frontera!"
+ ],
+ "pideLikes": [
+  "¡Tap, tap, tap! ¡Denle a esa pantalla, que no muerde!",
+  "¿Quieren premio? ¡Toquen la pantalla hasta que les duela el dedo!",
+  "¡Denle corazones! Con cada uno me pongo un poquito más guapo.",
+  "¡Falta poquito para el premio! ¡Todos a tocar la pantalla!",
+  "A ver esos dedos. ¡Tap, tap, tap! ¡Más rápido!",
+  "El que no toque la pantalla, se va al final de la fila.",
+  "¡Quiero ver corazones! Mi mamá me está mirando.",
+  "¿Solo eso? Mi abuelita toca más rápido. ¡Denle, denle!"
+ ],
+ "salvar": [
+  "Lo voy a rechazar... ¡a menos que lo salven! ¡Tap, tap, tap!",
+  "¿Lo quieren en la ciudad? ¡Demuéstrenlo! ¡Toquen la pantalla!",
+  "No me convence. ¡Tienen unos segundos para salvarlo!",
+  "Tengo el sello rojo en la mano. ¡Tap, tap si quieren que pase!",
+  "Ustedes deciden. ¡Corazones, y se queda! ¡Silencio, y se va!"
+ ],
+ "salvado": [
+  "¡El público manda! Pasa, antes de que me arrepienta.",
+  "¡Te salvaron! Les debes un helado a todos.",
+  "¡Cuántos corazones! Está bien, está bien. ¡Adentro!",
+  "¿Tantos amigos tienes? ¡Aprobado por el pueblo!"
+ ],
+ "noSalvado": [
+  "Nadie movió un dedo por ti. ¡Fuera!",
+  "¿Escuchas eso? Es el silencio de tus amigos. Rechazado.",
+  "Casi te salvan. Casi. ¡Rechazado!",
+  "El público habló. Bueno, no habló. ¡Fuera!"
+ ],
+ "barreraLibre": [
+  "¡Barrera libre! Los siguientes pasan gratis, por orden del público.",
+  "¡Se lo ganaron! A los próximos ni les reviso el pasaporte."
+ ],
+ "oficios": [
+  "🛏️ Probador de almohadas",
+  "🦆 Entrenador de patos",
+  "🥄 Afilador de cucharas",
+  "☁️ Contador de nubes",
+  "🧦 Detective de medias perdidas",
+  "🍞 Guardián del pan caliente",
+  "🐢 Paseador de tortugas",
+  "🥔 Peluquero de papas",
+  "📣 Gritador de ofertas",
+  "🛗 Aplaudidor de ascensores",
+  "🕶️ Modelo de tapas de olla",
+  "🐌 Juez de carreras de caracoles",
+  "🌵 Masajista de cactus",
+  "🥚 Pulidor de huevos",
+  "🪑 Calentador de sillas",
+  "🧊 Domador de cubos de hielo",
+  "🎈 Inflador de egos",
+  "🚿 Cantante de ducha",
+  "🍌 Vigilante de plátanos",
+  "📺 Buscador del control remoto",
+  "🐓 Despertador de gallos",
+  "🥁 Baterista de ollas",
+  "🧀 Escalador de quesos",
+  "🪞 Doble de tu propio espejo",
+  "🍝 Peinador de fideos",
+  "🐧 Vendedor de helados a pingüinos",
+  "🧹 Piloto de escoba",
+  "🥱 Entrenador de bostezos",
+  "🍟 Escolta de papas fritas",
+  "👻 Asustador de fantasmas",
+  "🕺 Bailarín de semáforo"
+ ],
+ "personaSi": [
+  "¡Gracias, jefecito!",
+  "¡Sííí! ¡Lo logré!",
+  "¡No lo puedo creer!",
+  "¡Te amo, jefe!",
+  "¡Mamá, ya entré!",
+  "¡Eso, eso, eso!",
+  "¡Lloro de felicidad!",
+  "¡Sabía que me querías!",
+  "¡Vámonos, que se arrepiente!",
+  "¡Hoy es mi día!"
+ ],
+ "personaNo": [
+  "¡Nooooo!",
+  "¡Pero, jefecito!",
+  "¡No es justo!",
+  "¡Exijo hablar con el gerente!",
+  "¿Y ahora qué le digo a mi mamá?",
+  "¡Me vas a extrañar!",
+  "¡Yo te seguía!",
+  "¡Hice toda la fila para esto!",
+  "¡Ay, no, otra vez no!",
+  "¡Esto lo sabrá todo TikTok!"
+ ],
+ "vip": [
+  "¡Alfombra roja! Ese pasaporte es de oro.",
+  "Pasajero VIP. A este no se le revisa nada."
+ ],
+ "helicoptero": [
+  "¿Quién llega en helicóptero a mi frontera?",
+  "¡Llueven billetes! Que pasen tres más, yo invito."
+ ],
+ "protagonista": [
+  "Este minuto tiene dueño. ¡Denle las gracias!"
+ ],
+ "jefeMayor": [
+  "¿Ahora yo tengo jefe? ¡Jefe mayor, usted decide!"
+ ],
+ "jefeMayorPregunta": [
+  "Jefe mayor, ¿pasa o no pasa?",
+  "¿Qué dice, jefe mayor? ¿Sí o no?"
+ ],
+ "jefeMayorSi": [
+  "El jefe mayor dijo que sí. ¡Yo solo sello!",
+  "¡Sí, señor! ¡Aprobado por orden de arriba!"
+ ],
+ "jefeMayorNo": [
+  "El jefe mayor dijo que no. ¡Órdenes son órdenes!",
+  "¡Rechazado! A mí no me miren, yo obedezco."
+ ],
+ "jefeMayorPiensa": [
+  "Lo está pensando mucho. Decido yo."
+ ],
+ "alcalde": [
+  "¡Tenemos alcalde nuevo! ¡Denle la llave de la ciudad!"
+ ],
+ "ordenAlcalde": [
+  "¡A la orden, alcalde! ¡Cúmplase!"
+ ],
+ "rey": [
+  "Ahora manda la realeza. Yo solo traigo el café."
+ ],
+ "ordenRey": [
+  "¡Orden real! ¡Muévanse todos!"
+ ],
+ "poderFin": [
+  "Se acabó el tiempo. ¡Vuelvo a mandar yo!"
+ ],
+ "leyenda": [
+  "Su foto se queda en el muro de leyendas. ¡Qué honor!"
+ ],
+ "metaBaile": [
+  "¡Llegamos a la meta! ¡Empieza el baile!",
+  "¡Meta cumplida! ¡Todos a la pista!"
+ ],
+ "metaPremio": [
+  "¡Subimos de nivel! Miren lo que se ganaron."
+ ],
+ "vecino": [
+  "¡Vecino nuevo en la ciudad! Que le den su llave.",
+  "Otro vecino más. Esto ya parece mi barrio."
+ ],
+ "bus": [
+  "¡Un bus lleno de turistas! Alguien compartió el live.",
+  "¿Otro bus? ¡Gracias por traer gente!"
+ ],
+ "inicioEspera": [
+  "Ya casi abrimos. Vayan escribiendo a qué vienen."
+ ],
+ "inicio": [
+  "¡Se abre la frontera! ¡Pasaportes en la mano!"
+ ],
+ "finalAviso": [
+  "¡Atención! Ya vamos a cerrar. ¡Son los últimos que pasan!"
+ ],
+ "finalUltimo": [
+  "¡Queda un minuto! ¡Corran, que cierro!"
+ ],
+ "finalAdios": [
+  "Se cerró la frontera. ¡Gracias por venir! Nos vemos en el próximo live."
+ ],
+ "pipoVip": [
+  "¡Saluden, saluden! ¡Llegó un VIP!"
+ ],
+ "pipoHelicoptero": [
+  "¡Jefe, viene volando! ¡Y trae billetes!"
+ ],
+ "pipoJefeMayor": [
+  "¡Ja! ¡Ahora usted también tiene jefe, jefe!"
+ ],
+ "pipoAlcalde": [
+  "¡Yo voté por ese alcalde! ¡Dos veces!"
+ ],
+ "pipoRey": [
+  "¡Majestad! ¿Le peino el león?"
+ ],
+ "pipoVecino": [
+  "¡Gracias por seguirnos! ¡Te guardé una casita!"
+ ],
+ "pipoBus": [
+  "¡Turistas, turistas! ¡Una foto conmigo!"
+ ],
+ "pipoInicio": [
+  "¡Ya casi! ¡Estoy calentando la barrera!"
+ ],
+ "pipoFinal": [
+  "¡Chau, chau! ¡Ya los estoy extrañando!"
+ ],
+ "pipoCompartir": [
+  "¡Compartan el live y llega un bus con su nombre!"
+ ]
 }

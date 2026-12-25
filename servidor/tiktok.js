@@ -2,10 +2,18 @@
 // TikTok en eventos simples para el juego: chat, regalo, seguidor.
 import { TikTokLiveConnection, WebcastEvent, ControlEvent, UserOfflineError, SignConfig } from 'tiktok-live-connector';
 
-export function normalizarUsuario(u = {}) {
-  const foto = u.profilePictureMedium?.url?.[0] || u.profilePicture?.url?.[0] || u.profilePictureLarge?.url?.[0] || '';
-  const usuario = u.uniqueId || '';
-  return { id: String(u.userId || usuario || u.nickname || ''), nombre: u.nickname || usuario || 'Espectador', usuario, foto };
+// TikTok y la librería cambian los nombres de los campos cada cierto tiempo: se aceptan los de hoy y los anteriores.
+export function normalizarUsuario(u) {
+  u ||= {};
+  const fotos = [u.avatarMedium, u.avatarThumb, u.avatarLarge, u.profilePictureMedium, u.profilePicture, u.profilePictureLarge].flatMap(i => i?.urlList || i?.url || []);
+  const foto = fotos.find(f => !/\.hei[cf]/i.test(f)) || '', usuario = u.displayId || u.uniqueId || ''; // el navegador no abre HEIC
+  return { id: String(u.id || u.userId || usuario || u.nickname || ''), nombre: u.nickname || usuario || 'Espectador', usuario, foto };
+}
+export const textoChat = d => d.content || d.comment || '';
+export const cuantosLikes = d => d.count || d.likeCount || 1;
+export function datosRegalo(d) {
+  const g = d.gift || d.giftDetails || {};
+  return { regalo: g.name || g.giftName || 'Regalo', monedas: g.diamondCount || 1, racha: (g.type ?? g.giftType) === 1 };
 }
 
 // En una racha, TikTok manda el total acumulado (x1, x2, x3...). Aquí se
@@ -14,8 +22,8 @@ export class ContadorRachas {
   constructor() { this.vistos = new Map(); }
   nuevos(d, ahora = Date.now()) {
     const total = Math.max(1, d.repeatCount || 1);
-    if (d.giftDetails?.giftType !== 1) return total;
-    const clave = `${d.user?.userId}:${d.giftId}:${d.groupId}`;
+    if (!datosRegalo(d).racha) return total;
+    const clave = `${normalizarUsuario(d.user).id}:${d.giftId}:${d.groupId}`;
     const previo = this.vistos.get(clave)?.total || 0;
     this.vistos.set(clave, { total: Math.max(total, previo), ahora });
     if (this.vistos.size > 500) {
@@ -67,18 +75,19 @@ export class ConexionTikTok {
     try {
       c = this.conexion = new TikTokLiveConnection(this.usuario);
       c.on(WebcastEvent.CHAT, d => {
-        if (vigente() && !this.repetido(d)) this.emitir({ tipo: 'chat', usuario: normalizarUsuario(d.user), texto: d.comment || '' });
+        if (vigente() && !this.repetido(d)) this.emitir({ tipo: 'chat', usuario: normalizarUsuario(d.user), texto: textoChat(d) });
       });
       c.on(WebcastEvent.GIFT, d => {
         if (!vigente() || this.repetido(d)) return;
         const cantidad = rachas.nuevos(d);
-        if (cantidad) this.emitir({ tipo: 'regalo', usuario: normalizarUsuario(d.user), regalo: d.giftDetails?.giftName || 'Regalo', monedas: d.giftDetails?.diamondCount || 1, cantidad });
+        const { regalo, monedas } = datosRegalo(d);
+        if (cantidad) this.emitir({ tipo: 'regalo', usuario: normalizarUsuario(d.user), regalo, monedas, cantidad });
       });
       c.on(WebcastEvent.FOLLOW, d => {
         if (vigente() && !this.repetido(d)) this.emitir({ tipo: 'seguidor', usuario: normalizarUsuario(d.user) });
       });
       c.on(WebcastEvent.LIKE, d => {
-        if (vigente() && !this.repetido(d)) this.emitir({ tipo: 'like', usuario: normalizarUsuario(d.user), cantidad: d.likeCount || 1 });
+        if (vigente() && !this.repetido(d)) this.emitir({ tipo: 'like', usuario: normalizarUsuario(d.user), cantidad: cuantosLikes(d) });
       });
       c.on(WebcastEvent.STREAM_END, () => { if (vigente()) this.reintentar(sesion, 'El live terminó', 60); });
       c.on(ControlEvent.DISCONNECTED, () => { if (vigente()) this.reintentar(sesion, 'Se cortó la conexión'); });

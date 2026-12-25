@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { elegirFinal, probabilidad, FINALES, Fila, filtrarMensaje, nombreSeguro, reglaRegalo, fraseVeredicto, siempreAprueba, temaDe } from '../public/js/logica.js';
 import { esMujer, generoDe } from '../public/js/nombres.js';
 import { golpes, recorte, tempo } from '../public/js/ritmo.js';
-import { ContadorRachas, normalizarUsuario } from '../servidor/tiktok.js';
+import { ContadorRachas, normalizarUsuario, textoChat, cuantosLikes, datosRegalo } from '../servidor/tiktok.js';
 import { frasesFijas } from '../servidor/voz.js';
 
 const leer = n => JSON.parse(readFileSync(new URL('../' + n, import.meta.url)));
@@ -52,6 +52,15 @@ test('las rachas no se cuentan dos veces', () => {
   const g = (n, fin = 0) => ({ user: { userId: '1' }, giftId: 5, groupId: '9', repeatCount: n, repeatEnd: fin, giftDetails: { giftType: 1 } });
   assert.deepEqual([g(1), g(2), g(5), g(5, 1)].map(x => c.nuevos(x)), [1, 1, 3, 0]);
   assert.equal(c.nuevos({ ...g(1), giftDetails: { giftType: 2 } }), 1);
+});
+test('los datos llegan con los nombres que usa TikTok hoy', () => {
+  const user = { id: '7', nickname: 'Ana', displayId: 'ana', avatarThumb: { urlList: ['https://x/a.heic', 'https://x/a.webp'] } };
+  assert.deepEqual(normalizarUsuario(user), { id: '7', nombre: 'Ana', usuario: 'ana', foto: 'https://x/a.webp' });
+  assert.equal(normalizarUsuario(undefined).nombre, 'Espectador'); assert.equal(normalizarUsuario({ nickname: 'Luis', id: '8' }).foto, '');
+  assert.equal(textoChat({ content: 'vengo a bailar' }), 'vengo a bailar'); assert.equal(textoChat({}), ''); assert.equal(cuantosLikes({ count: 12 }), 12);
+  assert.deepEqual(datosRegalo({ gift: { name: 'Rose', diamondCount: 1, type: 1 } }), { regalo: 'Rose', monedas: 1, racha: true });
+  const c = new ContadorRachas(), g = n => ({ user, giftId: 5, groupId: '9', repeatCount: n, gift: { type: 1 } });
+  assert.deepEqual([g(1), g(3)].map(x => c.nuevos(x)), [1, 2]); assert.equal(c.nuevos({ ...g(3), user: { id: '8' } }), 3);
 });
 test('usuario y frases', () => {
   assert.deepEqual(normalizarUsuario({ userId: '7', nickname: 'Ana', uniqueId: 'ana', profilePicture: { url: ['https://x'] } }),

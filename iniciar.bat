@@ -16,6 +16,6 @@ if not exist node_modules (
 )
 echo Preparando las voces...
 call npm run voces
-start "" cmd /c "timeout /t 3 >nul & start http://localhost:3000/panel & start http://localhost:3000"
+start "" /b node servidor\abrir.js
 call npm start
 pause

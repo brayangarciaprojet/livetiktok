@@ -7,19 +7,21 @@ Juego 3D vertical para TikTok LIVE. Cada espectador llega en su auto con su nomb
 1. Instala [Node.js LTS](https://nodejs.org/es/download) (versión 22 o superior).
 2. Descarga este proyecto y descomprímelo.
 3. Doble clic en `iniciar.bat`. La primera vez instala todo y graba las voces.
-4. Se abren dos ventanas: el **juego** y el **panel**. Haz un clic en el juego para activar el sonido.
+4. Se abren dos ventanas: el **juego** (en una ventana propia, sin pestañas ni barra, ya con sonido) y el **panel**.
 5. En el panel pulsa **Simular un live** para verlo funcionar sin estar en vivo.
 
 En Mac o Linux: `npm install`, `npm run voces` y `npm start`.
 
 ## Salir en vivo
 
-1. En TikTok LIVE Studio (u OBS) crea una escena **vertical**.
-2. Agrega como fuente la **ventana del navegador** con el juego y recorta los bordes. Activa también el audio de la PC.
-3. Inicia el live.
-4. En el panel escribe tu `@usuario` y pulsa **Conectar**. No pide contraseña.
+1. Abre el juego con `iniciar.bat`.
+2. En TikTok LIVE Studio elige la pantalla **vertical** (Ajustes → Video).
+3. **Añadir fuente** → **Captura de ventana** → elige la ventana «Migraciones LIVE». Estírala hasta llenar la pantalla.
+4. En el **mezclador de audio**, junto a Audio, pulsa **Añadir**, tipo **Aplicación**, y elige el navegador del juego (`chrome.exe` o `msedge.exe`). La barra debe moverse cuando el juego suena.
+5. Inicia el live.
+6. En el panel escribe tu `@usuario` y pulsa **Conectar**. No pide contraseña.
 
-Deja la ventana del juego visible: si la minimizas, el navegador lo pausa. Abre el juego en una sola ventana.
+Puedes poner otras ventanas encima del juego, pero no lo minimices: la imagen se corta. Abre el juego una sola vez.
 
 ## Regalos
 

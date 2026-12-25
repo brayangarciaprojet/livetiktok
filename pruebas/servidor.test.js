@@ -10,6 +10,7 @@ import { Elegidor } from '../servidor/ia.js';
 import { Voces, frasesFijas, frasesPagadas, actuar } from '../servidor/voz.js';
 import { Sonidos, volumenes } from '../servidor/sonidos.js';
 import { Readable } from 'node:stream';
+import { navegadores } from '../servidor/abrir.js';
 
 test('los eventos de TikTok llegan una sola vez y en formato del juego', async t => {
   t.mock.method(TikTokLiveConnection.prototype, 'connect', async () => ({}));
@@ -98,4 +99,11 @@ test('tus sonidos: se guardan, se reemplazan y se rechaza lo que no es audio', a
   await pide('PUT', 'inicio=2.5&dura=x&volumen=9'); assert.deepEqual([s.lista().cambio.inicio, s.lista().cambio.dura, s.lista().cambio.volumen], [2.5, 0, 2]);
   await assert.rejects(pide('POST', 'ext=../../x', Buffer.alloc(900)), /tipo de archivo/); await assert.rejects(pide('POST', 'ext=mp3', Buffer.alloc(3)), /vacío/);
   assert.equal(s.lista().cambio.archivo, 'cambio.mp4'); await pide('DELETE', ''); assert.deepEqual(s.lista(), {});
+});
+
+test('la ventana del juego busca Chrome y después Edge', () => {
+  const lista = navegadores({ ProgramFiles: 'C:\\Program Files', 'ProgramFiles(x86)': 'C:\\Program Files (x86)' });
+  assert.equal(lista[0], 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe');
+  assert.ok(lista.includes('C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'));
+  assert.ok(lista.findIndex(p => p.includes('Edge')) > lista.findLastIndex(p => p.includes('Chrome')));
 });

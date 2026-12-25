@@ -49,6 +49,8 @@ function ajustar() {
   render.setPixelRatio(calidad ? 1 : Math.min(2, Math.max(1, e * devicePixelRatio))); render.setSize(540, 960, false);
 }
 addEventListener('resize', ajustar); ajustar();
+// En su propia ventana (servidor/abrir.js) toma justo la forma del live, lo más grande que quepa: así no hay bordes que recortar
+if (new URLSearchParams(location.search).has('ventana')) { const dx = outerWidth - innerWidth, dy = outerHeight - innerHeight, alto = screen.availHeight - dy; resizeTo(Math.round(alto * 9 / 16) + dx, alto + dy); moveTo(screen.availLeft || 0, screen.availTop || 0); }
 
 /* ---------- cámaras ---------- */
 // Cada plano tiene varios ángulos [cámara, mira, inclinación]: nunca sale dos veces seguidas el mismo
@@ -91,15 +93,6 @@ function moverCamara(dt, t) {
   mirar.copy(cam.ver); mirar.x += Math.sin(t * 0.43 + 2) * 0.07 * m; mirar.y += Math.sin(t * 0.61) * 0.05 * m; camara.lookAt(mirar); camara.rotateZ(cam.giro + Math.sin(t * 0.37) * 0.007);
   golpe *= Math.exp(-dt * 7); brinco = Math.max(0, brinco - dt * 5); const g = 48 - golpe * 1.9; if (Math.abs(g - camara.fov) > 0.01) { camara.fov = g; camara.updateProjectionMatrix(); }
 }
-// Los nombres que quedarían a medias detrás de una tarjeta de arriba (160 a 330 px) se esconden mientras esté puesta
-function destapar(dt) {
-  const tarjeta = $('#ficha.ver,#granRegalo.ver,#salvar.ver'), k = 1 - Math.exp(-dt * 14), alto = 960 / (2 * Math.tan(camara.fov * Math.PI / 360));
-  for (const s of [ayudante?.e, ...[...autos.values()].map(a => a.etiqueta)]) {
-    if (!s?.parent) continue; s.getWorldPosition(punto); const medio = 0.36 * s.parent.getWorldScale(mirar).y * alto / Math.max(1, punto.distanceTo(camara.position)), y = (1 - punto.project(camara).y) * 480;
-    s.material.opacity += ((tarjeta && y - medio < 330 && y + medio > 160 ? 0 : 1) - s.material.opacity) * k;
-  }
-}
-
 /* ---------- interfaz ---------- */
 const guardado = JSON.parse(localStorage.getItem('migraciones') || '{}');
 const cuenta = { si: guardado.si || 0, no: guardado.no || 0 };
@@ -597,7 +590,7 @@ render.setAnimationLoop(ts => {
   for (const a of animaciones) { a.e += dt; if (a.paso(Math.min(1, a.e / a.seg), dt) === true || a.e >= a.seg) { animaciones.delete(a); a.fin(); } }
   llevarRitmo(t); ciudad.actualizar(dt, t); moverAutos(dt, t); moverAyudante(dt, t); moverAnimales(dt, t); efectos.actualizar(dt); perro.userData.actualizar(t); moverPipo(dt, t);
   jefe.boca = hablando === 'jefe' ? audio.nivel(t) : suave(jefe.boca, 0, 14, dt); jefe.actualizar(dt, t);
-  moverCamara(dt, t); destapar(dt);
+  moverCamara(dt, t);
   render.render(escena, camara);
 });
 (function conectar() { const w = conexion = new WebSocket(`ws://${location.host}/ws`); w.onmessage = e => { try { recibir(JSON.parse(e.data)); } catch (x) { console.error(x); } }; w.onclose = () => setTimeout(conectar, 1500); })();

@@ -9,7 +9,9 @@ import { ConexionTikTok } from './tiktok.js';
 import { Elegidor } from './ia.js';
 import { Voces, leerClave, frasesPagadas } from './voz.js';
 import { Leyendas } from './leyendas.js';
-import { deAqui, direcciones, puedeVer } from './celular.js';
+import { spawn } from 'node:child_process';
+import qrcode from 'qrcode-generator';
+import { claveBuena, claveNueva, direccionFuera, direcciones, origenBueno, permiso } from './celular.js';
 
 const RAIZ = fileURLToPath(new URL('../', import.meta.url));
 const DATOS = path.join(RAIZ, 'datos');
@@ -21,6 +23,9 @@ const config = leer('config.json');
 const PUERTO = Number(process.env.PORT || config.puerto), CELULAR = process.env.CELULAR === '1';
 let ajustes = {};
 try { ajustes = JSON.parse(readFileSync(AJUSTES, 'utf8')); } catch { /* primera vez */ }
+// clave del panel en otro celular: se crea una vez en esta PC y viaja solo dentro del código QR
+if (CELULAR && !ajustes.clavePanel) { ajustes.clavePanel = claveNueva(); writeFileSync(AJUSTES, JSON.stringify(ajustes)); }
+const quien = (req, ruta) => permiso({ ip: req.socket.remoteAddress, metodo: req.method, host: req.headers.host, ruta, cookie: req.headers.cookie }, { puerto: PUERTO, clave: ajustes.clavePanel });
 
 const voces = new Voces(DATOS, config.voces, { clave: leerClave(RAIZ, 'elevenlabs'), grabadas: path.join(RAIZ, 'grabadas'), frases: frasesPagadas(leer('frases.json'), config.frasesElevenLabs) });
 const ia = new Elegidor({ clave: leerClave(RAIZ, 'gemini'), modelo: config.modeloIA, frases: leer('frases.json') });
@@ -63,7 +68,13 @@ const servidor = http.createServer((req, res) => {
   if (!URL.canParse(req.url, 'http://localhost')) return res.writeHead(400).end();
   const u = new URL(req.url, 'http://localhost');
   let p; try { p = decodeURIComponent(u.pathname); } catch { return res.writeHead(400).end(); }
-  if (!deAqui(req.socket.remoteAddress) && !puedeVer({ metodo: req.method, host: req.headers.host, ruta: path.posix.normalize(p) }, PUERTO)) return res.writeHead(403).end();
+  // el QR del panel trae la clave: se guarda en el celular y se quita de la dirección, para que no se vea en pantalla
+  if (p === '/entrar' && CELULAR && quien(req, '/')) {
+    if (!claveBuena(u.searchParams.get('clave'), ajustes.clavePanel)) return res.writeHead(403).end();
+    return res.writeHead(302, { location: '/panel', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'set-cookie': `panel=${ajustes.clavePanel}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000` }).end();
+  }
+  const nivel = quien(req, p);
+  if (!nivel) return res.writeHead(403, { 'content-type': TIPOS['.html'] }).end('<meta name="viewport" content="width=device-width"><p style="font:20px system-ui;padding:24px">Para abrir el panel, escanea su código QR en el panel de la PC.</p>');
   if (p === '/config.json') {
     const { claveEuler, ...publica } = { ...leer('config.json'), ...volumenes(ajustes.volumenes) }; // lo que se movió en el panel manda sobre config.json
     res.writeHead(200, { 'content-type': TIPOS['.json'], 'cache-control': 'no-store' });
@@ -75,7 +86,7 @@ const servidor = http.createServer((req, res) => {
   if (p === '/sonidos.json') return res.writeHead(200, { 'content-type': TIPOS['.json'], 'cache-control': 'no-store' }).end(JSON.stringify(sonidos.lista()));
   const suyo = /^\/sonidos\/(fondo|cambio|baile)$/.exec(p);
   if (suyo && ['POST', 'PUT', 'DELETE'].includes(req.method)) {
-    if (!req.headers.origin || !origenLocal(req.headers.origin)) return res.writeHead(403).end(); // solo el panel de esta PC
+    if (!origenBueno(nivel, req.headers.origin, req.headers.host)) return res.writeHead(403).end(); // solo el panel
     return sonidos.atender(req, suyo[1], u.searchParams).then(() => { emitir({ tipo: 'sonidos' }); res.writeHead(204).end(); }, e => res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8', connection: 'close' }).end(e.message));
   }
   if (p.startsWith('/sonidos/')) return archivo(res, sonidos.carpeta, p.slice(9));
@@ -84,22 +95,28 @@ const servidor = http.createServer((req, res) => {
   archivo(res, path.join(RAIZ, 'public/'), p === '/' ? 'index.html' : p === '/panel' ? 'panel.html' : p);
 });
 
-const origenLocal = o => !o || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
-const wss = new WebSocketServer({ server: servidor, path: '/ws', maxPayload: 64 * 1024, verifyClient: ({ origin, req }) => deAqui(req.socket.remoteAddress) ? origenLocal(origin) : origin === `http://${req.headers.host}` && puedeVer({ metodo: 'GET', host: req.headers.host, ruta: '/ws' }, PUERTO) });
+const wss = new WebSocketServer({ server: servidor, path: '/ws', maxPayload: 64 * 1024, verifyClient: ({ origin, req }) => { const n = quien(req, '/ws'); return (n === 'pc' && !origin) || origenBueno(n, origin, req.headers.host); } });
 const emitir = m => { const t = JSON.stringify(m); for (const c of wss.clients) if (c.readyState === 1) c.send(t); };
-// el panel muestra qué dirección abrir en el celular y si ya entró
-const avisarCelular = () => { if (!CELULAR) return; const t = JSON.stringify({ tipo: 'celular', direcciones: direcciones().map(ip => `http://${ip}:${PUERTO}`), viendo: [...wss.clients].filter(c => c.lejos && c.readyState === 1).length }); for (const c of wss.clients) if (!c.lejos && c.readyState === 1) c.send(t); };
+// el panel de la PC muestra qué abrir en cada celular; el panel que ya está en un celular solo ve si el juego sigue abierto
+const qr = texto => { const q = qrcode(0, 'M'); q.addData(texto); q.make(); return q.createSvgTag({ cellSize: 4, margin: 12, scalable: true }); };
+const enlaces = ip => { if (!ip) return null; const base = `http://${ip}:${PUERTO}`; return { juego: base, qrJuego: qr(base), qrPanel: qr(`${base}/entrar?clave=${ajustes.clavePanel}`) }; };
+const avisarCelular = () => {
+  if (!CELULAR) return; const viendo = [...wss.clients].filter(c => c.esJuego && c.readyState === 1).length, pc = JSON.stringify({ tipo: 'celular', casa: enlaces(direcciones()[0]), fuera: enlaces(direccionFuera()), viendo }), lejos = JSON.stringify({ tipo: 'celular', viendo });
+  for (const c of wss.clients) if (c.readyState === 1 && c.nivel !== 'juego') c.send(c.nivel === 'pc' ? pc : lejos);
+};
+if (CELULAR) setInterval(() => { avisarCelular(); emitir({ tipo: 'latido' }); }, 15000); // el latido avisa a los celulares si se cortó la señal
 const verLeyendas = () => ({ tipo: 'leyendas', lista: leyendas.lista() });
 const anotar = (m, prueba) => leyendas.anotar(m.usuario || {}, (+m.monedas || 0) * Math.max(1, +m.cantidad || 1), prueba).then(cambio => cambio && emitir(verLeyendas()), e => console.error('[Leyendas]', e.message));
 const tiktok = new ConexionTikTok(m => { emitir(m); if (m.tipo === 'regalo') anotar(m); }, config.claveEuler);
 
 wss.on('connection', (c, req) => {
-  c.lejos = !deAqui(req.socket.remoteAddress); avisarCelular(); c.on('close', avisarCelular);
+  c.nivel = quien(req, '/ws'); c.esJuego = c.nivel !== 'pc' && !/[?&]panel\b/.test(req.url); avisarCelular(); c.on('close', avisarCelular);
+  if (c.esJuego) c.nivel = 'juego'; // la pantalla del juego nunca da órdenes, aunque el celular tenga la clave
   c.send(JSON.stringify(tiktok.estado)); c.send(JSON.stringify({ tipo: 'ia', activa: ia.activa })); c.send(JSON.stringify(verLeyendas()));
   c.on('error', () => {});
   c.on('message', datos => {
     let m; try { m = JSON.parse(datos); } catch { return; }
-    if (c.lejos && m?.tipo !== 'elegir') return; // desde el celular no se manda nada
+    if (!m || (c.nivel === 'juego' && m.tipo !== 'elegir')) return;
     if (m.tipo === 'conectar' && typeof m.usuario === 'string') {
       ajustes.usuario = m.usuario.trim().replace(/^@/, '');
       writeFileSync(AJUSTES, JSON.stringify(ajustes));
@@ -123,6 +140,7 @@ servidor.on('error', e => {
 });
 servidor.listen(PUERTO, CELULAR ? '0.0.0.0' : '127.0.0.1', () => {
   console.log(`\n  Juego:  http://localhost:${PUERTO}\n  Panel:  http://localhost:${PUERTO}/panel\n`);
+  if (CELULAR && process.platform === 'win32') spawn('powershell', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', path.join(RAIZ, 'servidor', 'despierto.ps1'), '-Juego', String(process.pid)], { stdio: 'ignore', windowsHide: true }).once('error', () => {});
   if (CELULAR) console.log(`  En tu celular, con el mismo Wi-Fi, abre en Chrome:  ${direcciones().map(ip => `http://${ip}:${PUERTO}`).join('  o  ') || '(esta PC no está conectada a una red)'}\n`);
   const usuario = config.usuarioTikTok || ajustes.usuario;
   if (usuario && config.conectarAlIniciar) tiktok.conectar(usuario);

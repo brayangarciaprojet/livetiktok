@@ -974,7 +974,12 @@ render.setAnimationLoop(ts => {
   moverCamara(dt, t);
   render.render(escena, camara);
 });
-(function conectar() { const w = conexion = new WebSocket(`ws://${location.host}/ws`); w.onmessage = e => { try { recibir(JSON.parse(e.data)); } catch (x) { console.error(x); } }; w.onclose = () => setTimeout(conectar, 1500); })();
+(function conectar() {
+  const w = conexion = new WebSocket(`ws://${location.host}/ws`); let visto = Date.now(), viva = true;
+  const otra = () => { if (!viva) return; viva = false; clearInterval(pulso); w.onmessage = null; w.close(); setTimeout(conectar, 1500); };
+  const pulso = CELULAR ? setInterval(() => { if (Date.now() - visto > 40000) otra(); }, 4000) : 0; // en la calle la señal se corta sin avisar
+  w.onmessage = e => { visto = Date.now(); try { recibir(JSON.parse(e.data)); } catch (x) { console.error(x); } }; w.onclose = otra;
+})();
 if (new URLSearchParams(location.search).has('pruebas')) window.juego = { ponerEstatua, estatuas, guardar, toma, hace, correPipo, opina, decir, audio, plano, PLANOS, perro, pipo, humor: cambiarHumor, escena, camara, fila, autos, jefe, cam, cuenta, render, situaciones, desfilar, darPoder, vecino, muro, logro, bailen, ver: () => ({ poder: poder && [poder.u.nombre, poder.n, Math.round((poder.hasta - Date.now()) / 1000)], libres, vecinos: hoy.vecinos, terminado, cierre, previa, calidad, sombras: sol.castShadow, actual: actual?.nombre, ayudante: ayudante?.u.nombre, humor, modo }) };
 for (const e of guardado.estatuas || []) if (Date.now() - e.dia < 12 * 3600e3) ponerEstatua(e.u, e.i, e.dia); // las del live de hoy siguen ahí si se recarga la página
 if (guardado.poder?.hasta > Date.now() + 5000) sentar({ ...guardado.poder, ms: guardado.poder.hasta - Date.now() });

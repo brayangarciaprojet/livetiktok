@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "msedge-tts": "^2.1.1",
+    "qrcode-generator": "^2.0.4",
     "three": "^0.188.0",
     "tiktok-live-connector": "^2.6.0",
     "ws": "^8.23.4"

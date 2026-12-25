@@ -32,14 +32,16 @@ Puedes poner otras ventanas encima del juego, pero no lo minimices: la imagen se
 Para cuentas que todavía no tienen acceso a TikTok LIVE Studio. El juego corre en la PC y se ve en el celular por el Wi-Fi; TikTok transmite la pantalla del celular.
 
 1. Cierra el juego si está abierto y haz doble clic en `iniciar-celular.bat`. Si Windows pregunta por Node.js, pulsa **Permitir** (redes privadas).
-2. En el panel sale una dirección, como `http://192.168.1.35:3000`. Ábrela en el Chrome del celular, conectado al mismo Wi-Fi, y espera a que salga el botón **Toca para empezar**.
-3. En el celular activa **No molestar**, sube al máximo el tiempo de apagado de pantalla y conéctalo al cargador. Usa audífonos para que el micrófono no repita el sonido del juego.
-4. En TikTok: **+** → **LIVE** → **Juegos móviles** → pantalla completa. Inicia el live, vuelve a Chrome y toca el juego: ocupa toda la pantalla, sin la barra de Chrome.
-5. En el panel de la PC escribe tu `@usuario` y pulsa **Conectar**. Todo se maneja desde ahí.
+2. En el panel de la PC salen dos códigos QR. Escanea **JUEGO** con el celular que transmite y, si quieres manejar todo desde otro celular, **PANEL** con ese otro. Los dos en el mismo Wi-Fi que la PC.
+3. En el celular que transmite activa **No molestar**, sube al máximo el tiempo de apagado de pantalla y conéctalo al cargador. Usa audífonos para que el micrófono no repita el sonido del juego.
+4. En TikTok: **+** → **LIVE** → **Juegos móviles** → pantalla completa. Inicia el live, vuelve al juego y tócalo una vez: ocupa toda la pantalla, sin la barra del navegador.
+5. En el panel escribe tu `@usuario` y pulsa **Conectar**.
 
 Cada vez que salgas del juego y regreses puede aparecer **Toca para seguir**: tócalo una vez y se limpia la pantalla.
 
-El celular solo puede mirar el juego: el panel no se abre desde otros aparatos. Con `iniciar.bat` el juego no se comparte en la red.
+**Fuera de casa**: la PC se queda prendida en tu casa con `iniciar-celular.bat` abierto. Instala [Tailscale](https://tailscale.com/download) en la PC y en los dos celulares y entra con la misma cuenta: es una red privada entre tus aparatos. Al encenderlo, el panel muestra los códigos de **En la calle**; escanéalos antes de salir y guarda cada página. Mientras el juego está abierto así, Windows no se suspende solo, pero una laptop sí se duerme al cerrar la tapa.
+
+**Quién puede qué**: con el código JUEGO solo se mira. El código PANEL lleva una clave que se crea en tu PC y queda en `datos/ajustes.json`; no lo muestres en el live. Para cambiarla, cierra el juego y borra la línea `clavePanel` de ese archivo. Con `iniciar.bat` nada se comparte en la red.
 
 ## Regalos
 

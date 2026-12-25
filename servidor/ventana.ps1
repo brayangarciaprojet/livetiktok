@@ -20,6 +20,7 @@ $v = [IntPtr]::Zero
 while ($v -eq [IntPtr]::Zero -and (Get-Date) -lt $fin) { Start-Sleep -Milliseconds 400; $v = [Ventana]::FindWindowW($clase, $Titulo) }
 if ($v -eq [IntPtr]::Zero) { Write-Output 'No se encontro la ventana del juego'; exit 1 }
 Start-Sleep -Seconds 2
+$veces = 0
 for ($i = 0; $i -lt 4; $i++) {
   $todo = New-Object Ventana+Caja; $pagina = New-Object Ventana+Caja
   $p = [Ventana]::FindWindowExW($v, [IntPtr]::Zero, 'Chrome_RenderWidgetHostHWND', [NullString]::Value)
@@ -31,7 +32,7 @@ for ($i = 0; $i -lt 4; $i++) {
   }
   # 0x0414: no cambia el orden, no la activa y no le pregunta al navegador si acepta (si no, la recorta al alto de la pantalla)
   [void][Ventana]::SetWindowPos($v, [IntPtr]::Zero, 0, 0, $Ancho + $dx, $Alto + $dy, 0x0414)
-  Start-Sleep -Milliseconds 900
+  $veces++; Start-Sleep -Milliseconds 900
 }
 [void][Ventana]::GetWindowRect($v, [ref]$todo)
-Write-Output ("ventana {0}x{1} pagina {2}x{3}" -f ($todo.Der - $todo.Izq), ($todo.Aba - $todo.Arr), ($pagina.Der - $pagina.Izq), ($pagina.Aba - $pagina.Arr))
+Write-Output ("ventana {0}x{1} pagina {2}x{3}, cambios {4}" -f ($todo.Der - $todo.Izq), ($todo.Aba - $todo.Arr), ($pagina.Der - $pagina.Izq), ($pagina.Aba - $pagina.Arr), $veces)

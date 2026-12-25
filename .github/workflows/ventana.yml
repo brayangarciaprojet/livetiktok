@@ -1,0 +1,25 @@
+name: Prueba de la ventana en Windows
+on: { push: { branches: ['claude/amazing-meitner-0h58gz'], paths: ['.github/workflows/ventana.yml'] } }
+permissions: { contents: read }
+jobs:
+  ventana:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --omit=dev --no-audit --no-fund
+      - shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms
+          "pantalla: $([System.Windows.Forms.Screen]::PrimaryScreen.Bounds)"
+          $s = Start-Process node -ArgumentList 'servidor/index.js' -PassThru -WindowStyle Hidden
+          node servidor/abrir.js
+          Start-Sleep 25
+          Get-Process chrome,msedge -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | ForEach-Object { "$($_.ProcessName): $($_.MainWindowTitle)" }
+          "medida despues de abrir.js (720x1280 si funciono solo):"
+          powershell -NoProfile -ExecutionPolicy Bypass -File servidor/ventana.ps1 -Ancho 720 -Espera 20
+          "a 1080:"
+          powershell -NoProfile -ExecutionPolicy Bypass -File servidor/ventana.ps1 -Ancho 1080 -Espera 20
+          exit 0

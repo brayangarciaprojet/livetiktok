@@ -30,7 +30,8 @@ escena.add(new THREE.HemisphereLight('#eaf4ff', '#c9b08c', 1.05));
 const sol = new THREE.DirectionalLight('#fff1d6', 2.7); sol.position.set(-16, 30, 24); sol.target.position.set(0, 0, -8); sol.castShadow = true;
 Object.assign(sol.shadow.camera, { left: -26, right: 26, top: 26, bottom: -30, near: 1, far: 90 }); sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.04; sol.shadow.radius = 2.6; escena.add(sol, sol.target);
 { const contra = new THREE.DirectionalLight('#cfe6ff', 1.25); contra.position.set(12, 14, -22); escena.add(contra); } // contraluz: dibuja el borde de los personajes
-const ciudad = crearCiudad(escena, config), efectos = new Efectos(escena), audio = new Audio3(config);
+const CELULAR = !['localhost', '127.0.0.1'].includes(location.hostname); // abierto desde iniciar-celular.bat
+const ciudad = crearCiudad(escena, config), efectos = new Efectos(escena), audio = new Audio3(config, CELULAR);
 const jefe = crearJefe(config.oficial, config.nombreOficial), perro = crearPerro(); perro.position.set(4.78, 1.54, 4.95); perro.rotation.y = -0.3; perro.scale.setScalar(0.74); escena.add(perro); const PUESTO = V(3.4, 0.34, 3.5); jefe.grupo.position.copy(PUESTO);
 const pipo = crearPipo(config.nombreAyudante), CASA = V(0.85, 0.34, 4.4); pipo.position.copy(CASA); pipo.scale.setScalar(1.18); const tarima = crearTarima(CASA.y); tarima.position.set(CASA.x, 0, CASA.z); escena.add(pipo, tarima);
 // el ayudante y el perro reaccionan juntos a lo que pasa
@@ -38,10 +39,9 @@ const equipo = (n, t, seg) => { perro.userData.sentir(n, t, seg); hace(n === 'la
 const carcel = crearCarcel(escena), banos = crearBanos(escena); escena.add(jefe.grupo);
 
 // calidad: 0 toda la nitidez, 1 nitidez del live (720p), 2 sin nitidez extra, 3 sin sombras. En "auto" baja sola si la PC va lenta un buen rato, y vuelve a subir si se recupera
-// En el celular (iniciar-celular.bat) empieza más liviano: el teléfono también está transmitiendo
-const CELULAR = !['localhost', '127.0.0.1'].includes(location.hostname);
-let calidad = config.calidad === 'baja' ? 3 : CELULAR ? 2 : 0, cuadros = 0, desde = 0, lentos = 0, buenos = 0, subidas = 0;
-const nitidez = () => { const r = Math.max(1, Math.min(innerWidth / 540, innerHeight / 960) * devicePixelRatio); return [Math.min(CELULAR ? 1.34 : 2, r), Math.min(1.34, r), 1, 1][calidad]; };
+// En el celular empieza en la nitidez del live y baja sola si se traba: el teléfono también está transmitiendo
+let calidad = config.calidad === 'baja' ? 3 : CELULAR ? 1 : 0, cuadros = 0, desde = 0, lentos = 0, buenos = 0, subidas = 0;
+const nitidez = () => { const r = Math.max(1, Math.min(innerWidth / 540, innerHeight / 960) * devicePixelRatio); return [Math.min(CELULAR ? 1.75 : 2, r), Math.min(1.34, r), 1, 1][calidad]; };
 function cambiarCalidad(d) { const era = nitidez() + (calidad > 2 ? 0 : 9); do calidad += d; while (calidad > 0 && calidad < 3 && nitidez() + (calidad > 2 ? 0 : 9) === era); lentos = buenos = 0; ajustar(); }
 function medir(ts) {
   if (config.calidad !== 'auto') return;
@@ -314,6 +314,7 @@ function moverAnimales(dt, t) {
 /* ---------- lo que llega del live ---------- */
 const situaciones = [], gracias = []; let pausa = false, pausada = 0;
 const preparar = u => ({ id: String(u?.id || u?.nombre || 'x').slice(0, 64), nombre: nombreSeguro(u?.nombre || '', config), usuario: u?.usuario ? nombreSeguro(u.usuario, config) : '', foto: u?.foto ? (u.foto.startsWith('/') ? u.foto : `/foto?url=${encodeURIComponent(u.foto)}`) : '' });
+let enVivo = false, enVivoDesde = 0;
 function recibir(m) {
   if (m.tipo === 'chat') { const motivo = filtrarMensaje(m.texto, config), u = preparar(m.usuario); if (poder?.u.id === u.id) { poder.u = { ...poder.u, foto: u.foto || poder.u.foto }; if (mandar(ordenDe(m.texto))) return; } if (motivo && u.id !== actual?.id) { const nuevo = fila.indice(u.id) < 0; if (fila.entrar(u, motivo) && nuevo && fila.personas.length > 1) toast(`${u.nombre} · puesto ${fila.personas.length} 🚗`, u); ordenar(); if (nuevo) sobresalto(motivo); } }
   else if (m.tipo === 'ia') iaActiva = m.activa;
@@ -326,6 +327,8 @@ function recibir(m) {
   else if (m.tipo === 'compartir') compartio(preparar(m.usuario));
   else if (m.tipo === 'leyendas') { leyendas = (m.lista || []).map(p => ({ ...preparar(p), monedas: p.monedas })); pintarMuro(); }
   else if (m.tipo === 'situacion') { const [n, x] = String(m.nombre).split(':'); if (n === 'final') { if (FINALES.includes(x)) forzados.push(x); } else if (n === 'salvar') pedirSalvar = true; else if (n === 'cambio') huss(); else if (n === 'premio') { if (Object.hasOwn(PREMIOS, x)) situaciones.push({ tipo: 'premio', cual: x, gracias: [] }); } else if (n === 'bus') situaciones.push({ tipo: 'bus', u: { id: 'prueba', nombre: x || 'Ana', usuario: '', foto: '' } }); else if (n !== 'modo' || ['feliz', 'furia'].includes(x)) situaciones.push({ tipo: n, cual: x }); }
+  else if (m.tipo === 'estado') { if (m.conectado !== enVivo) enVivoDesde = Date.now(); enVivo = m.conectado; }
+  else if (m.tipo === 'orden' && m.nombre === 'recargar') { if (CELULAR) { guardar(); location.reload(); } }
   else if (m.tipo === 'orden') {
     const [orden, dato] = String(m.nombre).split(':'), min = Math.min(60, Math.max(0, +dato || 0));
     if (orden === 'pausa') { pausa = !pausa; if (!pausa && poder) poder.hasta += Date.now() - pausada; pausada = Date.now(); }
@@ -960,6 +963,12 @@ if (CELULAR) {
   // al volver de TikTok, Chrome puede mostrar otra vez su barra: el botón sale hasta que se toca y todo queda limpio
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) boton.textContent = '👆 Toca para seguir'; revisar(); });
   addEventListener('click', () => { if (!completa()) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => { sinCompleta = true; revisar(); }); despierto.play().catch(() => {}); audio.activar().then(revisar).then(arrancar).catch(() => {}); }); // con el dedo, el permiso del sonido llega al soltar
+  // por si TikTok no engancha un sonido que ya venía sonando: al volver de prender el live, el juego se abre de nuevo (la cola y los contadores se conservan)
+  let salio = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { salio = Date.now(); guardar(); return; }
+    if (abierto && Date.now() - salio > 2500 && (!enVivo || Date.now() - enVivoDesde < 120000)) location.reload();
+  });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { audio.activar().catch(() => {}).then(revisar); seguir(); } });
 }
 // música, efectos y dibujos quedan listos antes del primer cuadro (si algo tarda demasiado, se empieza igual)

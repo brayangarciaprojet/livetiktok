@@ -11,7 +11,7 @@ import { Voces, leerClave, frasesPagadas } from './voz.js';
 import { Leyendas } from './leyendas.js';
 import { spawn } from 'node:child_process';
 import qrcode from 'qrcode-generator';
-import { claveBuena, claveNueva, direccionFuera, direcciones, origenBueno, permiso } from './celular.js';
+import { claveBuena, claveNueva, direccionFuera, direcciones, origenBueno, permiso, navegadorDe } from './celular.js';
 
 const RAIZ = fileURLToPath(new URL('../', import.meta.url));
 const DATOS = path.join(RAIZ, 'datos');
@@ -101,7 +101,8 @@ const emitir = m => { const t = JSON.stringify(m); for (const c of wss.clients) 
 const qr = texto => { const q = qrcode(0, 'M'); q.addData(texto); q.make(); return q.createSvgTag({ cellSize: 4, margin: 12, scalable: true }); };
 const enlaces = ip => { if (!ip) return null; const base = `http://${ip}:${PUERTO}`; return { juego: base, qrJuego: qr(base), qrPanel: qr(`${base}/entrar?clave=${ajustes.clavePanel}`) }; };
 const avisarCelular = () => {
-  if (!CELULAR) return; const viendo = [...wss.clients].filter(c => c.esJuego && c.readyState === 1).length, pc = JSON.stringify({ tipo: 'celular', casa: enlaces(direcciones()[0]), fuera: enlaces(direccionFuera()), viendo }), lejos = JSON.stringify({ tipo: 'celular', viendo });
+  if (!CELULAR) return; const abiertos = [...wss.clients].filter(c => c.esJuego && c.readyState === 1), viendo = abiertos.length, navegador = abiertos.at(-1)?.navegador || null;
+  const pc = JSON.stringify({ tipo: 'celular', casa: enlaces(direcciones()[0]), fuera: enlaces(direccionFuera()), viendo, navegador }), lejos = JSON.stringify({ tipo: 'celular', viendo, navegador });
   for (const c of wss.clients) if (c.readyState === 1 && c.nivel !== 'juego') c.send(c.nivel === 'pc' ? pc : lejos);
 };
 if (CELULAR) setInterval(() => { avisarCelular(); emitir({ tipo: 'latido' }); }, 15000); // el latido avisa a los celulares si se cortó la señal
@@ -110,7 +111,7 @@ const anotar = (m, prueba) => leyendas.anotar(m.usuario || {}, (+m.monedas || 0)
 const tiktok = new ConexionTikTok(m => { emitir(m); if (m.tipo === 'regalo') anotar(m); }, config.claveEuler);
 
 wss.on('connection', (c, req) => {
-  c.nivel = quien(req, '/ws'); c.esJuego = c.nivel !== 'pc' && !/[?&]panel\b/.test(req.url); avisarCelular(); c.on('close', avisarCelular);
+  c.nivel = quien(req, '/ws'); c.esJuego = c.nivel !== 'pc' && !/[?&]panel\b/.test(req.url); c.navegador = navegadorDe(req.headers['user-agent']); avisarCelular(); c.on('close', avisarCelular);
   if (c.esJuego) c.nivel = 'juego'; // la pantalla del juego nunca da órdenes, aunque el celular tenga la clave
   c.send(JSON.stringify(tiktok.estado)); c.send(JSON.stringify({ tipo: 'ia', activa: ia.activa })); c.send(JSON.stringify(verLeyendas()));
   c.on('error', () => {});

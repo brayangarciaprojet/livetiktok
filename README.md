@@ -33,7 +33,7 @@ Para cuentas que todavía no tienen acceso a TikTok LIVE Studio. El juego corre 
 
 1. Cierra el juego si está abierto y haz doble clic en `iniciar-celular.bat`. Si Windows pregunta por Node.js, pulsa **Permitir** (redes privadas).
 2. En el panel de la PC salen dos códigos QR. Escanea **JUEGO** con el celular que transmite y, si quieres manejar todo desde otro celular, **PANEL** con ese otro. Los dos en el mismo Wi-Fi que la PC.
-3. En el celular que transmite activa **No molestar**, sube al máximo el tiempo de apagado de pantalla y conéctalo al cargador. Usa audífonos para que el micrófono no repita el sonido del juego.
+3. En el celular que transmite activa **No molestar**, sube al máximo el tiempo de apagado de pantalla y conéctalo al cargador. Actualiza **Chrome** en Play Store: hasta la versión 148 no dejaba que TikTok tomara el sonido del juego (el panel avisa si el tuyo es viejo). Si aun así no se oye en el live, pulsa **Recargar el juego del celular** en el panel, o abre la misma dirección en **Firefox**. Con el micrófono de TikTok silenciado no hay eco.
 4. En TikTok: **+** → **LIVE** → **Juegos móviles** → pantalla completa. Inicia el live, vuelve al juego y tócalo una vez: ocupa toda la pantalla, sin la barra del navegador.
 5. En el panel escribe tu `@usuario` y pulsa **Conectar**.
 

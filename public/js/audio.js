@@ -16,8 +16,9 @@ export function sinSilencios(ctx, audio) {
 }
 export const MUESTRAS = ['frenazo', 'resorte', 'disco', 'tachan', 'drama', 'trombon', 'corneta', 'caja', 'barrido', 'bum', 'platillo', 'rugido', 'fanfarria'], PUBLICO = ['risa', 'carcajadas', 'ovacion', 'abucheo', 'ternura', 'asombro'];
 export class Audio3 {
-  constructor(config) {
-    this.config = config; const c = this.ctx = new AudioContext(), caja = a => { const g = c.createGain(); g.connect(a); return g; };
+  // celular: pide el sonido normal de Android y no el «rápido», que puede saltarse el camino por donde TikTok toma el audio
+  constructor(config, celular = false) {
+    this.config = config; const c = this.ctx = new AudioContext(celular ? { latencyHint: 'playback' } : {}), caja = a => { const g = c.createGain(); g.connect(a); return g; };
     // todo pasa por aquí: junta y aprieta el sonido, para que el live se oiga lleno y parejo sin reventar
     const tope = this.tope = c.createDynamicsCompressor(); for (const [k, v] of Object.entries({ threshold: -15, knee: 10, ratio: 3.5, attack: 0.005, release: 0.16 })) tope[k].value = v; const salida = c.createGain(); salida.gain.value = 0.86; tope.connect(salida); salida.connect(c.destination); // un poco de aire para que los golpes más fuertes no raspen
     this.fx = caja(tope); this.gente = caja(tope); this.huss = caja(tope); this.voz = c.createGain(); this.medidor = c.createAnalyser(); this.medidor.fftSize = 512; this.voz.connect(this.medidor); this.medidor.connect(tope);

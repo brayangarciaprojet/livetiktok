@@ -29,3 +29,12 @@ export function permiso({ ip, metodo = 'GET', host, ruta = '/', cookie }, { puer
 }
 // La página que manda debe ser la misma que abrió esta PC: otra web no puede dar órdenes
 export const origenBueno = (nivel, origen, host) => nivel === 'pc' ? /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origen || '') : !!nivel && origen === `http://${host}`;
+
+// ¿El navegador del celular deja que TikTok tome el sonido del juego? Chrome lo prohibía hasta la versión 148; Firefox no lo prohíbe; de los demás no se sabe (null).
+export function navegadorDe(ua = '') {
+  for (const [marca, nombre] of [['SamsungBrowser', 'Samsung Internet'], ['EdgA', 'Edge'], ['OPR', 'Opera'], ['Firefox', 'Firefox'], ['Chrome', 'Chrome']]) {
+    const m = new RegExp(`${marca}/(\\d+)`).exec(ua); if (!m) continue;
+    return { nombre, version: +m[1], sonido: nombre === 'Firefox' ? true : nombre === 'Chrome' ? +m[1] >= 149 : null };
+  }
+  return null;
+}

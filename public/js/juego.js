@@ -30,7 +30,7 @@ escena.add(new THREE.HemisphereLight('#eaf4ff', '#c9b08c', 1.05));
 const sol = new THREE.DirectionalLight('#fff1d6', 2.7); sol.position.set(-16, 30, 24); sol.target.position.set(0, 0, -8); sol.castShadow = true;
 Object.assign(sol.shadow.camera, { left: -26, right: 26, top: 26, bottom: -30, near: 1, far: 90 }); sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.04; sol.shadow.radius = 2.6; escena.add(sol, sol.target);
 { const contra = new THREE.DirectionalLight('#cfe6ff', 1.25); contra.position.set(12, 14, -22); escena.add(contra); } // contraluz: dibuja el borde de los personajes
-const CELULAR = !['localhost', '127.0.0.1'].includes(location.hostname); // abierto desde iniciar-celular.bat
+const CELULAR = !['localhost', '127.0.0.1'].includes(location.hostname) || new URLSearchParams(location.search).has('celular'); // abierto desde iniciar-celular.bat (o con ?celular, para probar)
 const ciudad = crearCiudad(escena, config), efectos = new Efectos(escena), audio = new Audio3(config, CELULAR);
 const jefe = crearJefe(config.oficial, config.nombreOficial), perro = crearPerro(); perro.position.set(4.78, 1.54, 4.95); perro.rotation.y = -0.3; perro.scale.setScalar(0.74); escena.add(perro); const PUESTO = V(3.4, 0.34, 3.5); jefe.grupo.position.copy(PUESTO);
 const pipo = crearPipo(config.nombreAyudante), CASA = V(0.85, 0.34, 4.4); pipo.position.copy(CASA); pipo.scale.setScalar(1.18); const tarima = crearTarima(CASA.y); tarima.position.set(CASA.x, 0, CASA.z); escena.add(pipo, tarima);
@@ -39,16 +39,16 @@ const equipo = (n, t, seg) => { perro.userData.sentir(n, t, seg); hace(n === 'la
 const carcel = crearCarcel(escena), banos = crearBanos(escena); escena.add(jefe.grupo);
 
 // calidad: 0 toda la nitidez, 1 nitidez del live (720p), 2 sin nitidez extra, 3 sin sombras. En "auto" baja sola si la PC va lenta un buen rato, y vuelve a subir si se recupera
-// En el celular empieza en la nitidez del live y baja sola si se traba: el teléfono también está transmitiendo
-let calidad = config.calidad === 'baja' ? 3 : CELULAR ? 1 : 0, cuadros = 0, desde = 0, lentos = 0, buenos = 0, subidas = 0;
+// En el celular son 30 cuadros por segundo, así que alcanza para empezar nítido; si se traba baja sola y ya no vuelve a probar más de una vez
+let calidad = config.calidad === 'baja' ? 3 : 0, cuadros = 0, desde = 0, lentos = 0, buenos = 0, subidas = 0;
 const nitidez = () => { const r = Math.max(1, Math.min(innerWidth / 540, innerHeight / 960) * devicePixelRatio); return [Math.min(CELULAR ? 1.75 : 2, r), Math.min(1.34, r), 1, 1][calidad]; };
 function cambiarCalidad(d) { const era = nitidez() + (calidad > 2 ? 0 : 9); do calidad += d; while (calidad > 0 && calidad < 3 && nitidez() + (calidad > 2 ? 0 : 9) === era); lentos = buenos = 0; ajustar(); }
 function medir(ts) {
   if (config.calidad !== 'auto') return;
   if (document.hidden || !desde || ts - desde > 8000) { desde = ts; cuadros = 0; return; }
   if (!++cuadros || ts - desde <= 5000) return; const fps = cuadros / (ts - desde) * 1000; desde = ts; cuadros = 0; if (reloj < 8) return;
-  lentos = fps < 27 ? lentos + 1 : 0; buenos = fps > 45 ? buenos + 1 : 0;
-  if (lentos > 1 && calidad < 3) cambiarCalidad(1); else if (buenos > 11 && calidad && subidas < 3) { subidas++; cambiarCalidad(-1); }
+  lentos = fps < (CELULAR ? 24 : 27) ? lentos + 1 : 0; buenos = fps > (CELULAR ? 28 : 45) ? buenos + 1 : 0;
+  if (lentos > 1 && calidad < 3) cambiarCalidad(1); else if (buenos > 11 && calidad && subidas < (CELULAR ? 1 : 3)) { subidas++; cambiarCalidad(-1); }
 }
 function ajustar() {
   const e = Math.min(innerWidth / 540, innerHeight / 960);
@@ -226,19 +226,22 @@ function ordenar() {
     const z = Z - i * PASO - hueco, a = autos.get(p.id) || crearEn(p, Math.min(z, Z - (Math.min(lista.length, VISIBLES) - 1) * PASO) - 9);
     if (z - a.z > PASO * 1.5 && !a.nuevo) a.salto = 1; a.z = z; if ((i > 5) !== a.lejos) { a.lejos = i > 5; a.g.traverse(o => { if (o.isMesh) { o.userData.sombra ??= o.castShadow; o.castShadow = o.userData.sombra && !a.lejos; } }); } // los del fondo no dibujan sombra: más liviano
     a.puesto = i;
-    a.etiqueta.userData.pintar(i ? `${a.oro ? '⭐ VIP ' : ''}#${i}` : ''); a.etiqueta.visible = etiquetas && i > 0 && i < 6;
+    if (!a.rebasa && !a.cede) numerar(a); a.etiqueta.visible = etiquetas && i > 0 && i < 6;
   });
   for (const [id, a] of autos) if (!a.libre && !vivos.has(id)) { quitar(a); autos.delete(id); }
   pintarCuenta(); prepararVoces();
 }
+const numerar = a => a.etiqueta.userData.pintar(a.puesto ? `${a.oro ? '⭐ VIP ' : ''}#${a.puesto}` : '');
 const suave = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-dt * k));
 function moverAutos(dt, t) {
   for (const a of autos.values()) {
     if (a.libre) continue;
     if (a.turbo > 0) { a.turbo -= dt; if (a.g.position.z < a.z - 0.5) for (const l of [-0.7, 0.7]) efectos.bocanada(a.g.position.clone().add(V(l, 0.6, -2.5)), { n: 1, radio: 0.55, vida: 0.5, colores: [Math.random() < 0.5 ? '#ff7ad0' : '#ffd0f2'] }); }
-    const u = a.g.userData, p = a.g.position, antes = p.z;
-    p.z = Math.abs(a.z - p.z) > 0.01 ? p.z + Math.sign(a.z - p.z) * Math.min(Math.abs(a.z - p.z), dt * Math.min(a.salto ? 26 : 9, 1 + Math.abs(a.z - p.z) * 2.4)) : a.z;
-    if (a.salto) { const falta = a.z - p.z; p.x = suave(p.x, falta > 3 ? X - 3.4 : X, 7, dt); if (falta < 0.05) a.salto = 0; } else p.x = suave(p.x, compas === null ? X : X + Math.sin(compas * Math.PI / 2 + a.puesto * Math.PI) * 0.42, 6, dt); a.g.rotation.y = suave(a.g.rotation.y, compas === null ? 0 : Math.sin(compas * Math.PI / 2 + a.puesto * Math.PI) * -0.13, 8, dt);
+    // cuando alguien rebasa (a.rebasa) lo mueve la escena; a quien pasan (a.cede) espera en su sitio, le hace campo cuando lo tiene cerca y cambia de número al quedar atrás
+    if (a.cede && a.cede.g.position.z > a.g.position.z - 0.5) { const { pasa } = a.cede; a.cede = null; numerar(a); pasa(a); }
+    const u = a.g.userData, p = a.g.position, antes = a.rebasa ? a.antes : p.z; a.antes = p.z;
+    if (a.cede && a.cede.g.position.z > p.z - 3.6) a.prisa = t + 1.2; if (!a.rebasa && (!a.cede || a.prisa > t)) p.z = Math.abs(a.z - p.z) > 0.01 ? p.z + Math.sign(a.z - p.z) * Math.min(Math.abs(a.z - p.z), dt * Math.min(a.salto ? 26 : a.prisa > t ? 15 : 9, 1 + Math.abs(a.z - p.z) * 2.4)) : a.z;
+    if (a.rebasa) a.salto = 0; else if (a.salto) { const falta = a.z - p.z; p.x = suave(p.x, falta > 3 ? X - 3.4 : X, 7, dt); if (falta < 0.05) a.salto = 0; } else p.x = suave(p.x, compas === null ? X : X + Math.sin(compas * Math.PI / 2 + a.puesto * Math.PI) * 0.42, 6, dt); if (!a.rebasa) a.g.rotation.y = suave(a.g.rotation.y, compas === null ? 0 : Math.sin(compas * Math.PI / 2 + a.puesto * Math.PI) * -0.13, 8, dt);
     const v = p.z - antes; u.ruedas.forEach(r => { r.rotation.x += v / 0.46; });
     u.brinca = Math.max(0, (u.brinca || 0) - dt * 3); u.cuerpo.position.y = compas === null ? Math.sin(t * 14 + u.fase) * 0.008 + bote * 0.07 + Math.sin(Math.max(brinco, u.brinca) * Math.PI) * 0.3 : Math.abs(Math.sin((compas - a.puesto * 0.25) * Math.PI)) * 0.24 + Math.sin(brinco * Math.PI) * 0.3; u.cuerpo.rotation.z = compas === null ? vaiven * 0.018 * (a.puesto % 2 ? -1 : 1) : Math.sin((compas - a.puesto * 0.25) * Math.PI) * 0.1; u.cuerpo.rotation.x = suave(u.cuerpo.rotation.x, -v / Math.max(dt, 0.001) * 0.006, 6, dt);
     animarConductor(u, t, dt);
@@ -328,14 +331,14 @@ function recibir(m) {
   else if (m.tipo === 'leyendas') { leyendas = (m.lista || []).map(p => ({ ...preparar(p), monedas: p.monedas })); pintarMuro(); }
   else if (m.tipo === 'situacion') { const [n, x] = String(m.nombre).split(':'); if (n === 'final') { if (FINALES.includes(x)) forzados.push(x); } else if (n === 'salvar') pedirSalvar = true; else if (n === 'cambio') huss(); else if (n === 'premio') { if (Object.hasOwn(PREMIOS, x)) situaciones.push({ tipo: 'premio', cual: x, gracias: [] }); } else if (n === 'bus') situaciones.push({ tipo: 'bus', u: { id: 'prueba', nombre: x || 'Ana', usuario: '', foto: '' } }); else if (n !== 'modo' || ['feliz', 'furia'].includes(x)) situaciones.push({ tipo: n, cual: x }); }
   else if (m.tipo === 'estado') { if (m.conectado !== enVivo) enVivoDesde = Date.now(); enVivo = m.conectado; }
-  else if (m.tipo === 'orden' && m.nombre === 'recargar') { if (CELULAR) { guardar(); location.reload(); } }
+  else if (m.tipo === 'orden' && m.nombre === 'recargar') { if (CELULAR) { [...rebases].forEach(sinEscena); guardar(); location.reload(); } }
   else if (m.tipo === 'orden') {
     const [orden, dato] = String(m.nombre).split(':'), min = Math.min(60, Math.max(0, +dato || 0));
     if (orden === 'pausa') { pausa = !pausa; if (!pausa && poder) poder.hasta += Date.now() - pausada; pausada = Date.now(); }
     if (orden === 'inicio') { previa = min ? Date.now() + min * 60000 : 0; if (!min) situaciones.unshift({ tipo: 'abrir' }); cierre = 0; terminado = false; $('#fin').className = ''; ponerTitulo(); }
     if (orden === 'final') { cierre = min ? Date.now() + min * 60000 : Date.now(); avisos = min > 1 ? 0 : 1; previa = 0; terminado = false; ponerTitulo(); }
     if (orden === 'seguir') { cierre = previa = 0; terminado = false; $('#fin').className = ''; ponerTitulo(); }
-    if (orden === 'reiniciar') { cuenta.si = cuenta.no = van = nivel = libres = 0; hoy.vecinos = hoy.likes = 0; nuevos.clear(); for (const id in vips) delete vips[id]; esperaPoder.length = 0; if (poder) poder.hasta = 0; meta = META; toques.clear(); tops = {}; fila.vaciar(); while (estatuas.length) quitarEstatua(); ordenar(); guardar(); }
+    if (orden === 'reiniciar') { cuenta.si = cuenta.no = van = nivel = libres = 0; hoy.vecinos = hoy.likes = 0; nuevos.clear(); for (const id in vips) delete vips[id]; esperaPoder.length = rebases.length = 0; if (poder) poder.hasta = 0; meta = META; toques.clear(); tops = {}; fila.vaciar(); while (estatuas.length) quitarEstatua(); ordenar(); guardar(); }
   }
 }
 // Cada mensaje nuevo saca al oficial de su rutina: se asusta, se enoja, se ríe o duda (con pausa para no marear)
@@ -435,7 +438,7 @@ function regalo(u, monedas, cantidad, nombre) {
   const top = tops[u.id] ||= { nombre: u.nombre, foto: u.foto, monedas: 0 }; top.monedas += monedas * cantidad; if (u.foto) top.foto = u.foto;
   const orden = Object.entries(tops); if (orden.length > 200) tops = Object.fromEntries(orden.sort((a, b) => b[1].monedas - a[1].monedas).slice(0, 100));
   // el regalo se muestra tal como lo llama TikTok y se lee en voz alta
-  const nombreR = nombre && nombre !== r.texto ? nombreSeguro(nombre, config) : r.titulo, lee = leer(u, nombreR, cantidad, monedas); if (r.accion !== 'adelantar' || r.puestos > 1) anunciar(u, r, `🎁 ${nombreR}${cantidad > 1 ? ` x${cantidad}` : ''}`);
+  const nombreR = nombre && nombre !== r.texto ? nombreSeguro(nombre, config) : r.titulo, lee = leer(u, nombreR, cantidad, monedas); if (!['adelantar', 'primero'].includes(r.accion)) anunciar(u, r, `🎁 ${nombreR}${cantidad > 1 ? ` x${cantidad}` : ''}`);
   if (monedas >= VIP_DESDE) vips[u.id] = Date.now() + 12 * 3600e3;
   audio.efecto('caja'); if (monedas >= 50) { audio.efecto('corneta', 0.8, 0.35); publico('ovacion', 500); } else if (r.accion === 'primero') publico('asombro', 350); cambiarHumor(Math.min(35, 2 + monedas * cantidad * 0.6)); if (hablando !== 'jefe') { jefe.gesto(monedas >= 50 ? 'amor' : 'feliz', 2); emote(monedas >= 50 ? '😍' : r.icono); } perro.userData.sentir('feliz', reloj, 2.5); hace(...azar(monedas >= 50 ? [['corazon', 2.6], ['festeja', 2.8]] : [['beso', 2.6], ['corazon', 2], ['saluda', 1.6]])); const f = filas.get(r.texto); if (f) { hojea(f.dataset.hoja); f.classList.remove('pulso'); void f.offsetWidth; f.classList.add('pulso'); }
   if (r.accion === 'ayudante') { dorar(u.id); for (let i = 0; i < Math.min(cantidad, 6); i++) esperaAyudante.push(u); return; }
@@ -443,11 +446,52 @@ function regalo(u, monedas, cantidad, nombre) {
     if (u.id !== actual?.id && fila.indice(u.id) < 0) fila.entrar(u, ''); ordenar(); const i = situaciones.findIndex(s => !s.regalo); situaciones.splice(i < 0 ? situaciones.length : i, 0, { tipo: r.accion, u, regalo: true, lee }); return;
   }
   if (u.id === actual?.id) return void toast(`¡Gracias, ${u.nombre}! ${r.icono}`, u);
-  fila.entrar(u, '');
-  const n = r.accion === 'primero' ? fila.primero(u.id) : fila.adelantar(u.id, r.puestos * cantidad);
-  ordenar(); const a = autos.get(u.id); if (a) { a.g.userData.saluda = 3; if (r.accion === 'primero') { a.turbo = 3; audio.efecto('turbo'); } a.g.userData.conductor.userData.expresion('risa'); efectos.chispas(a.g.position.clone().setY(3), ['#ff5c93', '#ffd23a', '#fff'], 16, 6); }
-  toast(`${u.nombre} ${r.accion === 'primero' ? 'pasa al frente' : n ? `avanza ${n} ${n === 1 ? 'puesto' : 'puestos'}` : 'está primero'} ${r.icono}`, u);
-  agradecer(r.accion === 'primero' ? 'graciasPrimero' : r.puestos >= 5 ? 'graciasRosa5' : 'graciasRosa');
+  fila.entrar(u, ''); ordenar(); agradecer(r.accion === 'primero' ? 'graciasPrimero' : r.puestos >= 5 ? 'graciasRosa5' : 'graciasRosa');
+  const x = rebases.find(x => x.u.id === u.id) || { u, puestos: 0 }; if (!rebases.includes(x)) rebases.push(x); x.puestos += r.accion === 'primero' ? 1e4 : r.puestos * cantidad; Object.assign(x, { icono: r.icono, regalo: nombreR, lee, turbo: x.turbo || r.accion === 'primero' });
+  if (fila.indice(u.id)) toast(`${u.nombre} ${x.turbo ? 'va al frente' : 'va a adelantar'} ${r.icono}`, u); else sinEscena(x);
+}
+/* Rebases: con una rosa, su carro sale a un lado, pasa al de adelante y se mete en su sitio, con los dos nombres en pantalla */
+const rebases = [];
+// con mucha cola o si no hay a quién pasar: avanza igual, solo con un aviso
+function sinEscena(x) {
+  const i = rebases.indexOf(x); if (i >= 0) rebases.splice(i, 1); const { u } = x, puesto = fila.indice(u.id); if (puesto < 0) return void toast(`¡Gracias, ${u.nombre}! ${x.icono}`, u);
+  const n = fila.adelantar(u.id, x.puestos);
+  ordenar(); const a = autos.get(u.id); if (a) { a.g.userData.saluda = 3; if (x.turbo && n) { a.turbo = 3; audio.efecto('turbo'); } a.g.userData.conductor.userData.expresion('risa'); efectos.chispas(a.g.position.clone().setY(3), ['#ff5c93', '#ffd23a', '#fff'], 16, 6); }
+  toast(`${u.nombre} ${!n ? 'es el siguiente' : n === puesto ? 'pasa al frente' : `avanza ${n} ${n === 1 ? 'puesto' : 'puestos'}`} ${x.icono}`, u);
+}
+// los que esperan su rebase: se ven los más grandes, uno o dos según cuánta gente haya, y los demás avanzan sin escena
+const hayRebase = () => rebases.length > 0 && !situaciones.some(s => s.regalo);
+async function rebasar() {
+  const ver = new Set([...rebases].sort((a, b) => b.puestos - a.puestos).slice(0, prisa() > 0.7 ? 1 : 2));
+  for (const x of [...rebases]) if (!ver.has(x)) sinEscena(x); for (const x of ver) await rebase(x);
+}
+async function rebase(x) {
+  const { u } = x, i = fila.indice(u.id), j = Math.max(0, i - x.puestos), n = i - j; if (i < 0 || !n || j + 1 >= VISIBLES) return sinEscena(x);
+  rebases.splice(rebases.indexOf(x), 1); const otros = fila.personas.slice(j, i), yo = autos.get(u.id); if (yo) yo.g.position.set(X, 0, yo.z); // si recién llegaba, ya está en su sitio
+  const c = $('#rebase'), [filaYo, filaOtro] = c.querySelectorAll('div.uno'), pinta = (d, p, puesto) => { ponerFoto(d.querySelector('.foto'), p); d.querySelector('em').textContent = `#${puesto}`; d.querySelector('b').textContent = p.nombre; };
+  pinta(filaYo, u, i + 1); pinta(filaOtro, otros[0], j + 1); filaYo.querySelector('i').textContent = x.icono; filaOtro.querySelector('i').textContent = n > 1 ? `y ${n - 1} más` : ''; c.querySelector('header').textContent = x.turbo ? `${x.icono} ¡AL FRENTE!` : `${x.icono} ¡ADELANTA${n > 1 ? ` ${n} PUESTOS` : ''}!`;
+  $('#ficha').classList.remove('ver'); c.className = 'ver'; if (x.lee) leeYa(x.lee); let pasados = 0;
+  const pasa = a => { // justo cuando lo tiene al costado
+    const q = a.g.userData; q.gesto = 'reclama'; q.brinca = 1; q.conductor.userData.expresion(azar(['sorpresa', 'enojado'])); setTimeout(() => { if (q.gesto === 'reclama') q.gesto = ''; q.conductor.userData.expresion('feliz'); }, 1500);
+    if (pasados++ < 4) { efectos.emote(a.g.position.clone().add(V(0.6, 4.4, 0.5)), azar(['😱', '😤', '😲', '🤬']), 1.3); audio.efecto('bocina'); } if (a === autos.get(otros[0].id)) { c.className = 'ver ya'; filaYo.querySelector('em').textContent = `#${j + 1}`; filaOtro.querySelector('em').textContent = `#${j + 2}`; audio.efecto('pop'); }
+  };
+  const R = { g: yo?.g, pasa }, cambia = f => { for (const p of otros) { const o = autos.get(p.id); if (o) f(o); } }; if (yo) yo.rebasa = R; cambia(o => { o.cede = R; }); fila.adelantar(u.id, x.puestos); ordenar();
+  const a = autos.get(u.id), g = R.g = a.g, q = g.userData, m = q.conductor.userData; a.rebasa = R; a.antes = g.position.z; a.salto = 0; a.etiqueta.visible = true; cambia(o => { o.etiqueta.visible = true; });
+  try {
+    // 1) toca la bocina y calienta motores
+    const de = g.position.z, L = -1; plano([V(X + L * 2.7, 3.9, de + 5.9), V(X - 0.1, 3.3, de), -0.05], true); audio.efecto('bocina'); audio.efecto('motor', 0.9, 0.12); m.expresion('risa'); q.gesto = 'festeja'; q.brinca = 1;
+    for (let k = 0; k < 3; k++) { for (const l of [-0.7, 0.7]) efectos.bocanada(g.position.clone().add(V(l, 0.45, -2.4)), { n: 2, radio: 0.7, vida: 0.5, colores: x.turbo ? ['#ffb52e', '#ff6a1f'] : ['#ff7ad0', '#ffd0f2'] }); await esperar(200); }
+    // 2) sale a un lado, pasa y se mete
+    q.gesto = ''; audio.efecto(x.turbo ? 'turbo' : 'barrido'); if (x.turbo) audio.efecto('barrido', 0.6); const s = k => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); }; let polvo = 0;
+    await animar(Math.min(2.5, 1.35 + n * 0.16), (k, dt) => {
+      const px = g.position.x, pz = g.position.z; g.position.set(X + L * 3.25 * s(k / 0.26) * (1 - s((k - 0.76) / 0.24)), 0, de + (a.z - de) * s((k - 0.04) / 0.92)); g.rotation.y = suave(g.rotation.y, Math.max(-0.5, Math.min(0.5, Math.atan2(g.position.x - px, Math.max(0.05, g.position.z - pz)))), 12, dt);
+      if ((polvo -= dt) < 0 && k < 0.85) { polvo = 0.05; for (const l of [-0.7, 0.7]) efectos.bocanada(g.position.clone().add(V(l, 0.5, -2.5)), { n: 1, radio: 0.6, vida: 0.5, colores: [x.turbo ? '#ff9a3a' : '#ff7ad0'] }); if (!x.turbo) efectos.chispas(g.position.clone().add(V(0, 1.6, -2)), ['#ff3d6e', '#ff8fb0', '#e0246a'], 1, 3, 0.26); }
+      const z = de + (a.z - de) * s(k), w = s(k / 0.3); plano([V(X + L * 1.75, 6.9 + w * 0.5, z + 10.2), V(X + L * 1.1, 2.15, z - 0.6), -0.04 + k * 0.07, 54], true);
+    });
+    // 3) ya está adelante
+    a.rebasa = null; g.position.set(X, 0, a.z); numerar(a); q.gesto = 'festeja'; q.brinca = 1; audio.efecto('frenazo', 0.5); audio.efecto('tachan', 0.8, 0.1); publico(n > 2 || x.turbo ? 'ovacion' : 'risa', 100); efectos.chispas(g.position.clone().setY(3.4), ['#ff5c93', '#ffd23a', '#fff'], 26, 7); golpe = 1.2;
+    plano([V(X + L * 2.5, 4.0, a.z + 6.2), V(X - 0.1, 3.3, a.z), 0.04], false, 9); await esperar(950);
+  } finally { a.rebasa = null; cambia(o => { if (o.cede) { o.cede = null; numerar(o); } }); q.gesto = ''; m.expresion('feliz'); c.className = ''; ordenar(); guardar(); plano('principal', true); }
 }
 
 /* ---------- finales para los rechazados ---------- */
@@ -566,6 +610,7 @@ async function atender(p) {
   if (config.leerMotivoEnVoz) await decir(vozU, motivo, 'motivo'); else { const q = $('#subtitulo'); q.className = 'ver motivo'; q.querySelector('em').textContent = ''; q.querySelector('p').textContent = `« ${motivo} »`; await esperar(2200); q.className = ''; }
   // cuando termina, reaccionan los dos a la vez: se asustan, se enamoran, se les cae la baba...
   plano('duo', true); jefe.gesto(cara, 1.5); hace(...({ sorpresa: ['susto', 1], risa: ['panza', 1], amor: ['corazon', 1.1], triste: ['llora', 1.2], enojado: ['uy', 1], asco: ['uy', 1], feliz: ['festeja', 0.95] }[cara] || ['piensa', 1])); if (cara === 'sorpresa') jefe.brinco(0.8); emote(dibujo, 1.3); audio.efecto(cara === 'duda' ? 'resorte' : 'pop', 0.7); publico({ sorpresa: 'asombro', enojado: 'asombro', amor: 'ternura', triste: 'ternura' }[cara] || 'risa', 120); await esperar(750);
+  if (hayRebase()) { await rebasar(); f.classList.add('ver'); plano('duo', true); await esperar(250); } // antes del veredicto, se ve quién acaba de adelantar
   const forzado = forzados.shift(), manda = !forzado && !oro && !(libres > 0) && poder?.n > 0 && poder.u.id !== p.id ? await decidir(p, u, c) : undefined, ordena = typeof manda === 'boolean'; let si = ordena ? manda : !forzado && (oro || libres > 0 || siempreAprueba(motivo, frases) || siempreApruebaFrase(p.elegida?.si, frases) || Math.random() < probabilidad(config.probabilidadAprobar, humor, modo)); c.expresion('sorpresa'); let votada = false; if (libres > 0 && !forzado && !oro) libres--; if (!ordena && (pedirSalvar || (!si && !forzado && META && adorno(config.probabilidadSalvar)))) { pedirSalvar = false; votada = true; f.classList.remove('ver'); si = await votar(p, u, c); f.classList.add('ver'); u.gesto = ''; }
   if (manda === null) { plano('jefeCerca', true); jefe.animo('aburrido'); jefe.pose('reloj'); await decir('jefe', azar(frases.jefeMayorPiensa)); }
   if (!votada && manda === undefined && !oro && adorno(0.25)) { plano('jefe', true); jefe.animo('duda'); jefe.pose('lupa'); jefe.mirar(-0.25, 0.12); audio.efecto('redoble'); await esperar(900); } // suspenso
@@ -922,6 +967,7 @@ async function dirigir() {
     if (s?.tipo === 'toma') { await toma(); continue; }
     if (s?.tipo === 'recorrido' && fila.personas.length) { await recorrido(); continue; }
     if (s) continue;
+    if (hayRebase()) { await rebasar(); continue; }
     if (terminado) { await quedarse(); continue; }
     if (previa) { await antesDeAbrir(); continue; }
     if (cierre) { const q = cierre - Date.now(); if (q <= 0) { await despedida(); continue; } if (!avisos) { avisos = 1; await avisarCierre(false); continue; } if (avisos === 1 && q < 65000) { avisos = 2; await avisarCierre(true); continue; } }
@@ -930,7 +976,7 @@ async function dirigir() {
     const p = fila.siguiente();
     if (p) { casos++; ocio = 0; await atender(p); if (META && config.pedirLikesCada && ++sinPedir >= config.pedirLikesCada && !situaciones.some(s => s.tipo === 'premio')) { sinPedir = 0; await pedirLikes(); } if (config.bailarCadaPersonas && ++desdeBaile >= config.bailarCadaPersonas) pedirBaile(desdeBaile); if (adorno(0.12)) await animalCruza(); else if (casos < config.casosEntreRecorridos && adorno(config.probabilidadToma)) await toma(); }
     else { $('#ficha').classList.add('libre', 'ver'); $('#sello').className = ''; { const [q, n] = azar([['taza', 'feliz'], ['reloj', 'aburrido'], ['cruzado', 'aburrido'], ['baile', 'feliz'], ['lupa', 'duda'], ['encoger', 'duda']]); jefe.pose(q); jefe.animo(n); } jefe.mirar(Math.random() - 0.6); if (ocio++ % 6 === 0) { if (ocio % 12 > 6) { await opina('ayudanteRelleno'); plano('cercana', true); } else { plano(azar(['principal', 'cercana', 'jefeBajo', 'jefe', 'duo'])); jefe.pose('hablar'); await decir('jefe', azar(frases.relleno)); } } await esperar(2300); }
-  } catch (e) { console.error(e); if (actual) { const a = autos.get(actual.id); if (a) { quitar(a); autos.delete(actual.id); } actual = null; } for (const q of ['#ficha', '#escaner', '#galaxia', '#podio', '#proximos', '#turno', '#salvar', '#mano', '#decide', '#logro', '#previa']) $(q).classList.remove('ver'); for (const g of [...temporales.keys()]) quitarTemporal(g); esconderPoder(false); jefe.grupo.position.copy(PUESTO); jefe.grupo.rotation.y = 0; jefe.gafas = false; zoom.a = zoom.lado = hueco = 0; soltarLeon(); ciudad.barrera.abierta = 0; compas = null; salvando = null; jefe.compas = ciudad.fiesta.pulso = null; etiquetas = true; $('#cartel').className = ''; ambiente(); plano('principal', true); await esperar(500); }
+  } catch (e) { console.error(e); if (actual) { const a = autos.get(actual.id); if (a) { quitar(a); autos.delete(actual.id); } actual = null; } for (const q of ['#ficha', '#escaner', '#galaxia', '#podio', '#proximos', '#turno', '#salvar', '#mano', '#decide', '#logro', '#previa', '#rebase']) $(q).classList.remove('ver'); for (const g of [...temporales.keys()]) quitarTemporal(g); esconderPoder(false); jefe.grupo.position.copy(PUESTO); jefe.grupo.rotation.y = 0; jefe.gafas = false; zoom.a = zoom.lado = hueco = 0; soltarLeon(); ciudad.barrera.abierta = 0; compas = null; salvando = null; jefe.compas = ciudad.fiesta.pulso = null; etiquetas = true; $('#cartel').className = ''; ambiente(); plano('principal', true); await esperar(500); }
 }
 
 /* ---------- preparar todo antes de empezar ---------- */
@@ -966,7 +1012,7 @@ if (CELULAR) {
   // por si TikTok no engancha un sonido que ya venía sonando: al volver de prender el live, el juego se abre de nuevo (la cola y los contadores se conservan)
   let salio = 0;
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { salio = Date.now(); guardar(); return; }
+    if (document.hidden) { salio = Date.now(); [...rebases].forEach(sinEscena); guardar(); return; }
     if (abierto && Date.now() - salio > 2500 && (!enVivo || Date.now() - enVivoDesde < 120000)) location.reload();
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { audio.activar().catch(() => {}).then(revisar); seguir(); } });
@@ -975,7 +1021,9 @@ if (CELULAR) {
 await Promise.race([Promise.allSettled([calentar(), ponerSonidos(), ...[...MUESTRAS, ...PUBLICO].map(n => audio.muestra(n))]), esperar(20000)]);
 listo = true; $('#carga').classList.add('fuera'); setTimeout(() => $('#carga').remove(), 700);
 const cronometro = new THREE.Timer(); cronometro.connect(document);
+let anterior = 0;
 render.setAnimationLoop(ts => {
+  if (CELULAR && ts - anterior < 29) return; anterior = ts; // el live sale a 30 cuadros: dibujar más solo calienta el celular y le quita fuerza a TikTok
   medir(ts); cronometro.update(ts); const dt = Math.min(0.1, cronometro.getDelta()); reloj += dt; const t = reloj;
   for (const a of animaciones) { a.e += dt; if (a.paso(Math.min(1, a.e / a.seg), dt) === true || a.e >= a.seg) { animaciones.delete(a); a.fin(); } }
   llevarRitmo(t); ciudad.actualizar(dt, t); moverAutos(dt, t); moverAyudante(dt, t); moverAnimales(dt, t); moverLeon(dt, t); moverPoder(dt, t); efectos.actualizar(dt); perro.userData.actualizar(t); moverPipo(dt, t);

@@ -1,0 +1,62 @@
+# mezcla.py <carpeta del video> info.json salida.wav — música + batería, voces, efectos y el HUSS / remix del usuario
+import sys,json,subprocess,os; P=sys.argv[1]+'/salida/'; R=os.path.abspath(os.path.dirname(__file__)+'/../..')+'/'
+import numpy as np
+from scipy.io import wavfile
+from scipy.signal import butter,sosfilt,fftconvolve
+SR=48000; I=json.load(open(sys.argv[2])); D=I['dura']; N=int((D)*SR)
+def lee(f,ch=2): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-f','f32le','-ac',str(ch),'-ar',str(SR),'-'],capture_output=True).stdout,np.float32).reshape(-1,ch).T.copy()
+def pon(b,x,t,v=1):
+    i=int(t*SR); 
+    if i<0: x=x[:,-i:]; i=0
+    n=min(x.shape[1],b.shape[1]-i)
+    if n>0: b[:,i:i+n]+=x[:,:n]*v
+rms=lambda x: np.sqrt(np.mean(x[np.abs(x)>.01]**2)) if np.any(np.abs(x)>.01) else .1
+B=60/144; D0=I['D0']
+# música: fondo hasta el baile; el primer pulso cae justo en el cuadro 0
+mus=np.zeros((2,N)); f=lee(R+'mis-sonidos/fondo.mp3'); f=f[:,int((0.020+0.0324)*SR):]; f=f/rms(f)*.13; n=int(D0*SR)+400; x=f[:,:n].copy(); x[:,-600:]*=np.linspace(1,0,600); pon(mus,x,0)
+# batería: bombo, palma y platillo sobre la cuadrícula de los cortes
+rng=np.random.default_rng(3); T=lambda s: np.arange(int(s*SR))/SR
+k=T(.26); bombo=np.sin(2*np.pi*(48*k+ (150-48)/38*(1-np.exp(-38*k))))*np.exp(-k*13); bombo[:120]+=rng.normal(0,.25,120)*np.linspace(1,0,120)
+p=T(.2); hp=butter(2,[900,5200],'band',fs=SR,output='sos'); palma=sosfilt(hp,rng.normal(0,1,len(p)))*(np.exp(-p*26)+.6*np.exp(-np.abs(p-.012)*300)); h=T(.05); hh=sosfilt(butter(2,8000,'high',fs=SR,output='sos'),rng.normal(0,1,len(h)))*np.exp(-h*90)
+bat=np.zeros((2,N)); est=lambda m,p=0: np.stack([m*(1-max(0,p)),m*(1+min(0,p))])
+CALLA=[(I['leon'][0]-.05,I['leon'][1])]; suena=lambda t: not any(a<=t<b for a,b in CALLA)
+i=0
+while i*B/2<D0-.05:
+    t=i*B/2
+    if suena(t):
+        if i%2==0 and (i//2)%4 in (0,2) or i%8==5: pon(bat,est(bombo),t,.5)
+        if i%4==2: pon(bat,est(palma),t,.2)
+        pon(bat,est(hh,.4 if i%2 else -.4),t,.10 if i%2 else .06)
+    i+=1
+for a,b in CALLA: # el león llega en silencio
+    e=np.ones(N); q=lambda t:int(t*SR); e[q(a):q(b)]=.16; w=np.hanning(1200); e=np.convolve(e,w/w.sum(),'same'); mus*=e
+ba=lee(R+'mis-sonidos/baile.mp3'); ba=ba[:,int(.42*SR):]; ba=ba/rms(ba)*.2; x=ba[:,:N-int(D0*SR)].copy()
+# al cerrar, la canción baja para que se entienda la despedida y termina en seco (vuelve a empezar)
+e=np.ones(x.shape[1]); c=int((I['cierre']-D0)*SR); e[c:]=np.maximum(.42,1-np.arange(len(e)-c)/(SR*.25)); x*=e; x[:,-500:]*=np.linspace(1,0,500); pon(mus,x,D0)
+voz=np.zeros((2,N))
+for v in I['linea']:
+    sr,y=wavfile.read(P+'voz/'+v['n']+'.wav'); y=y.astype(np.float32)/32768; g={'rigo':1.12,'pipo':1.0,'hombre':1.0,'mujer':1.05}[v['rol']]*v.get('v',1); pon(voz,np.stack([y,y]),v['t'],g)
+# un cuarto pequeño para que la voz no suene seca
+ir=rng.normal(0,1,(2,int(.22*SR)))*np.exp(-np.arange(int(.22*SR))/SR*26); ir/=np.sqrt((ir**2).sum(1,keepdims=True)); voz+=np.stack([fftconvolve(voz[c],ir[c])[:N] for c in (0,1)])*.055
+fx=np.zeros((2,N)); hus=np.zeros((2,N)); C={}
+MU=['frenazo','resorte','disco','tachan','drama','trombon','corneta','caja','barrido','bum','platillo','rugido','fanfarria','risa','carcajadas','ovacion','abucheo','ternura','asombro']
+for s in I['sonidos']:
+    n=s['n']
+    if n=='baile': continue
+    if n=='cambio':
+        x=lee(R+'mis-sonidos/cambio.mp3')[:,int(.13*SR):int(.87*SR)]; x=x/rms(x)*.24; pon(hus,x,s['t'],1.0); continue
+    if n not in C:
+        x=lee(R+'public/efectos/'+n+'.mp3') if n in MU else np.tile(np.fromfile(P+'fx/'+n+'.f32',np.float32),(2,1)); pk=np.abs(x).max(); C[n]=x*min(1.6,(.62 if n in MU else .5)/max(pk,.01)) if n in MU else x*.62
+    x=C[n]; 
+    if 'dura' in s:
+        m=int(s['dura']*SR); x=x[:,:m].copy(); q=min(x.shape[1],int(.25*SR)); x[:,-q:]*=np.linspace(1,0,q)**1.5
+    pan=(hash((n,round(s['t'],2)))%7-3)/3*.0
+    pon(fx,x,s['t'],s['v']*.8)
+# la música y los efectos se agachan cuando alguien habla
+en=np.abs(voz).max(0); w=int(.03*SR); en=np.convolve(en,np.ones(w)/w,'same'); ac=np.minimum(1,en/.05); s1=int(.09*SR); ac=np.convolve(ac,np.hanning(s1)/np.hanning(s1).sum(),'same')
+hen=np.minimum(1,np.abs(hus).max(0)*20); hen=np.convolve(hen,np.hanning(s1)/np.hanning(s1).sum(),'same')
+mix=(mus*1.0+bat*.9)*(1-.44*ac)*(1-.5*hen)+fx*(1-.28*ac)*.8+hus*1.1+voz*1.55
+# compresor suave y tope
+g=np.abs(mix).max(0); w=int(.012*SR); g=np.convolve(g,np.ones(w)/w,'same'); mix*=np.where(g>.32,(g/.34)**-.34,1); mix=np.tanh(mix*1.02)
+mix=mix/np.abs(mix).max()*.97; wavfile.write(sys.argv[3],SR,(mix.T*32767).astype(np.int16))
+print('ok',D)

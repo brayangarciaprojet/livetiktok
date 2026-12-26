@@ -1,0 +1,33 @@
+# Tomas de ElevenLabs de este video (una sola toma por voz) y dónde está cada frase, en segundos
+P={'pipo':1.24,'rigo':1.0,'hombre':1.3,'mujer':1.3}; ROL={}
+# nombre: toma, desde, hasta (s), palabras [(texto, inicio)]
+F={
+ 'minutitos':('pipo',0.1,2.3,[('Cinco',.3),('minutitos',.72),('más…',1.4)]),
+ 'dias':('pipo',3.2,5.05,[('¡Buenos días,',3.36),('Ciudad',4.03),('Paraíso!',4.28)]),
+ 'hoy':('pipo',5.38,6.75,[('Hoy solo',5.5),('quiero…',6.0)]),
+ 'mipan':('pipo',6.9,8.35,[('comerme',7.02),('mi PAN.',7.5)]),
+ 'yavoy':('pipo',9.1,10.3,[('¡Ya voy,',9.27),('jefe!',9.74)]),
+ 'si':('pipo',10.6,11.0,[('¡Sí!',10.7)]),
+ 'no':('pipo',11.12,11.58,[('¡No!',11.24)]),
+ 'casi':('pipo',11.7,12.48,[('¡Ya casi!',11.82)]),
+ 'nose':('pipo',12.7,13.42,[('¡No sé!',12.84)]),
+ 'rosa':('pipo',13.65,14.55,[('¡Una rosa!',13.78)]),
+ 'gracias1':('pipo',14.62,15.45,[('¡Gracias!',14.76)]),
+ 'cohete':('pipo',15.8,17.35,[('¡El cohete',15.93),('NOOO!',16.55)]),
+ 'vaca':('pipo',18.35,20.42,[('¿Quién',18.5),('dejó pasar',18.76),('a la VACA?',19.42)]),
+ 'porfin':('pipo',21.55,22.5,[('Por fin…',21.7)]),
+ 'mipan2':('pipo',23.08,24.0,[('mi pan.',23.2)]),
+ 'gracias':('pipo',24.85,26.15,[('¡Gracias,',25.0),('jefe!',25.54)]),
+ 'otravez':('pipo',26.8,28.2,[('¡OTRA VEZ',26.94),('NO!',27.5)]),
+ 'ven':('pipo',29.1,30.235,[('¡Ven a',29.23),('ayudarme',29.46),('al live!',29.84)]),
+ 'PIPO':('rigo',0.0,1.0,[('¡PIPO!',.12)]),
+ 'cafe':('rigo',1.12,2.45,[('¡Mi',1.24),('CAFÉ!',1.5)]),
+ 'fila':('rigo',2.9,4.5,[('¡La fila,',3.01),('PIPO!',3.8)]),
+ 'buen':('rigo',4.85,6.45,[('Buen',4.96),('trabajo,',5.28),('Pipo.',5.88)]),
+ 'toca':('hombre',0.0,.8,[('¿Ya me toca?',.1)]),
+ 'falta':('hombre',1.95,2.75,[('¿Falta mucho?',2.03)]),
+ 'ahora':('hombre',3.6,4.35,[('¿Y ahora?',3.72)]),
+ 'toca2':('mujer',0.1,1.03,[('¿Ya me toca?',.23)]),
+ 'bano':('mujer',1.95,3.2,[('¿Dónde está',2.07),('el baño?',2.5)]),
+ 'senor':('mujer',4.15,5.95,[('¡Señor!',4.26),('¡SEÑOR!',5.24)]),
+}

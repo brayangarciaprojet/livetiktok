@@ -1,4 +1,4 @@
-name: Prueba de la ventana visible en Windows
+name: Prueba de la ventana visible en Windows (2)
 on: { push: { branches: ['claude/amazing-meitner-0h58gz'], paths: ['.github/workflows/ventana.yml'] } }
 permissions: { contents: read }
 jobs:

@@ -76,6 +76,23 @@ def hecho(n):
         a=T(.95); f=np.interp(a,[0,.18,.6,.95],[128,176,158,112])*(1+.012*np.sin(2*np.pi*6*a)); x=2*(np.cumsum(f)/SR%1)-1; y=0
         for c,w,g in ((330,160,1.3),(720,260,.8),(2300,700,.12)): y=y+sosfilt(butter(2,[c-w/2,c+w/2],'band',fs=SR,output='sos'),x)*g
         x=y*np.minimum(1,a/.08)*np.minimum(1,(.95-a)/.25)*1.3
+    elif n=='globo': # un globo que se desinfla dando vueltas
+        a=T(1.6); f=np.cumsum(np.interp(a,[0,.25,1.3,1.6],[330,560,250,95])*(1+.16*np.sin(2*np.pi*5.2*a))+rng.normal(0,30,len(a)))/SR; x=(2*(f%1)-1)*(.62+.38*np.sign(np.sin(2*np.pi*43*a))); x=(sosfilt(butter(2,[420,2600],'band',fs=SR,output='sos'),x)+rng.normal(0,.12,len(a)))*.75*np.minimum(1,a/.03)*np.minimum(1,(1.6-a)/.15)
+    elif n=='zumbido': # una abeja
+        a=T(1.0); f=np.cumsum(215+26*np.sin(2*np.pi*3.1*a)+8*np.sin(2*np.pi*23*a))/SR; x=sosfilt(butter(2,[180,1700],'band',fs=SR,output='sos'),2*(f%1)-1)*.6*np.minimum(1,a/.08)*np.minimum(1,(1-a)/.2)
+    elif n=='chicharra': # el botón de «no» de los concursos
+        a=T(.62); x=(np.sign(np.sin(2*np.pi*139*a))+np.sign(np.sin(2*np.pi*186*a))*.7)*.33*np.minimum(1,a/.005)*np.minimum(1,(.62-a)/.05); x=sosfilt(butter(2,2600,fs=SR,output='sos'),x)
+    elif n in ('cacareo','pio'): # co, co, co, ¡cooo! · pío, pío
+        G=[(0,.09,1),(.16,.09,1),(.32,.09,1),(.48,.34,1.5)] if n=='cacareo' else [(0,.12,1),(.2,.15,1.1)]; x=np.zeros(int(.86*SR))
+        for i,d,k in G:
+            g=T(d); f=np.interp(g/d,[0,.35,1],[520*k,760*k,470*k] if n=='cacareo' else [2700,4300,3100]); y=np.cumsum(f)/SR; y=(sosfilt(butter(2,[700,2900],'band',fs=SR,output='sos'),2*(y%1)-1)*1.1 if n=='cacareo' else np.sin(2*np.pi*y)*.5)*np.sin(np.pi*g/d)**.6; j=int(i*SR); x[j:j+len(y)]+=y
+    elif n=='crujido': # cascarón que se rompe
+        x=np.zeros(int(.42*SR))
+        for i in range(15): g=T(.02); j=int((.4*(i/15)**.8)*SR); y=rng.normal(0,1,len(g))*np.exp(-g*330)*(.35+.5*rng.random()); x[j:j+len(y)]+=y[:len(x)-j]
+    elif n=='noir': # saxofón de película de detectives
+        x=np.zeros(int(3.0*SR))
+        for i,d,q in ((0,.3,293.7),(.3,.3,349.2),(.6,.42,440),(1.02,1.7,415.3)):
+            g=T(d); f=np.cumsum(q*(1-.05*np.exp(-g*16))*(1+.011*np.sin(2*np.pi*5.4*g)*np.minimum(1,g/.3)))/SR; y=sosfilt(butter(2,[260,1500],'band',fs=SR,output='sos'),2*(f%1)-1)+rng.normal(0,.035,len(g)); y*=np.minimum(1,g/.05)*np.minimum(1,(d-g)/min(.5,d*.4))*.8; j=int(i*SR); x[j:j+len(y)]+=y[:len(x)-j]
     else: return None
     return np.tile(x.astype(np.float32),(2,1))
 MU=['frenazo','resorte','disco','tachan','drama','trombon','corneta','caja','barrido','bum','platillo','rugido','fanfarria','risa','carcajadas','ovacion','abucheo','ternura','asombro']

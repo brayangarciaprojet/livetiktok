@@ -28,11 +28,23 @@ while i*B/2<D0-.05:
         if i%4==2: pon(bat,est(palma),t,.2)
         pon(bat,est(hh,.4 if i%2 else -.4),t,.10 if i%2 else .06)
     i+=1
+D1,D2=I.get('D1'),I.get('D2') # si el baile se corta antes del final (D1), el fondo y la batería vuelven en D2
+if D2: x=f[:,:N-int(D2*SR)].copy(); x[:,-600:]*=np.linspace(1,0,min(600,x.shape[1])); pon(mus,x,D2)
+i=0
+while D2 and D2+i*B/2<D-.05:
+    t=D2+i*B/2
+    if suena(t):
+        if i%2==0 and (i//2)%4 in (0,2) or i%8==5: pon(bat,est(bombo),t,.5)
+        if i%4==2: pon(bat,est(palma),t,.2)
+        pon(bat,est(hh,.4 if i%2 else -.4),t,.10 if i%2 else .06)
+    i+=1
 for a,b,*v in CALLA:
     e=np.ones(N); q=lambda t:int(t*SR); e[q(a):q(b)]=v[0] if v else .16; w=np.hanning(1200); e=np.convolve(e,w/w.sum(),'same'); mus*=e
-ba=lee(R+'mis-sonidos/baile.mp3'); ba=ba[:,int(.42*SR):]; ba=ba/rms(ba)*.2; x=ba[:,:N-int(D0*SR)].copy()
+ba=lee(R+'mis-sonidos/baile.mp3'); ba=ba[:,int(.42*SR):]; ba=ba/rms(ba)*.2; x=ba[:,:int(((D1 or D)-D0)*SR)].copy()
 # al cerrar, la canción baja para que se entienda la despedida y termina en seco (vuelve a empezar)
-e=np.ones(x.shape[1]); c=int((I['cierre']-D0)*SR); e[c:]=np.maximum(.42,1-np.arange(len(e)-c)/(SR*.25)); x*=e; x[:,-500:]*=np.linspace(1,0,500); pon(mus,x,D0)
+e=np.ones(x.shape[1]); c=int((I['cierre']-D0)*SR)
+if not D1: e[c:]=np.maximum(.42,1-np.arange(len(e)-c)/(SR*.25))
+x*=e; x[:,-500:]*=np.linspace(1,0,500); pon(mus,x,D0)
 voz=np.zeros((2,N))
 for v in I['linea']:
     sr,y=wavfile.read(P+'voz/'+v['n']+'.wav'); y=y.astype(np.float32)/32768; g={'rigo':1.12,'pipo':1.0,'hombre':1.0,'mujer':1.05}[v['rol']]*v.get('v',1); pon(voz,np.stack([y,y]),v['t'],g)
@@ -48,6 +60,10 @@ def hecho(n):
         k=T(.5); x=np.sin(2*np.pi*(46*k+1.6*(1-np.exp(-30*k))))*np.exp(-k*11); y=np.zeros(len(k)); j=int(.17*SR); y[j:]=x[:-j]*.75; x=x+y
     elif n=='silbido':
         a=T(.55); b=T(.5); x=np.concatenate([np.sin(2*np.pi*np.cumsum(1500+900*(a/.55)**1.5)/SR)*np.hanning(len(a))*.35,np.zeros(int(.12*SR)),np.sin(2*np.pi*np.cumsum(2300-1250*(b/.5))/SR)*np.hanning(len(b))*.45])
+    elif n=='tension': # un zumbido grave que crece, para el suspenso
+        a=T(5.0); x=sum(np.sign(np.sin(2*np.pi*q*a))*.18+np.sin(2*np.pi*q*a)*.5 for q in (55,55.7,77.8,116.5))*np.minimum(1,a/.5)*(.35+.65*a/5)*(.75+.25*np.sin(2*np.pi*5.5*a)); x=sosfilt(butter(2,420,fs=SR,output='sos'),x)*.5; x[-9600:]*=np.linspace(1,0,9600)
+    elif n=='goteo':
+        a=T(.3); x=np.sin(2*np.pi*np.cumsum(900+1500*np.exp(-a*30))/SR)*np.exp(-a*18)*.6
     else: return None
     return np.tile(x.astype(np.float32),(2,1))
 MU=['frenazo','resorte','disco','tachan','drama','trombon','corneta','caja','barrido','bum','platillo','rugido','fanfarria','risa','carcajadas','ovacion','abucheo','ternura','asombro']

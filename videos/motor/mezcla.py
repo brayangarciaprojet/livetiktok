@@ -64,6 +64,18 @@ def hecho(n):
         a=T(5.0); x=sum(np.sign(np.sin(2*np.pi*q*a))*.18+np.sin(2*np.pi*q*a)*.5 for q in (55,55.7,77.8,116.5))*np.minimum(1,a/.5)*(.35+.65*a/5)*(.75+.25*np.sin(2*np.pi*5.5*a)); x=sosfilt(butter(2,420,fs=SR,output='sos'),x)*.5; x[-9600:]*=np.linspace(1,0,9600)
     elif n=='goteo':
         a=T(.3); x=np.sin(2*np.pi*np.cumsum(900+1500*np.exp(-a*30))/SR)*np.exp(-a*18)*.6
+    elif n=='eructo': # áspero y grave, con la boca que se abre y se cierra
+        a=T(.62); f=np.cumsum(92+38*np.sin(np.pi*a/.62)+9*np.sin(2*np.pi*27*a)+rng.normal(0,14,len(a)))/SR; x=(2*(f%1)-1)*(.7+.3*np.sign(np.sin(2*np.pi*31*a))); y=sosfilt(butter(2,[330,760],'band',fs=SR,output='sos'),x)*1.5+sosfilt(butter(2,240,fs=SR,output='sos'),x)*.8; x=y*np.minimum(1,a/.03)*np.minimum(1,(.62-a)/.12)
+    elif n=='chillido': # alguien que se resbala por un vidrio
+        a=T(.75); x=np.sin(2*np.pi*np.cumsum(1250-620*(a/.75)**1.4+90*np.sin(2*np.pi*13*a)*np.sin(2*np.pi*3*a))/SR); x=np.tanh(x*2)*.3*np.minimum(1,a/.05)*np.minimum(1,(.75-a)/.1)*(.6+.4*np.sin(2*np.pi*17*a))
+    elif n=='despertador': # campanillas de reloj de mesa
+        a=T(1.4); k=(a*23)%1/23; x=np.zeros(len(a)); d=np.where((a*23).astype(int)%2,1.0,1.09)
+        for f,g in ((2050,1),(3120,.6),(4680,.35),(6300,.2)): x+=np.sin(2*np.pi*f*d*k)*g*np.exp(-k*34)
+        x=x*.42*np.minimum(1,(1.4-a)/.1)
+    elif n=='mugido': # una vaca ofendida
+        a=T(.95); f=np.interp(a,[0,.18,.6,.95],[128,176,158,112])*(1+.012*np.sin(2*np.pi*6*a)); x=2*(np.cumsum(f)/SR%1)-1; y=0
+        for c,w,g in ((330,160,1.3),(720,260,.8),(2300,700,.12)): y=y+sosfilt(butter(2,[c-w/2,c+w/2],'band',fs=SR,output='sos'),x)*g
+        x=y*np.minimum(1,a/.08)*np.minimum(1,(.95-a)/.25)*1.3
     else: return None
     return np.tile(x.astype(np.float32),(2,1))
 MU=['frenazo','resorte','disco','tachan','drama','trombon','corneta','caja','barrido','bum','platillo','rugido','fanfarria','risa','carcajadas','ovacion','abucheo','ternura','asombro']

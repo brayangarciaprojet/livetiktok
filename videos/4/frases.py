@@ -1,0 +1,35 @@
+# Tomas de ElevenLabs de este video (una sola toma por voz) y dónde está cada frase, en segundos
+# «falso» (el que se hace pasar por Don Rigo) y «alto» salen de la misma toma del hombre, más graves
+P={'pipo':1.24,'rigo':1.0,'hombre':1.3,'mujer':1.3,'alto':1.0,'falso':1.12}; ROL={}; ARCHIVO={'alto':'hombre','falso':'hombre'}
+# nombre: toma, desde, hasta (s), palabras [(texto, inicio)]
+F={
+ 'peores':('pipo',0.44,2.3,[('¡Las peores',.5),('excusas',.96),('para entrar!',1.5)]),
+ 'unarbol':('pipo',2.6,4.4,[('¿Un',3.6),('árbol?',3.76)]),
+ 'dosjefes':('pipo',5.2,6.25,[('¿Dos',5.32),('jefes?',5.52)]),
+ 'paciencia':('pipo',7.25,9.0,[('¡Se le',7.38),('acabó la',7.6),('paciencia!',8.1)]),
+ 'lapeor':('pipo',9.85,11.5,[('Y la',9.92),('PEOR',10.31),('de todas…',10.62)]),
+ 'pasen':('pipo',12.25,13.3,[('¡Pasen',12.4),('todos!',12.66)]),
+ 'tuexcusa':('pipo',14.12,15.6,[('¿Y tu',14.24),('excusa',14.48),('cuál es?',14.94)]),
+ 'escribe':('pipo',16.25,17.59,[('¡Escríbela',16.36),('en el live!',16.92)]),
+ 'cual':('rigo',0.0,1.1,[('¿Cuál',.12),('perro?',.37)]),
+ 'arboles':('rigo',1.8,3.05,[('Los',1.9),('árboles…',2.16)]),
+ 'manejan':('rigo',3.7,4.75,[('NO',3.82),('manejan.',4.0)]),
+ 'quien':('rigo',5.35,6.6,[('¿Quién',5.47),('dijo',5.7),('eso?',6.0)]),
+ 'yoquien':('rigo',7.05,8.5,[('¿Y YO',7.2),('quién',7.54),('soy?',7.84)]),
+ 'fuera':('rigo',8.85,10.15,[('¡FUERA',8.97),('TODOS!',9.28)]),
+ 'ytu':('rigo',10.98,12.65,[('¿Y',11.9),('tú?',12.18)]),
+ 'nadie':('rigo',13.7,14.5,[('Nadie…',13.82)]),
+ 'dicho':('rigo',15.15,16.63,[('me había',15.26),('dicho',15.7),('eso.',16.1)]),
+ 'perro':('hombre',0.05,2.65,[('¡Mi perro',.2),('se comió',.98),('mi pasaporte!',1.5)]),
+ 'senor':('alto',3.15,4.5,[('Soy',3.3),('un señor…',3.62)]),
+ 'muyalto':('alto',5.25,6.35,[('muy',5.42),('ALTO.',5.74)]),
+ 'soyrigo':('falso',7.0,8.8,[('Yo soy',7.12),('Don',7.8),('Rigo.',8.08)]),
+ 'rechazado':('falso',9.0,10.25,[('¡RECHAZADO!',9.1)]),
+ 'tambien':('hombre',10.42,11.74,[('¡Nosotros',10.5),('también!',11.0)]),
+ 'arbol1':('mujer',0.0,1.08,[('Soy…',.55)]),
+ 'arbol2':('mujer',1.5,2.5,[('un',1.64),('ÁRBOL.',1.84)]),
+ 'canse':('mujer',4.1,5.2,[('¡Ya me',4.24),('CANSÉ!',4.5)]),
+ 'excusa':('mujer',5.72,6.95,[('No tengo',5.86),('excusa.',6.24)]),
+ 'verte':('mujer',7.15,8.4,[('Solo quería',7.28),('verte.',7.8)]),
+ 'tambien2':('mujer',9.08,10.24,[('¡Nosotros',9.2),('también!',9.58)]),
+}

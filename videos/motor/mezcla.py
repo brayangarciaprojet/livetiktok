@@ -19,7 +19,7 @@ rng=np.random.default_rng(3); T=lambda s: np.arange(int(s*SR))/SR
 k=T(.26); bombo=np.sin(2*np.pi*(48*k+ (150-48)/38*(1-np.exp(-38*k))))*np.exp(-k*13); bombo[:120]+=rng.normal(0,.25,120)*np.linspace(1,0,120)
 p=T(.2); hp=butter(2,[900,5200],'band',fs=SR,output='sos'); palma=sosfilt(hp,rng.normal(0,1,len(p)))*(np.exp(-p*26)+.6*np.exp(-np.abs(p-.012)*300)); h=T(.05); hh=sosfilt(butter(2,8000,'high',fs=SR,output='sos'),rng.normal(0,1,len(h)))*np.exp(-h*90)
 bat=np.zeros((2,N)); est=lambda m,p=0: np.stack([m*(1-max(0,p)),m*(1+min(0,p))])
-CALLA=[(I['leon'][0]-.05,I['leon'][1])]; suena=lambda t: not any(a<=t<b for a,b in CALLA)
+CALLA=[(a-.05,b,*v) for a,b,*v in I.get('calla') or [I['leon']]]; suena=lambda t: not any(a<=t<b for a,b,*_ in CALLA) # tramos sin batería y con la música bajita: [desde, hasta, volumen]
 i=0
 while i*B/2<D0-.05:
     t=i*B/2
@@ -28,8 +28,8 @@ while i*B/2<D0-.05:
         if i%4==2: pon(bat,est(palma),t,.2)
         pon(bat,est(hh,.4 if i%2 else -.4),t,.10 if i%2 else .06)
     i+=1
-for a,b in CALLA: # el león llega en silencio
-    e=np.ones(N); q=lambda t:int(t*SR); e[q(a):q(b)]=.16; w=np.hanning(1200); e=np.convolve(e,w/w.sum(),'same'); mus*=e
+for a,b,*v in CALLA:
+    e=np.ones(N); q=lambda t:int(t*SR); e[q(a):q(b)]=v[0] if v else .16; w=np.hanning(1200); e=np.convolve(e,w/w.sum(),'same'); mus*=e
 ba=lee(R+'mis-sonidos/baile.mp3'); ba=ba[:,int(.42*SR):]; ba=ba/rms(ba)*.2; x=ba[:,:N-int(D0*SR)].copy()
 # al cerrar, la canción baja para que se entienda la despedida y termina en seco (vuelve a empezar)
 e=np.ones(x.shape[1]); c=int((I['cierre']-D0)*SR); e[c:]=np.maximum(.42,1-np.arange(len(e)-c)/(SR*.25)); x*=e; x[:,-500:]*=np.linspace(1,0,500); pon(mus,x,D0)
@@ -39,12 +39,24 @@ for v in I['linea']:
 # un cuarto pequeño para que la voz no suene seca
 ir=rng.normal(0,1,(2,int(.22*SR)))*np.exp(-np.arange(int(.22*SR))/SR*26); ir/=np.sqrt((ir**2).sum(1,keepdims=True)); voz+=np.stack([fftconvolve(voz[c],ir[c])[:N] for c in (0,1)])*.055
 fx=np.zeros((2,N)); hus=np.zeros((2,N)); C={}
+# sonidos hechos aquí: grillos, latido y el silbidito del que duerme
+def hecho(n):
+    if n=='grillo':
+        x=np.zeros(int(.62*SR)); g=T(.035); c=np.sin(2*np.pi*4300*g)*np.hanning(len(g))
+        for i in range(9): j=int((i*.05+(i//3)*.055)*SR); x[j:j+len(g)]+=c[:max(0,len(x)-j)]*.8
+    elif n=='latido':
+        k=T(.5); x=np.sin(2*np.pi*(46*k+1.6*(1-np.exp(-30*k))))*np.exp(-k*11); y=np.zeros(len(k)); j=int(.17*SR); y[j:]=x[:-j]*.75; x=x+y
+    elif n=='silbido':
+        a=T(.55); b=T(.5); x=np.concatenate([np.sin(2*np.pi*np.cumsum(1500+900*(a/.55)**1.5)/SR)*np.hanning(len(a))*.35,np.zeros(int(.12*SR)),np.sin(2*np.pi*np.cumsum(2300-1250*(b/.5))/SR)*np.hanning(len(b))*.45])
+    else: return None
+    return np.tile(x.astype(np.float32),(2,1))
 MU=['frenazo','resorte','disco','tachan','drama','trombon','corneta','caja','barrido','bum','platillo','rugido','fanfarria','risa','carcajadas','ovacion','abucheo','ternura','asombro']
 for s in I['sonidos']:
     n=s['n']
     if n=='baile': continue
     if n=='cambio':
         x=lee(R+'mis-sonidos/cambio.mp3')[:,int(.13*SR):int(.87*SR)]; x=x/rms(x)*.24; pon(hus,x,s['t'],1.0); continue
+    if n not in C and hecho(n) is not None: C[n]=hecho(n)*.62
     if n not in C:
         x=lee(R+'public/efectos/'+n+'.mp3') if n in MU else np.tile(np.fromfile(P+'fx/'+n+'.f32',np.float32),(2,1)); pk=np.abs(x).max(); C[n]=x*min(1.6,(.62 if n in MU else .5)/max(pk,.01)) if n in MU else x*.62
     x=C[n]; 

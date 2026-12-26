@@ -54,15 +54,16 @@ export function letras3D(texto, { alto = 2, color = '#ffd23f', lado = '#e0218a',
 
 /* ---------- autos ---------- */
 export const U = n => ({ id: 'u-' + n, nombre: n, usuario: n.toLowerCase(), foto: `/promo/av/${n}.png`, placa: 1000 + [...n].reduce((s, c) => s + c.charCodeAt(0), 0) });
+const ACENTO = { Andres: 'Andrés', Lucia: 'Lucía', Sofia: 'Sofía' };
 const autos = new Map(), activos = new Set(), extras = new Set();
 // el auto de esa persona (se arma una sola vez), puesto en su sitio y con la cara y el gesto que toque
 export function auto(n, x = X, z = Z, { cara = 'feliz', gesto = 'maneja', etiqueta = false, oro = false, tam = 1 } = {}) {
   const k = n + (oro ? '*' : ''); let a = autos.get(k);
-  if (!a) { const u = U(n), g = crearAuto({ ...u, vip: oro }, config.siglas), e = crearEtiqueta(n, '', u.foto); e.position.set(0, 4.85, -0.3); g.add(e); autos.set(k, a = { n, u, g, e, d: g.userData, c: g.userData.conductor.userData, base: g.userData.conductor.position.clone() }); }
+  if (!a) { const u = U(n), g = crearAuto({ ...u, vip: oro }, config.siglas), e = crearEtiqueta(ACENTO[n] || n, '', u.foto); e.position.set(0, 4.85, -0.3); g.add(e); autos.set(k, a = { n, u, g, e, d: g.userData, c: g.userData.conductor.userData, base: g.userData.conductor.position.clone() }); }
   a.g.position.set(x, 0, z); a.g.rotation.set(0, 0, 0); a.g.scale.setScalar(tam); a.g.visible = true; a.d.conductor.visible = true; a.d.conductor.position.copy(a.base); a.d.conductor.rotation.set(0, 0, 0); a.d.cuerpo.position.set(0, 0, 0); a.d.cuerpo.rotation.set(0, 0, 0); a.e.visible = etiqueta; a.gesto = gesto; a.cara = cara; a.antes = z; a.vivo = true; a.mira = null; a.nivel = null; a.fase = a.d.fase; a.libre = false; a.brinca = 0; a.pose = null;
   if (!activos.has(a)) { activos.add(a); escena.add(a.g); } return a;
 }
-const MANOS = { maneja: [-1.15, 0, -1.15, 0], saluda: [-1.15, 0, -0.25, 2.5], pasaporte: [-1.15, 0, -1.85, 0.5], festeja: [-0.3, -2.6, -0.3, 2.6], reclama: [-1.95, -0.3, -1.95, 0.3], llora: [-2.35, 0.32, -2.35, -0.32], ruega: [-1.75, 0.5, -1.75, -0.5], hussA: [-0.25, -2.75, -1.0, -0.3], hussB: [-1.0, 0.3, -0.25, 2.75], senala: [-1.15, 0, -1.7, 0.1], corazon: [-1.9, 0.62, -1.9, -0.62], susto: [-2.5, -0.35, -2.5, 0.35], habla: [-1.15, 0, -1.3, 0.9] };
+const MANOS = { maneja: [-1.15, 0, -1.15, 0], saluda: [-1.15, 0, -0.25, 2.5], pasaporte: [-1.15, 0, -1.85, 0.5], festeja: [-0.3, -2.6, -0.3, 2.6], reclama: [-1.95, -0.3, -1.95, 0.3], llora: [-2.35, 0.32, -2.35, -0.32], ruega: [-1.75, 0.5, -1.75, -0.5], hussA: [-0.25, -2.75, -1.0, -0.3], hussB: [-1.0, 0.3, -0.25, 2.75], senala: [-1.15, 0, -1.7, 0.1], corazon: [-1.9, 0.62, -1.9, -0.62], susto: [-2.5, -0.35, -2.5, 0.35], habla: [-1.15, 0, -1.3, 0.9], duerme: [-0.75, 0.12, -0.75, -0.12], arriba: [-2.75, -0.25, -2.75, 0.25] };
 function moverAuto(a, dt, t, r) {
   const { g, d, c } = a, p = g.position, v = p.z - a.antes; a.antes = p.z; if (!a.libre) d.ruedas.forEach(w => { w.rotation.x += v / 0.46; });
   const baila = r.compas !== null && !a.quieto; a.brinca = Math.max(0, a.brinca - dt * 3);
@@ -70,7 +71,7 @@ function moverAuto(a, dt, t, r) {
   c.expresion(a.cara); c.vivir(dt, a.nivel); const [b1, b2] = c.brazos; if (baila) { c.pasaporte.visible = false; return bailar(c, r.compas, dt, 0.42, Math.floor(a.fase * 3) % 2); }
   descansar(c, dt); const q = MANOS[a.gesto], s = ['festeja', 'saluda'].includes(a.gesto) ? Math.sin(t * 14) * 0.4 : 0, w = a.gesto === 'reclama' ? Math.sin(t * 11) * 0.35 : a.gesto === 'habla' ? Math.sin(t * 8) * 0.3 : a.gesto === 'susto' ? Math.sin(t * 34) * 0.1 : 0, y = a.gesto === 'ruega' ? Math.sin(t * 12) * 0.16 : 0;
   b1.rotation.x = suave(b1.rotation.x, q[0] + (a.gesto === 'habla' ? 0 : w) + y, 13, dt); b1.rotation.z = suave(b1.rotation.z, q[1] - (a.gesto === 'festeja' ? s : 0), 13, dt); b2.rotation.x = suave(b2.rotation.x, q[2] - w + y, 13, dt); b2.rotation.z = suave(b2.rotation.z, q[3] + s, 13, dt); c.pasaporte.visible = a.gesto === 'pasaporte';
-  c.torso.position.y = a.gesto === 'festeja' ? Math.abs(Math.sin(t * 9)) * 0.16 : r.bote * 0.05; c.torso.rotation.x = a.pose?.x || 0; c.cabeza.rotation.y = suave(c.cabeza.rotation.y, a.mira ?? Math.sin(t * 0.9 + a.fase) * 0.22, 9, dt); c.cabeza.rotation.z = a.gesto === 'maneja' ? r.vaiven * 0.08 : Math.sin(t * 6) * 0.1; c.cabeza.rotation.x = a.gesto === 'llora' ? 0.22 + Math.sin(t * 11) * 0.05 : a.nivel ? -a.nivel * 0.12 : 0;
+  c.torso.position.y = a.gesto === 'festeja' ? Math.abs(Math.sin(t * 9)) * 0.16 : r.bote * 0.05; c.torso.rotation.x = a.pose?.x || 0; c.cabeza.rotation.y = suave(c.cabeza.rotation.y, a.mira ?? Math.sin(t * 0.9 + a.fase) * 0.22, 9, dt); c.cabeza.rotation.z = a.gesto === 'duerme' ? 0.3 + Math.sin(t * 1.9 + 0.6) * 0.05 : a.gesto === 'maneja' ? r.vaiven * 0.08 : Math.sin(t * 6) * 0.1; c.cabeza.rotation.x = a.gesto === 'duerme' ? 0.3 + Math.sin(t * 1.9) * 0.07 : a.gesto === 'llora' ? 0.22 + Math.sin(t * 11) * 0.05 : a.nivel ? -a.nivel * 0.12 : 0;
 }
 
 /* ---------- estado de cada toma ---------- */

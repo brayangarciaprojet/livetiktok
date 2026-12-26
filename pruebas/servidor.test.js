@@ -12,6 +12,7 @@ import { Sonidos, volumenes } from '../servidor/sonidos.js';
 import { Readable } from 'node:stream';
 import { agrandar, navegadores } from '../servidor/abrir.js';
 import { Leyendas } from '../servidor/leyendas.js';
+import { muestras } from '../servidor/regalos.js';
 
 test('los eventos de TikTok llegan una sola vez y en formato del juego', async t => {
   t.mock.method(TikTokLiveConnection.prototype, 'connect', async () => ({}));
@@ -120,4 +121,23 @@ test('el muro de leyendas recuerda a quien regaló en grande, pero no las prueba
 });
 test('la ventana se agranda a la medida del live con el archivo que viene en el juego', () => {
   const a = agrandar(720), f = a[a.indexOf('-File') + 1]; assert.ok(readFileSync(f, 'utf8').includes('Migraciones LIVE')); assert.deepEqual(a.slice(-2), ['-Ancho', '720']);
+});
+
+test('el panel muestra regalos de verdad: el conocido si está en la bandeja, y si no, uno parecido', async () => {
+  const g = (id, m, bandeja, url = `https://p16-webcast.tiktokcdn.com/${id}.png`) => ({ id, diamond_count: m, is_displayed_on_panel: bandeja, image: { url_list: [url] } });
+  const regalos = [{ desdeMonedas: 50, muestra: [6104] }, { desdeMonedas: 1, muestra: [5655] }, { desdeMonedas: 1000, muestra: [11046] }];
+  const general = muestras([g(5655, 1, false), g(6104, 99, false), g(11046, 1000, false), g(9, 60, false)], regalos);
+  assert.deepEqual(general.map(x => [x.desde, x.monedas]), [[1, 1], [50, 99], [1000, 1000]]);
+  const pais = muestras([g(5655, 1, true), g(6104, 99, false), g(9, 60, true), g(8, 55, true), g(7, 5000, true)], regalos);
+  assert.deepEqual(pais.map(x => [x.desde, x.monedas]), [[1, 1], [50, 55], [1000, 5000]]);
+  assert.deepEqual(muestras([g(5655, 1, true, 'http://otro.com/a.png'), { id: 1 }, g(6104, 0, true)], regalos), []);
+  assert.deepEqual(muestras(null, regalos), []);
+});
+
+test('si TikTok no da la lista de regalos, el live sigue conectado', async t => {
+  t.mock.method(TikTokLiveConnection.prototype, 'connect', async () => ({})); t.mock.method(TikTokLiveConnection.prototype, 'disconnect', async () => {});
+  t.mock.method(console, 'log', () => {}); const m = t.mock.method(TikTokLiveConnection.prototype, 'fetchAvailableGifts', async () => { throw new Error('no'); });
+  const vistos = [], c = new ConexionTikTok(() => {}, '', l => vistos.push(l)); await c.conectar('ana'); await new Promise(r => setTimeout(r, 20));
+  assert.equal(c.estado.conectado, true); assert.equal(vistos.length, 0);
+  m.mock.mockImplementation(async () => [{ id: 1 }]); await c.verRegalos(); assert.equal(vistos.length, 1); await c.desconectar(true);
 });

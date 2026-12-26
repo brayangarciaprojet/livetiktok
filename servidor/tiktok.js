@@ -34,8 +34,9 @@ export class ContadorRachas {
 }
 
 export class ConexionTikTok {
-  constructor(emitir, claveEuler) {
+  constructor(emitir, claveEuler, alVerRegalos) {
     this.emitir = emitir;
+    this.alVerRegalos = alVerRegalos;
     this.usuario = '';
     this.estado = { tipo: 'estado', conectado: false, usuario: '', texto: 'Sin conectar' };
     this.mensajes = new Set();
@@ -99,11 +100,19 @@ export class ConexionTikTok {
       if (!vigente()) return void c.disconnect();
       this.intento = 0;
       this.cambiarEstado(true, `Conectado al live de @${this.usuario}`);
+      this.verRegalos(c);
     } catch (e) {
       if (!vigente()) return;
       if (e instanceof UserOfflineError) this.reintentar(sesion, `@${this.usuario} no está en vivo todavía`, 60);
       else this.reintentar(sesion, `No se pudo conectar (${String(e?.message || e).slice(0, 140)})`);
     }
+  }
+
+  // La lista de regalos es pública. Sin estar en vivo sirve la general; ya en vivo, la de tu país. Si falla, el juego sigue con sus propios dibujos
+  async verRegalos(c = new TikTokLiveConnection('tiktok'), sala = c.roomId || '1') {
+    if (!this.alVerRegalos) return;
+    try { const lista = await c.fetchAvailableGifts(sala); if (Array.isArray(lista) && lista.length) this.alVerRegalos(lista); }
+    catch (e) { console.log('[Regalos] Se usan los dibujos del juego:', String(e?.message || e).slice(0, 100)); }
   }
 
   reintentar(sesion, motivo, segundos) {

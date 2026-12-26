@@ -19,6 +19,7 @@
   "modeloIA": "gemini-flash-lite-latest",
 
   "calidad": "auto",
+  "camaraFirme": true,
   "anchoVentana": 720,
   "oficial": "sueter",
   "nombreOficial": "DON RIGO",
@@ -66,16 +67,16 @@
   "volumenHuss": 0.75,
 
   "regalos": [
-    { "accion": "adelantar", "puestos": 1, "desdeMonedas": 1, "icono": "🌹", "titulo": "ROSA", "texto": "Avanza 1 puesto" },
-    { "accion": "primero", "desdeMonedas": 10, "icono": "🚀", "titulo": "PASE DIRECTO", "texto": "Pasa primero" },
-    { "accion": "destruir", "desdeMonedas": 50, "icono": "☄️", "titulo": "METEORITO", "texto": "Destruye la cola" },
-    { "accion": "vip", "desdeMonedas": 100, "icono": "⭐", "titulo": "PASAPORTE VIP", "texto": "Auto de oro" },
-    { "accion": "ayudante", "desdeMonedas": 200, "icono": "👮", "titulo": "AGENTE", "texto": "Sé el oficial" },
-    { "accion": "helicoptero", "desdeMonedas": 500, "icono": "🚁", "titulo": "HELICÓPTERO", "texto": "Llega volando" },
-    { "accion": "caravana", "desdeMonedas": 1000, "icono": "🎊", "titulo": "CARAVANA VIP", "texto": "Pasan todos", "minutos": 1 },
-    { "accion": "estatua", "desdeMonedas": 2000, "icono": "🏆", "titulo": "JEFE MAYOR", "texto": "Tú decides", "minutos": 2 },
-    { "accion": "alcalde", "desdeMonedas": 5000, "icono": "👑", "titulo": "ALCALDE", "texto": "Mandas 3 min", "minutos": 3 },
-    { "accion": "leon", "desdeMonedas": 10000, "icono": "🦁", "titulo": "REY DEL LEÓN", "texto": "Mandas 5 min", "minutos": 5 }
+    { "accion": "adelantar", "puestos": 1, "desdeMonedas": 1, "muestra": [5655], "icono": "🌹", "titulo": "ROSA", "texto": "Avanza 1 puesto" },
+    { "accion": "primero", "desdeMonedas": 10, "muestra": [8913], "icono": "🚀", "titulo": "PASE DIRECTO", "texto": "Pasa primero" },
+    { "accion": "destruir", "desdeMonedas": 50, "muestra": [5659, 6104], "icono": "☄️", "titulo": "METEORITO", "texto": "Destruye la cola" },
+    { "accion": "vip", "desdeMonedas": 100, "muestra": [5585, 5660], "icono": "⭐", "titulo": "PASAPORTE VIP", "texto": "Auto de oro" },
+    { "accion": "ayudante", "desdeMonedas": 200, "muestra": [6267, 6007], "icono": "👮", "titulo": "AGENTE", "texto": "Sé el oficial" },
+    { "accion": "helicoptero", "desdeMonedas": 500, "muestra": [7168, 5897], "icono": "🚁", "titulo": "HELICÓPTERO", "texto": "Llega volando" },
+    { "accion": "caravana", "desdeMonedas": 1000, "muestra": [11046, 6090], "icono": "🎊", "titulo": "CARAVANA VIP", "texto": "Pasan todos", "minutos": 1 },
+    { "accion": "estatua", "desdeMonedas": 2000, "muestra": [6820, 5765], "icono": "🏆", "titulo": "JEFE MAYOR", "texto": "Tú decides", "minutos": 2 },
+    { "accion": "alcalde", "desdeMonedas": 5000, "muestra": [9500, 5338], "icono": "👑", "titulo": "ALCALDE", "texto": "Mandas 3 min", "minutos": 3 },
+    { "accion": "leon", "desdeMonedas": 10000, "muestra": [6149, 6203], "icono": "🦁", "titulo": "REY DEL LEÓN", "texto": "Mandas 5 min", "minutos": 5 }
   ],
   "palabrasBloqueadas": ["puta", "puto", "mierda", "verga", "pendejo", "pendeja", "maricon", "marica", "cabron", "cabrona", "concha tu madre", "conchatumadre", "ctm", "csm", "hdp", "hijo de puta", "zorra", "perra", "culo", "pene", "vagina", "porno", "sexo", "nazi", "hitler", "violar", "suicidio", "suicidarme", "matarme", "negro de mierda", "stripper", "estriper", "onlyfans"]
 }

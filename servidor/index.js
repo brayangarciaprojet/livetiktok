@@ -9,6 +9,7 @@ import { ConexionTikTok } from './tiktok.js';
 import { Elegidor } from './ia.js';
 import { Voces, leerClave, frasesPagadas } from './voz.js';
 import { Leyendas } from './leyendas.js';
+import { muestras } from './regalos.js';
 import { spawn } from 'node:child_process';
 import qrcode from 'qrcode-generator';
 import { claveBuena, claveNueva, direccionFuera, direcciones, origenBueno, permiso, navegadorDe } from './celular.js';
@@ -101,23 +102,25 @@ const emitir = m => { const t = JSON.stringify(m); for (const c of wss.clients) 
 const qr = texto => { const q = qrcode(0, 'M'); q.addData(texto); q.make(); return q.createSvgTag({ cellSize: 4, margin: 12, scalable: true }); };
 const enlaces = ip => { if (!ip) return null; const base = `http://${ip}:${PUERTO}`; return { juego: base, qrJuego: qr(base), qrPanel: qr(`${base}/entrar?clave=${ajustes.clavePanel}`) }; };
 const avisarCelular = () => {
-  if (!CELULAR) return; const abiertos = [...wss.clients].filter(c => c.esJuego && c.readyState === 1), viendo = abiertos.length, navegador = abiertos.at(-1)?.navegador || null;
-  const pc = JSON.stringify({ tipo: 'celular', casa: enlaces(direcciones()[0]), fuera: enlaces(direccionFuera()), viendo, navegador }), lejos = JSON.stringify({ tipo: 'celular', viendo, navegador });
+  if (!CELULAR) return; const abiertos = [...wss.clients].filter(c => c.esJuego && c.readyState === 1), viendo = abiertos.length, navegador = abiertos.at(-1)?.navegador || null, imagen = abiertos.at(-1)?.imagen || null;
+  const pc = JSON.stringify({ tipo: 'celular', casa: enlaces(direcciones()[0]), fuera: enlaces(direccionFuera()), viendo, navegador, imagen }), lejos = JSON.stringify({ tipo: 'celular', viendo, navegador, imagen });
   for (const c of wss.clients) if (c.readyState === 1 && c.nivel !== 'juego') c.send(c.nivel === 'pc' ? pc : lejos);
 };
 if (CELULAR) setInterval(() => { avisarCelular(); emitir({ tipo: 'latido' }); }, 15000); // el latido avisa a los celulares si se cortó la señal
 const verLeyendas = () => ({ tipo: 'leyendas', lista: leyendas.lista() });
 const anotar = (m, prueba) => leyendas.anotar(m.usuario || {}, (+m.monedas || 0) * Math.max(1, +m.cantidad || 1), prueba).then(cambio => cambio && emitir(verLeyendas()), e => console.error('[Leyendas]', e.message));
-const tiktok = new ConexionTikTok(m => { emitir(m); if (m.tipo === 'regalo') anotar(m); }, config.claveEuler);
+const tiktok = new ConexionTikTok(m => { emitir(m); if (m.tipo === 'regalo') anotar(m); }, config.claveEuler, lista => { catalogo = muestras(lista, config.regalos); emitir({ tipo: 'catalogo', lista: catalogo }); });
+let catalogo = [];
 
 wss.on('connection', (c, req) => {
   c.nivel = quien(req, '/ws'); c.esJuego = c.nivel !== 'pc' && !/[?&]panel\b/.test(req.url); c.navegador = navegadorDe(req.headers['user-agent']); avisarCelular(); c.on('close', avisarCelular);
   if (c.esJuego) c.nivel = 'juego'; // la pantalla del juego nunca da órdenes, aunque el celular tenga la clave
-  c.send(JSON.stringify(tiktok.estado)); c.send(JSON.stringify({ tipo: 'ia', activa: ia.activa })); c.send(JSON.stringify(verLeyendas()));
+  c.send(JSON.stringify(tiktok.estado)); c.send(JSON.stringify({ tipo: 'ia', activa: ia.activa })); c.send(JSON.stringify(verLeyendas())); c.send(JSON.stringify({ tipo: 'catalogo', lista: catalogo }));
   c.on('error', () => {});
   c.on('message', datos => {
     let m; try { m = JSON.parse(datos); } catch { return; }
-    if (!m || (c.nivel === 'juego' && m.tipo !== 'elegir')) return;
+    if (!m || (c.nivel === 'juego' && m.tipo !== 'elegir' && m.tipo !== 'imagen')) return;
+    if (m.tipo === 'imagen') { const n = x => Math.min(4000, Math.max(0, Math.round(+x) || 0)); c.imagen = { ancho: n(m.ancho), cuadros: n(m.cuadros) }; return; }
     if (m.tipo === 'conectar' && typeof m.usuario === 'string') {
       ajustes.usuario = m.usuario.trim().replace(/^@/, '');
       writeFileSync(AJUSTES, JSON.stringify(ajustes));
@@ -143,6 +146,7 @@ servidor.listen(PUERTO, CELULAR ? '0.0.0.0' : '127.0.0.1', () => {
   console.log(`\n  Juego:  http://localhost:${PUERTO}\n  Panel:  http://localhost:${PUERTO}/panel\n`);
   if (CELULAR && process.platform === 'win32') spawn('powershell', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', path.join(RAIZ, 'servidor', 'despierto.ps1'), '-Juego', String(process.pid)], { stdio: 'ignore', windowsHide: true }).once('error', () => {});
   if (CELULAR) console.log(`  En tu celular, con el mismo Wi-Fi, abre en Chrome:  ${direcciones().map(ip => `http://${ip}:${PUERTO}`).join('  o  ') || '(esta PC no está conectada a una red)'}\n`);
+  if (config.mostrarPanelRegalos) tiktok.verRegalos();
   const usuario = config.usuarioTikTok || ajustes.usuario;
   if (usuario && config.conectarAlIniciar) tiktok.conectar(usuario);
   else console.log('Escribe tu usuario de TikTok en el panel para conectar tu live.');

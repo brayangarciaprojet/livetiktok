@@ -31,7 +31,10 @@ const sol = new THREE.DirectionalLight('#fff1d6', 2.7); sol.position.set(-16, 30
 Object.assign(sol.shadow.camera, { left: -26, right: 26, top: 26, bottom: -30, near: 1, far: 90 }); sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.04; sol.shadow.radius = 2.6; escena.add(sol, sol.target);
 { const contra = new THREE.DirectionalLight('#cfe6ff', 1.25); contra.position.set(12, 14, -22); escena.add(contra); } // contraluz: dibuja el borde de los personajes
 const CELULAR = !['localhost', '127.0.0.1'].includes(location.hostname) || new URLSearchParams(location.search).has('celular'); // abierto desde iniciar-celular.bat (o con ?celular, para probar)
-const ciudad = crearCiudad(escena, config), efectos = new Efectos(escena), audio = new Audio3(config, CELULAR);
+// Desde el celular, TikTok comprime mucho la imagen: si todo el cuadro se mueve siempre, sale borroso. Ahí las tomas se quedan firmes y se pasa de una a otra con corte,
+// y el piso va liso; los vuelos de cámara quedan para el baile, los regalos y las escenas. Se apaga con "camaraFirme": false
+const FIRME = { si: CELULAR && config.camaraFirme !== false };
+const ciudad = crearCiudad(escena, config, FIRME.si), efectos = new Efectos(escena), audio = new Audio3(config, CELULAR);
 const jefe = crearJefe(config.oficial, config.nombreOficial), perro = crearPerro(); perro.position.set(4.78, 1.54, 4.95); perro.rotation.y = -0.3; perro.scale.setScalar(0.74); escena.add(perro); const PUESTO = V(3.4, 0.34, 3.5); jefe.grupo.position.copy(PUESTO);
 const pipo = crearPipo(config.nombreAyudante), CASA = V(0.85, 0.34, 4.4); pipo.position.copy(CASA); pipo.scale.setScalar(1.18); const tarima = crearTarima(CASA.y); tarima.position.set(CASA.x, 0, CASA.z); escena.add(pipo, tarima);
 // el ayudante y el perro reaccionan juntos a lo que pasa
@@ -39,25 +42,28 @@ const equipo = (n, t, seg) => { perro.userData.sentir(n, t, seg); hace(n === 'la
 const carcel = crearCarcel(escena), banos = crearBanos(escena); escena.add(jefe.grupo);
 
 // calidad: 0 toda la nitidez, 1 nitidez del live (720p), 2 sin nitidez extra, 3 sin sombras. En "auto" baja sola si la PC va lenta un buen rato, y vuelve a subir si se recupera
-// En el celular son 30 cuadros por segundo, así que alcanza para empezar nítido; si se traba baja sola y ya no vuelve a probar más de una vez
+// En el celular son 30 cuadros por segundo, así que alcanza para empezar nítido; si se traba baja sola y ya no vuelve a probar más de una vez. Ahí las sombras se quitan antes que los 720p: en el live se nota más lo borroso
 let calidad = config.calidad === 'baja' ? 3 : 0, cuadros = 0, desde = 0, lentos = 0, buenos = 0, subidas = 0;
-const nitidez = () => { const r = Math.max(1, Math.min(innerWidth / 540, innerHeight / 960) * devicePixelRatio); return [Math.min(CELULAR ? 1.75 : 2, r), Math.min(1.34, r), 1, 1][calidad]; };
-function cambiarCalidad(d) { const era = nitidez() + (calidad > 2 ? 0 : 9); do calidad += d; while (calidad > 0 && calidad < 3 && nitidez() + (calidad > 2 ? 0 : 9) === era); lentos = buenos = 0; ajustar(); }
+const nitidez = () => { const r = Math.max(1, Math.min(innerWidth / 540, innerHeight / 960) * devicePixelRatio); return [Math.min(CELULAR ? 1.75 : 2, r), Math.min(1.34, r), CELULAR ? Math.min(1.34, r) : 1, 1][calidad]; }, sombras = () => calidad < (CELULAR ? 2 : 3), nivelDe = () => nitidez() + (sombras() ? 9 : 0);
+function cambiarCalidad(d) { const era = nivelDe(); do calidad += d; while (calidad > 0 && calidad < 3 && nivelDe() === era); lentos = buenos = 0; ajustar(); }
 function medir(ts) {
-  if (config.calidad !== 'auto') return;
   if (document.hidden || !desde || ts - desde > 8000) { desde = ts; cuadros = 0; return; }
   if (!++cuadros || ts - desde <= 5000) return; const fps = cuadros / (ts - desde) * 1000; desde = ts; cuadros = 0; if (reloj < 8) return;
+  if (CELULAR && conexion?.readyState === 1) conexion.send(JSON.stringify({ tipo: 'imagen', ancho: Math.round(540 * nitidez()), cuadros: Math.round(fps) })); // el panel dice cómo va la imagen
+  if (config.calidad !== 'auto') return;
   lentos = fps < (CELULAR ? 24 : 27) ? lentos + 1 : 0; buenos = fps > (CELULAR ? 28 : 45) ? buenos + 1 : 0;
   if (lentos > 1 && calidad < 3) cambiarCalidad(1); else if (buenos > 11 && calidad && subidas < (CELULAR ? 1 : 3)) { subidas++; cambiarCalidad(-1); }
 }
+// Con la lista de regalos a la izquierda, la escena se corre un poco a la derecha para que no tape las caras. LADO: [cuánto se corre, cuánto abre el lente]
+const corre = { a: 0, va: 0, lente: 0, abre: 0 }, LADO = { principal: [70, 10.5], cercana: [70, 10.5], altura: [34, 2], duo: [86, 8], otra: [58, 3.6] };
 function ajustar() {
   const e = Math.min(innerWidth / 540, innerHeight / 960);
   $('#escenario').style.transform = `scale(${e}) translate(-50%,-50%)`;
   // Un celular es más alto que el live: la ciudad sigue hacia arriba y hacia abajo hasta llenar la pantalla, y los letreros quedan en su sitio
   const sobra = CELULAR ? Math.min(200, Math.max(0, Math.round((innerHeight / e - 960) / 2))) : 0, alto = 960 + sobra * 2;
   $('#escenario').style.setProperty('--sobra', `${-sobra}px`); $('#lienzo').style.height = `${alto}px`;
-  camara.setViewOffset(540, 960, 0, -42 - sobra, 540, alto); // la ficha ocupa arriba: la escena baja
-  sol.castShadow = calidad < 3;
+  camara.setViewOffset(540, 960, -corre.va, -42 - sobra, 540, alto); // la ficha ocupa arriba: la escena baja
+  sol.castShadow = sombras();
   render.setPixelRatio(nitidez()); render.setSize(540, alto, false);
 }
 addEventListener('resize', ajustar); ajustar();
@@ -80,11 +86,11 @@ const PLANOS = {
 const MOVIDAS = [[0, 0.13, 0], [0.17, 0.05, 0], [-0.17, 0.05, 0], [0, -0.1, 0.35], [0.09, 0.08, -0.4], [-0.09, 0.08, 0.5]], DE_CERCA = ['jefe', 'jefeBajo', 'jefeCerca', 'duo', 'pipo'];
 const cam = { pos: PLANOS.principal[0][0].clone(), ver: PLANOS.principal[0][1].clone(), aPos: PLANOS.principal[0][0], aVer: PLANOS.principal[0][1], vel: 3, t: 0, nombre: 'principal', giro: 0, aGiro: 0, fov: 48, mueve: MOVIDAS[0], n: 0, oye: false }, ultimas = {};
 function plano(p, corte = false, vel = 3) {
-  const antes = cam.nombre; let q = p; if (typeof p === 'string') { const l = PLANOS[p], n = l.length; ultimas[p] = n > 1 ? ((ultimas[p] ?? -1) + 1 + Math.floor(Math.random() * (n - 1))) % n : 0; q = l[ultimas[p]]; }
+  const antes = cam.nombre; if (FIRME.si && compas === null && typeof p === 'string') { if (!corte && antes === p) return; corte = true; } let q = p; if (typeof p === 'string') { const l = PLANOS[p], n = l.length; ultimas[p] = n > 1 ? ((ultimas[p] ?? -1) + 1 + Math.floor(Math.random() * (n - 1))) % n : 0; q = l[ultimas[p]]; }
   [cam.aPos, cam.aVer, cam.aGiro = 0, cam.fov = 48] = q; cam.vel = vel; cam.t = 0; cam.nombre = typeof p === 'string' ? p : ''; cam.oye = false; if (typeof p === 'string') cam.mueve = azar(MOVIDAS);
-  { const lejos = ['principal', 'cercana', 'altura'].includes(p); for (const e of ['#regalos', '#humor']) $(e).classList.toggle('fuera', !lejos); $('#poder').classList.toggle('chico', !lejos); }
+  { const lejos = ['principal', 'cercana', 'altura'].includes(p); $('#humor').classList.toggle('fuera', !lejos); const lista = lejos || DE_CERCA.includes(p) || p === 'conductor'; $('#regalos').classList.toggle('fuera', !lista); [corre.a, corre.lente] = lista && !$('#regalos').hidden ? LADO[p] || LADO.otra : [0, 0]; if (corte) { corre.va = corre.a; corre.abre = corre.lente; } $('#poder').classList.toggle('chico', !lejos); }
   // entre el jefe y Pipo, a veces la cámara da un latigazo en vez de cortar
-  if (corte && antes !== p && DE_CERCA.includes(antes) && DE_CERCA.includes(p) && Math.random() < 0.4) { cam.vel = 13; audio.efecto('barrido', 0.35); return; }
+  if (corte && antes !== p && DE_CERCA.includes(antes) && DE_CERCA.includes(p) && !FIRME.si && Math.random() < 0.4) { cam.vel = 13; audio.efecto('barrido', 0.35); return; }
   if (corte) { cam.pos.copy(cam.aPos); cam.ver.copy(cam.aVer); cam.giro = cam.aGiro; }
 }
 // Si alguien habla un buen rato, la cámara cambia sola de ángulo y a veces muestra la cara de Pipo escuchando
@@ -93,19 +99,19 @@ function cine() {
   if (compas !== null || pausa) return;
   if (cam.oye && cam.t > 1.3) { cam.oye = false; if (hablando === 'jefe') plano('jefeCerca', true); }
   else if (callaEn - reloj < 1.2) return; // no corta si la frase ya se acaba
-  else if (hablando === 'jefe' && cam.t > 2.2 && cam.nombre.startsWith('jefe')) { if (cam.n++ % 2 === 0 && conPipo()) { plano('pipo', true); cam.oye = true; hace(azar(OYENDO), 1.3); } else plano(azar(['jefe', 'jefeBajo', 'jefeCerca']), true); }
-  else if (hablando === 'ayudante' && cam.t > 2.4 && cam.nombre === 'pipo') plano('pipo', true);
+  else if (hablando === 'jefe' && cam.t > (FIRME.si ? 3.4 : 2.2) && cam.nombre.startsWith('jefe')) { if (cam.n++ % (FIRME.si ? 4 : 2) === 0 && conPipo()) { plano('pipo', true); cam.oye = true; hace(azar(OYENDO), 1.3); } else plano(azar(['jefe', 'jefeBajo', 'jefeCerca']), true); }
+  else if (hablando === 'ayudante' && cam.t > (FIRME.si ? 3.4 : 2.4) && cam.nombre === 'pipo') plano('pipo', true);
 }
 const punto = V(0, 0, 0), mirar = V(0, 0, 0), zoom = { a: 0, va: 0, lado: 0, gira: 0 };
 // la cámara vuela de una toma [cámara, mira, inclinación] a otra
 function vuela(de, a, seg) { const p = V(0, 0, 0), v = V(0, 0, 0); return animar(seg, k => { const q = k * k * (3 - 2 * k); p.lerpVectors(de[0], a[0], q); v.lerpVectors(de[1], a[1], q); plano([p.clone(), v.clone(), (de[2] || 0) * (1 - q) + (a[2] || 0) * q], true); }); }
 function moverCamara(dt, t) {
-  cam.t += dt; cine(); const k = 1 - Math.exp(-dt * cam.vel), q = efectos.temblor, u = 1 - Math.exp(-cam.t * 0.3), [orb, cerca, sube] = cam.mueve, lejos = cam.aPos.distanceTo(cam.aVer), f = cam.nombre ? (lejos > 15 ? 0.45 : 1) : 0, an = orb * u * f, c = Math.cos(an), s = Math.sin(an), z = 1 - cerca * u * f;
+  cam.t += dt; cine(); const k = 1 - Math.exp(-dt * cam.vel), q = efectos.temblor, u = FIRME.si ? 0 : 1 - Math.exp(-cam.t * 0.3), [orb, cerca, sube] = cam.mueve, lejos = cam.aPos.distanceTo(cam.aVer), f = cam.nombre ? (lejos > 15 ? 0.45 : 1) : 0, an = orb * u * f, c = Math.cos(an), s = Math.sin(an), z = 1 - cerca * u * f;
   punto.subVectors(cam.aPos, cam.aVer); punto.set((punto.x * c + punto.z * s) * z, punto.y * z + sube * u * f * lejos / 9, (punto.z * c - punto.x * s) * z).add(cam.aVer); cam.pos.lerp(punto, k); cam.ver.lerp(cam.aVer, k); cam.giro += (cam.aGiro - cam.giro) * k;
   // pulso de camarógrafo: la imagen nunca está del todo quieta
-  const m = lejos / 14; camara.position.set(cam.pos.x + (Math.sin(t * 0.53) * 0.13 + Math.sin(t * 1.37 + 1) * 0.05) * m + (Math.random() - 0.5) * q, cam.pos.y + (Math.sin(t * 0.71) * 0.09 + Math.sin(t * 1.61) * 0.035) * m + (Math.random() - 0.5) * q, cam.pos.z);
-  mirar.copy(cam.ver); mirar.x += Math.sin(t * 0.43 + 2) * 0.07 * m; mirar.y += Math.sin(t * 0.61) * 0.05 * m; camara.lookAt(mirar); camara.rotateZ(cam.giro + Math.sin(t * 0.37) * 0.007);
-  golpe *= Math.exp(-dt * 7); brinco = Math.max(0, brinco - dt * 5); zoom.va += (zoom.a - zoom.va) * (1 - Math.exp(-dt * (zoom.a > zoom.va ? 28 : 5))); zoom.gira += (zoom.lado - zoom.gira) * (1 - Math.exp(-dt * 20)); camara.rotateZ(zoom.gira); const g = cam.fov - golpe * 1.9 - zoom.va * 3.6; if (Math.abs(g - camara.fov) > 0.01) { camara.fov = g; camara.updateProjectionMatrix(); }
+  const m = FIRME.si ? 0 : lejos / 14; camara.position.set(cam.pos.x + (Math.sin(t * 0.53) * 0.13 + Math.sin(t * 1.37 + 1) * 0.05) * m + (Math.random() - 0.5) * q, cam.pos.y + (Math.sin(t * 0.71) * 0.09 + Math.sin(t * 1.61) * 0.035) * m + (Math.random() - 0.5) * q, cam.pos.z);
+  mirar.copy(cam.ver); mirar.x += Math.sin(t * 0.43 + 2) * 0.07 * m; mirar.y += Math.sin(t * 0.61) * 0.05 * m; camara.lookAt(mirar); camara.rotateZ(cam.giro + (FIRME.si ? 0 : Math.sin(t * 0.37) * 0.007));
+  golpe *= Math.exp(-dt * 7); brinco = Math.max(0, brinco - dt * 5); zoom.va += (zoom.a - zoom.va) * (1 - Math.exp(-dt * (zoom.a > zoom.va ? 28 : 5))); zoom.gira += (zoom.lado - zoom.gira) * (1 - Math.exp(-dt * 20)); camara.rotateZ(zoom.gira); const g = cam.fov + corre.abre - golpe * 1.9 - zoom.va * 3.6; corre.abre += (corre.lente - corre.abre) * (1 - Math.exp(-dt * 6)); corre.va += (corre.a - corre.va) * (1 - Math.exp(-dt * 6)); if (Math.abs(corre.a - corre.va) < 0.3) corre.va = corre.a; if (Math.abs(g - camara.fov) > 0.01 || camara.view.offsetX !== -corre.va) { camara.view.offsetX = -corre.va; camara.fov = g; camara.updateProjectionMatrix(); }
 }
 /* ---------- interfaz ---------- */
 const guardado = JSON.parse(localStorage.getItem('migraciones') || '{}');
@@ -150,13 +156,21 @@ const ponerFoto = (el, p) => {
 const arroba = p => '@' + (p.usuario || p.nombre);
 { const [antes, clave, despues] = config.textoInvitacion.split('*'), b = document.createElement('b'); b.textContent = clave || ''; $('#titulo').append(antes, b, despues || ''); }
 function destello() { const d = $('#destello'); d.classList.remove('ver'); void d.offsetWidth; d.classList.add('ver'); }
-const filas = new Map(), HOJAS = [100, 1000]; // el panel tiene tres páginas: hasta 99 monedas, hasta 999 y los más grandes
-if (config.mostrarPanelRegalos) for (const r of [...config.regalos].sort((a, b) => a.desdeMonedas - b.desdeMonedas)) {
-  const d = document.createElement('div'), i = document.createElement('span'), m = document.createElement('small'), b = document.createElement('b');
-  i.textContent = r.icono; m.textContent = `${r.desdeMonedas < 10000 ? r.desdeMonedas : `${r.desdeMonedas / 1000} mil`} 🪙`; b.textContent = r.texto; i.append(m); d.append(i, b); d.dataset.hoja = HOJAS.filter(m => r.desdeMonedas >= m).length; d.className = `h${d.dataset.hoja}`; $('#regalos').append(d); filas.set(r.texto, d);
-} else $('#regalos').hidden = true;
-// las páginas del panel se turnan
-const paginas = [0, 1, 2].filter(h => $(`#regalos .h${h}`)); let pagina = 0; const hojea = h => { pagina = Date.now() + 7000; $('#regalos').dataset.hoja = h; };
+// El panel de regalos, como la lista de TikTok: dibujo, precio y qué pasa. Va en páginas de cinco, de los más baratos a los más grandes, y se ve también en las tomas de cerca
+const filas = new Map(), POR_HOJA = 5, precio = n => n < 10000 ? String(n) : `${Math.floor(n / 1000)} mil`;
+if (config.mostrarPanelRegalos) [...config.regalos].sort((a, b) => a.desdeMonedas - b.desdeMonedas).forEach((r, k) => {
+  const d = document.createElement('div'), i = document.createElement('span'), m = document.createElement('small'), b = document.createElement('b'), s = document.createElement('s');
+  s.textContent = r.icono; m.textContent = precio(r.desdeMonedas); b.textContent = r.texto; i.append(s, m); d.append(i, b); d.dataset.hoja = Math.floor(k / POR_HOJA); d.dataset.desde = r.desdeMonedas; d.className = `h${d.dataset.hoja}`; $('#regalos').append(d); filas.set(r.texto, d);
+}); else $('#regalos').hidden = true;
+// los dibujos y precios de verdad llegan de TikTok (servidor/regalos.js); mientras tanto, o si no llegan, se ven los del juego
+function catalogo(lista) {
+  for (const g of Array.isArray(lista) ? lista : []) {
+    const d = [...filas.values()].find(x => +x.dataset.desde === g.desde), i = new Image(); if (!d) continue;
+    i.onload = () => { d.querySelector('s').replaceChildren(i); d.querySelector('small').textContent = precio(+g.monedas || g.desde); }; i.src = `/foto?url=${encodeURIComponent(g.imagen)}`;
+  }
+}
+// las páginas del panel se turnan: la de los regalos baratos se queda más rato
+const paginas = [...new Set([...filas.values()].map(d => +d.dataset.hoja))]; let pagina = 0; const hojea = h => { pagina = Date.now() + (h ? 7000 : 12000); $('#regalos').dataset.hoja = h; };
 if (paginas.length) { hojea(paginas[0]); setInterval(() => { if (Date.now() > pagina) hojea(paginas[(paginas.indexOf(+$('#regalos').dataset.hoja) + 1) % paginas.length]); }, 500); }
 function toast(t, u) { const d = document.createElement('div'); d.textContent = t; if (u) { const f = document.createElement('span'); f.className = 'foto'; ponerFoto(f, u); d.prepend(f); d.classList.add('con'); } $('#toasts').append(d); while ($('#toasts').children.length > 2) $('#toasts').firstChild.remove(); setTimeout(() => d.remove(), 4500); }
 // "¡HUSS! ¡HUSS! ¡HUSS!": un letrero por grito, al mismo ritmo que el sonido (segundos)
@@ -254,7 +268,7 @@ let compas = null; // pulso de la música mientras todos bailan
 let bote = 0, vaiven = 0, pulsoN = 0; // la música de fondo también mueve a todos: suben entre pulso y pulso (bote) y se ladean a un lado y al otro (vaiven)
 function llevarRitmo(t) {
   const b = audio.ritmo ?? t * 2.4; bote = compas === null ? Math.abs(Math.sin(b * Math.PI)) : 0; vaiven = compas === null ? Math.sin(b * Math.PI) : 0; ciudad.fiesta.ritmo = compas ?? b; jefe.bote = bote; jefe.vaiven = vaiven;
-  const n = Math.floor(b / 2); if (n !== pulsoN) { pulsoN = n; if (compas === null) golpe = Math.max(golpe, hablando ? 0.1 : 0.24); } // la cámara respira con el bombo
+  const n = Math.floor(b / 2); if (n !== pulsoN) { pulsoN = n; if (compas === null && !FIRME.si) golpe = Math.max(golpe, hablando ? 0.1 : 0.24); } // la cámara respira con el bombo
 }
 const MANOS = { maneja: [-1.15, 0, -1.15, 0], saluda: [-1.15, 0, -0.25, 2.5], pasaporte: [-1.15, 0, -1.85, 0.5], festeja: [-0.3, -2.6, -0.3, 2.6], reclama: [-1.95, -0.3, -1.95, 0.3], llora: [-2.35, 0.32, -2.35, -0.32], ruega: [-1.75, 0.5, -1.75, -0.5], hussA: [-0.25, -2.75, -1.0, -0.3], hussB: [-1.0, 0.3, -0.25, 2.75] };
 function animarConductor(u, t, dt) {
@@ -325,6 +339,7 @@ function recibir(m) {
   else if (m.tipo === 'regalo') regalo(preparar(m.usuario), Math.max(1, Math.floor(+m.monedas) || 1), Math.min(9999, Math.max(1, Math.floor(+m.cantidad) || 1)), String(m.regalo || ''));
   else if (m.tipo === 'like') meGusta(Math.min(500, Math.max(1, Math.floor(+m.cantidad) || 1)), m.usuario ? preparar(m.usuario) : null);
   else if (m.tipo === 'sonidos') ponerSonidos();
+  else if (m.tipo === 'catalogo') catalogo(m.lista);
   else if (m.tipo === 'volumenes') audio.volumenes(m.valores);
   else if (m.tipo === 'seguidor') vecino(preparar(m.usuario));
   else if (m.tipo === 'compartir') compartio(preparar(m.usuario));
@@ -1037,7 +1052,7 @@ render.setAnimationLoop(ts => {
   const pulso = CELULAR ? setInterval(() => { if (Date.now() - visto > 40000) otra(); }, 4000) : 0; // en la calle la señal se corta sin avisar
   w.onmessage = e => { visto = Date.now(); try { recibir(JSON.parse(e.data)); } catch (x) { console.error(x); } }; w.onclose = otra;
 })();
-if (new URLSearchParams(location.search).has('pruebas')) window.juego = { ponerEstatua, estatuas, guardar, toma, hace, correPipo, opina, decir, audio, plano, PLANOS, perro, pipo, humor: cambiarHumor, escena, camara, fila, autos, jefe, cam, cuenta, render, situaciones, desfilar, darPoder, vecino, muro, logro, bailen, ver: () => ({ poder: poder && [poder.u.nombre, poder.n, Math.round((poder.hasta - Date.now()) / 1000)], libres, vecinos: hoy.vecinos, terminado, cierre, previa, calidad, sombras: sol.castShadow, actual: actual?.nombre, ayudante: ayudante?.u.nombre, humor, modo }) };
+if (new URLSearchParams(location.search).has('pruebas')) window.juego = { FIRME, ponerEstatua, estatuas, guardar, toma, hace, correPipo, opina, decir, audio, plano, PLANOS, perro, pipo, humor: cambiarHumor, escena, camara, fila, autos, jefe, cam, cuenta, render, situaciones, desfilar, darPoder, vecino, muro, logro, bailen, ver: () => ({ poder: poder && [poder.u.nombre, poder.n, Math.round((poder.hasta - Date.now()) / 1000)], libres, vecinos: hoy.vecinos, terminado, cierre, previa, calidad, sombras: sol.castShadow, actual: actual?.nombre, ayudante: ayudante?.u.nombre, humor, modo }) };
 for (const e of guardado.estatuas || []) if (Date.now() - e.dia < 12 * 3600e3) ponerEstatua(e.u, e.i, e.dia); // las del live de hoy siguen ahí si se recarga la página
 if (guardado.poder?.hasta > Date.now() + 5000) sentar({ ...guardado.poder, ms: guardado.poder.hasta - Date.now() });
 pintarHumor(); ambiente(); arrancar(); dirigir();

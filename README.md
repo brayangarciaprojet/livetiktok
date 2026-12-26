@@ -39,6 +39,14 @@ Para cuentas que todavía no tienen acceso a TikTok LIVE Studio. El juego corre 
 
 Cada vez que salgas del juego y regreses puede aparecer **Toca para seguir**: tócalo una vez y se limpia la pantalla.
 
+**Que se vea nítido**: TikTok comprime la imagen según tu internet de **subida**, y baja la calidad solo cuando la señal falla. En el celular el juego ya ayuda: la cámara se queda firme en cada toma y el piso va liso, así la misma imagen pide entre 35 y 50 % menos datos en las pruebas (se apaga con `"camaraFirme": false`). De tu lado:
+
+- Usa el Wi-Fi de **5 GHz**, con el celular cerca del router. Lo más estable es un adaptador de USB-C a cable de red.
+- Conecta la PC al router con cable, y que nadie suba archivos ni vea videos mientras transmites.
+- Mide la subida en [fast.com](https://fast.com) desde el celular que transmite: apunta a 10 Mbps o más.
+- No juzgues la calidad con otro celular en el mismo Wi-Fi: le quita señal al que transmite. Míralo con datos móviles.
+- Quita la funda y el ahorro de batería: si el celular se calienta, baja la calidad.
+
 **Fuera de casa**: la PC se queda prendida en tu casa con `iniciar-celular.bat` abierto. Instala [Tailscale](https://tailscale.com/download) en la PC y en los dos celulares y entra con la misma cuenta: es una red privada entre tus aparatos. Al encenderlo, el panel muestra los códigos de **En la calle**; escanéalos antes de salir y guarda cada página. Mientras el juego está abierto así, Windows no se suspende solo, pero una laptop sí se duerme al cerrar la tapa.
 
 **Quién puede qué**: con el código JUEGO solo se mira. El código PANEL lleva una clave que se crea en tu PC y queda en `datos/ajustes.json`; no lo muestres en el live. Para cambiarla, cierra el juego y borra la línea `clavePanel` de ese archivo. Con `iniciar.bat` nada se comparte en la red.
@@ -57,6 +65,8 @@ Cada vez que salgas del juego y regreses puede aparecer **Toca para seguir**: t�
 | Cualquiera desde | 2.000 | **Estatua de oro**: cae del cielo una estatua de esa persona, con su foto y su nombre. Se queda todo el live y la cámara vuelve a mostrarla (hasta tres a la vez). «Vaciar fila y contadores», en el panel, las quita. Después, **2 minutos de jefe mayor**: decide quién entra escribiendo SÍ o NO en el chat |
 | Cualquiera desde | 5.000 | **Alcalde por 3 minutos**: fuegos artificiales, la llave de la ciudad y el letrero «CIUDAD DE (su nombre)». Además de SÍ y NO, ordena en el chat BAILE, LLUVIA o METEORITO |
 | León y cualquiera desde | 10.000 | **León gigante**: todos retroceden, el león ruge, trae a quien lo regaló con corona y capa, le hacen reverencia y bailan juntos. Después, **5 minutos de rey**: se queda montado en el león, mandando sobre el oficial. Ordena todo lo anterior y también PASEN, FIESTA y RUGE |
+
+**La lista de la izquierda**: muestra los regalos en dos páginas que se turnan, con el dibujo y el precio que tienen de verdad en TikTok. Al conectar se ajusta a la bandeja de tu país. En `config.json`, `muestra` son los números de TikTok de los regalos que prefieres enseñar en cada premio; cualquier otro regalo que cueste lo mismo o más también vale. Se quita con `"mostrarPanelRegalos": false`.
 
 El juego reconoce los regalos solo: al pulsar **Conectar**, TikTok le avisa quién lo mandó, qué regalo es, cuántos y cuánto vale. Sale en pantalla con su foto, su nombre y su usuario, y una voz lo **lee en voz alta** (las rachas se leen juntas: «5 rosas»). Se apaga con `"leerRegalos": false`.
 

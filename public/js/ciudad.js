@@ -41,7 +41,7 @@ function palmera(padre, x, z, alto, giro) {
   for (let i = 0; i < 9; i++) { const h = pieza(HOJA(), mat(i % 2 ? '#2fa84a' : '#43c05a', { side: THREE.DoubleSide, roughness: 0.55 }), g, 0.85, alto, 0); h.rotation.set(0, i * 0.7, 0); h.rotateX(i % 3 * 0.16 - 0.12); } for (let i = 0; i < 3; i++) esfera(0.17, '#7a4a26', g, 0.85 + Math.cos(i * 2.1) * 0.2, alto - 0.16, Math.sin(i * 2.1) * 0.2);
 }
 
-export function crearCiudad(escena, config) {
+export function crearCiudad(escena, config, liso = false) {
   const fiestaV = { pulso: null, ritmo: 0 }, animados = [], moviles = [], C = new THREE.Group(); escena.add(C);
   const cielo = escena.background = lienzo(512, 1024, (g, w, h) => {
     const d = g.createLinearGradient(0, 0, 0, h); [[0, '#1f74e0'], [0.3, '#55b2fb'], [0.5, '#b9e6ff'], [0.56, '#fff0cf'], [1, '#e8f5ff']].forEach(p => d.addColorStop(...p)); g.fillStyle = d; g.fillRect(0, 0, w, h);
@@ -52,9 +52,9 @@ export function crearCiudad(escena, config) {
   suelo(300, 170, '#d8d2c2', 0, -0.06, -45);
 
   // avenida y veredas
-  const asfalto = repetir(lienzo(256, 256, g => { g.fillStyle = '#41444e'; g.fillRect(0, 0, 256, 256); const r = azarSemilla('via'); for (let i = 0; i < 1500; i++) { g.fillStyle = r() < 0.5 ? '#ffffff0c' : '#0000001a'; g.fillRect(r() * 256, r() * 256, 1 + r() * 2.5, 1 + r() * 2.5); } g.fillStyle = '#00000012'; g.fillRect(58, 0, 34, 256); g.fillRect(166, 0, 34, 256); }), 1, 25);
+  const asfalto = repetir(lienzo(256, 256, g => { g.fillStyle = '#41444e'; g.fillRect(0, 0, 256, 256); const r = azarSemilla('via'); for (let i = 0; i < (liso ? 0 : 1500); i++) { g.fillStyle = r() < 0.5 ? '#ffffff0c' : '#0000001a'; g.fillRect(r() * 256, r() * 256, 1 + r() * 2.5, 1 + r() * 2.5); } g.fillStyle = '#00000012'; g.fillRect(58, 0, 34, 256); g.fillRect(166, 0, 34, 256); }), 1, 25);
   const via = plano(10.4, 260, asfalto, C, -3.2, 0.0, -90, { roughness: 0.85 }); via.rotation.x = -Math.PI / 2;
-  const loseta = repetir(lienzo(256, 256, g => { g.fillStyle = '#eadfca'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 4; y++) for (let x = -1; x < 4; x++) { g.fillStyle = ['#efe5d2', '#e6d9c1', '#f3ebdb', '#e2d3b8'][(x * 3 + y * 5 + 8) % 4]; g.fillRect(x * 64 + (y % 2) * 32 + 2, y * 64 + 2, 60, 60); } }), 4, 104);
+  const loseta = repetir(lienzo(256, 256, g => { g.fillStyle = '#eadfca'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 4; y++) for (let x = -1; x < 4; x++) { g.fillStyle = (liso ? ['#ebe0cc', '#e9dec9', '#ece2cf', '#e8dcc6'] : ['#efe5d2', '#e6d9c1', '#f3ebdb', '#e2d3b8'])[(x * 3 + y * 5 + 8) % 4]; g.fillRect(x * 64 + (y % 2) * 32 + 2, y * 64 + 2, 60, 60); } }), 4, 104);
   for (const x of [7, -13.4]) { const v = plano(10, 260, loseta, C, x, 0.16, -90, { roughness: 0.8 }); v.rotation.x = -Math.PI / 2; for (let i = 0; i < 26; i++) caja(0.38, 0.4, 9.9, i % 2 || i > 7 ? '#d9d2c2' : '#ffd23f', C, x > 0 ? 2.0 : -8.4, 0, 20 - i * 10, 0); }
   for (let z = -8; z > -170; z -= 5) suelo(0.18, 2.4, '#fbfbf5', -4.6, 0.015, z); for (let z = 4; z < 20; z += 1.6) suelo(0.22, 0.95, '#ffc928', 1.45, 0.02, z); suelo(0.16, 180, '#fbfbf5', 1.1, 0.012, -80); suelo(0.16, 180, '#fbfbf5', -7.9, 0.012, -80); suelo(6, 0.3, '#fbfbf5', -1.6, 0.017, 3.0); for (let i = 0; i < 9; i++) suelo(0.72, 4.2, '#fbfbf5', -7.2 + i * 1.12, 0.017, 9.6);
   const pare = plano(3.6, 1.25, texto('ALTO', 512, 190, null, '#fbfbf5', 170), C, -1.9, 0.03, 4.1, { transparent: true }); pare.rotation.x = -Math.PI / 2;

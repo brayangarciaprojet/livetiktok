@@ -10,6 +10,8 @@ public static class Ventana {
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr v, out Caja c);
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr v, IntPtr z, int x, int y, int ancho, int alto, uint modo);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr v, int modo);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr v);
 }
 '@
 [void][Ventana]::SetProcessDPIAware()
@@ -20,6 +22,8 @@ $v = [IntPtr]::Zero
 while ($v -eq [IntPtr]::Zero -and (Get-Date) -lt $fin) { Start-Sleep -Milliseconds 400; $v = [Ventana]::FindWindowW($clase, $Titulo) }
 if ($v -eq [IntPtr]::Zero) { Write-Output 'No se encontro la ventana del juego'; exit 1 }
 Start-Sleep -Seconds 2
+# Que se vea: si quedo oculta la muestra, y la trae al frente
+[void][Ventana]::ShowWindow($v, 5); [void][Ventana]::SetForegroundWindow($v)
 $veces = 0
 for ($i = 0; $i -lt 4; $i++) {
   $todo = New-Object Ventana+Caja; $pagina = New-Object Ventana+Caja

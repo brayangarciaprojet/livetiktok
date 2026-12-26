@@ -1,19 +1,20 @@
-name: Prueba con foto de la ventana en Windows
+name: Prueba con foto de la ventana (2) en Windows
 on: { push: { branches: ['claude/amazing-meitner-0h58gz'], paths: ['.github/workflows/ventana.yml'] } }
 permissions: { contents: read }
 jobs:
   ventana:
     runs-on: windows-latest
     timeout-minutes: 6
-    strategy: { fail-fast: false, matrix: { include: [ { v: vieja, ref: 97e7336e0a5fa513b2761af1d27df820c209404f }, { v: nueva, ref: 8220a0509ffe9a4ca10e5f3db7e865aaa66901bf } ] } }
+    strategy: { fail-fast: false, matrix: { v: [solo, completa] } }
     steps:
       - uses: actions/checkout@v4
-        with: { ref: '${{ matrix.ref }}' }
       - run: npm install --omit=dev --no-audit --no-fund
       - shell: powershell
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           Add-Type 'using System; using System.Runtime.InteropServices; public static class W { [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowW(string c, string t); [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr v); [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); }'
+          if ('${{ matrix.v }}' -eq 'solo') { Copy-Item servidor/ventana-a.ps1 servidor/ventana.ps1 -Force }
+          New-Item HKLM:\SOFTWARE\Policies\Microsoft\Edge -Force | Out-Null; Set-ItemProperty HKLM:\SOFTWARE\Policies\Microsoft\Edge HideFirstRunExperience 1 -Type DWord
           $s = Start-Process node -ArgumentList 'servidor/index.js' -PassThru -WindowStyle Hidden
           node servidor/abrir.js
           foreach ($n in 1..2) {

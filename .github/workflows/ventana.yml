@@ -1,0 +1,40 @@
+name: Prueba temporal del tamano de la ventana en Windows
+on: { push: { branches: ['claude/amazing-meitner-0h58gz'], paths: ['.github/workflows/ventana.yml'] } }
+permissions: { contents: read }
+jobs:
+  ventana:
+    runs-on: windows-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --omit=dev --no-audit --no-fund
+      - shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Add-Type @'
+          using System; using System.Runtime.InteropServices;
+          public static class W { public struct C { public int I, A, D, B; }
+            [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowW(string c, string t);
+            [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowExW(IntPtr p, IntPtr d, string c, string t);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr v, out C c);
+            [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr v, IntPtr z, int x, int y, int an, int al, uint m);
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr v, IntPtr dc, uint m);
+            [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr v); }
+          '@
+          New-Item HKLM:\SOFTWARE\Policies\Microsoft\Edge -Force | Out-Null; Set-ItemProperty HKLM:\SOFTWARE\Policies\Microsoft\Edge HideFirstRunExperience 1 -Type DWord
+          $s = Start-Process node -ArgumentList 'servidor/index.js' -PassThru -WindowStyle Hidden
+          node servidor/abrir.js
+          $c = New-Object W+C
+          foreach ($n in 1..9) {
+            Start-Sleep 5
+            $v = [W]::FindWindowW('Chrome_WidgetWin_1', 'Migraciones LIVE'); $p = [W]::FindWindowExW($v, [IntPtr]::Zero, 'Chrome_RenderWidgetHostHWND', [NullString]::Value)
+            [void][W]::GetWindowRect($p, [ref]$c)
+            Write-Output "RESULTADO $($n * 5)s seve=$([W]::IsWindowVisible($v)) pagina=$($c.D - $c.I)x$($c.B - $c.A)"
+            if ($n -eq 4) { [void][W]::SetWindowPos($v, [IntPtr]::Zero, 0, 0, 574, 1030, 0x0414); Write-Output 'RESULTADO la achico a 558 a proposito' }
+          }
+          [void][W]::GetWindowRect($v, [ref]$c); $i = New-Object System.Drawing.Bitmap ($c.D - $c.I), ($c.B - $c.A); $g = [System.Drawing.Graphics]::FromImage($i); $dc = $g.GetHdc(); $r = [W]::PrintWindow($v, $dc, 2); $g.ReleaseHdc($dc); $i.Save("$PWD\foto.png")
+          Write-Output "RESULTADO foto=$r $($i.Width)x$($i.Height) pantalla=$([System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Size)"
+          powercfg /requests | Out-String | Write-Output
+          exit 0
+      - uses: actions/upload-artifact@v4
+        with: { name: foto, path: foto.png, retention-days: 1 }

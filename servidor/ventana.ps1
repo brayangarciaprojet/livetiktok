@@ -1,6 +1,7 @@
-# Agranda la ventana del juego a la medida real del live (720x1280), aunque no entre en la pantalla.
+# Agranda la ventana del juego a la medida real del live (1080x1920 o 720x1280, segun config.json), aunque no entre en la pantalla.
+# La cuida un minuto: mientras el juego carga, Chrome puede volver a achicarla.
 # Solo toca la ventana que se llama "Migraciones LIVE". No cambia nada mas en la PC.
-param([int]$Ancho = 720, [string]$Titulo = 'Migraciones LIVE', [int]$Espera = 60)
+param([int]$Ancho = 720, [string]$Titulo = 'Migraciones LIVE', [int]$Espera = 60, [int]$Cuida = 60)
 Add-Type -TypeDefinition @'
 using System; using System.Runtime.InteropServices;
 public static class Ventana {
@@ -23,15 +24,15 @@ if ($v -eq [IntPtr]::Zero) { Write-Output 'No se encontro la ventana del juego';
 Start-Sleep -Seconds 2
 # Que se vea y salga al frente. Con SetWindowPos (0x43 = mostrar) y no con ShowWindow: este programa arranca oculto y Windows convierte su primer ShowWindow en ocultar
 [void][Ventana]::SetWindowPos($v, [IntPtr]::Zero, 0, 0, 0, 0, 0x43); [void][Ventana]::SetForegroundWindow($v)
-$veces = 0
-for ($i = 0; $i -lt 4; $i++) {
+$veces = 0; $bien = 0; $fin = (Get-Date).AddSeconds($Cuida)
+while ((Get-Date) -lt $fin -and $veces -lt 40) {
   $todo = New-Object Ventana+Caja; $pagina = New-Object Ventana+Caja
   $p = [Ventana]::FindWindowExW($v, [IntPtr]::Zero, 'Chrome_RenderWidgetHostHWND', [NullString]::Value)
-  [void][Ventana]::GetWindowRect($v, [ref]$todo)
+  if (-not [Ventana]::GetWindowRect($v, [ref]$todo)) { break } # la cerraron
   $dx = 16; $dy = 40
   if ($p -ne [IntPtr]::Zero -and [Ventana]::GetWindowRect($p, [ref]$pagina)) {
     $dx = ($todo.Der - $todo.Izq) - ($pagina.Der - $pagina.Izq); $dy = ($todo.Aba - $todo.Arr) - ($pagina.Aba - $pagina.Arr)
-    if (($pagina.Der - $pagina.Izq) -eq $Ancho -and ($pagina.Aba - $pagina.Arr) -eq $Alto) { break }
+    if (($pagina.Der - $pagina.Izq) -eq $Ancho -and ($pagina.Aba - $pagina.Arr) -eq $Alto) { $bien++; Start-Sleep -Seconds 2; continue }
   }
   # 0x0414: no cambia el orden, no la activa y no le pregunta al navegador si acepta (si no, la recorta al alto de la pantalla)
   [void][Ventana]::SetWindowPos($v, [IntPtr]::Zero, 0, 0, $Ancho + $dx, $Alto + $dy, 0x0414)

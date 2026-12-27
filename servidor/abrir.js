@@ -13,7 +13,7 @@ export function navegadores(e) {
 // El perfil propio hace que estas opciones valgan aunque el navegador ya esté abierto: suena sin hacer clic y no se pausa si otra ventana lo tapa
 export const opciones = (url, perfil) => [`--app=${url}`, `--user-data-dir=${perfil}`, '--no-first-run', '--no-default-browser-check', '--autoplay-policy=no-user-gesture-required', '--disable-features=CalculateNativeWinOcclusion,Translate', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--window-size=720,1280', '--window-position=0,0'];
 // Windows no deja que una ventana sea más alta que la pantalla y entonces el live sale borroso: ventana.ps1 la agranda a su tamaño real. Si falla, el juego sigue igual, solo que más chico
-export const agrandar = ancho => ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', path.join(RAIZ, 'servidor', 'ventana.ps1'), '-Ancho', String(ancho)];
+export const agrandar = ancho => ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', path.join(RAIZ, 'servidor', 'ventana.ps1'), '-Ancho', String(Math.min(1080, Math.max(540, +ancho || 720)))];
 
 // "oculto" es solo para la consola de cmd: en Windows también esconde la ventana del navegador, y el juego suena pero no se ve
 const suelto = (programa, args, oculto = false) => new Promise(r => { const p = spawn(programa, args, { detached: true, stdio: 'ignore', windowsHide: oculto }); p.once('error', () => r(false)); p.once('spawn', () => { p.unref(); r(true); }); });
@@ -31,5 +31,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const programa = process.env.NAVEGADOR || navegadores(process.env).find(p => existsSync(p));
   if (process.platform === 'win32') { await espera('powershell', cerrarJuego(`${base}/?ventana`)); await new Promise(r => setTimeout(r, 700)); }
   if (!programa || !await suelto(programa, opciones(`${base}/?ventana`, path.join(RAIZ, 'datos', 'ventana')))) await normal(base);
-  else if (process.platform === 'win32' && config.anchoVentana) spawn('powershell', agrandar(Math.min(1080, Math.max(540, +config.anchoVentana || 720))), { stdio: 'ignore', windowsHide: true }).once('error', () => {});
+  else if (process.platform === 'win32' && config.anchoVentana) spawn('powershell', agrandar(config.anchoVentana), { stdio: 'ignore', windowsHide: true }).once('error', () => {});
 }

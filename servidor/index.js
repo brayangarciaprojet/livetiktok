@@ -10,6 +10,7 @@ import { Elegidor } from './ia.js';
 import { Voces, leerClave, frasesPagadas } from './voz.js';
 import { Leyendas } from './leyendas.js';
 import { muestras } from './regalos.js';
+import { agrandar } from './abrir.js';
 import { spawn } from 'node:child_process';
 import qrcode from 'qrcode-generator';
 import { claveBuena, claveNueva, direccionFuera, direcciones, origenBueno, permiso, navegadorDe } from './celular.js';
@@ -120,12 +121,13 @@ wss.on('connection', (c, req) => {
   c.on('message', datos => {
     let m; try { m = JSON.parse(datos); } catch { return; }
     if (!m || (c.nivel === 'juego' && m.tipo !== 'elegir' && m.tipo !== 'imagen')) return;
-    if (m.tipo === 'imagen') { const n = x => Math.min(4000, Math.max(0, Math.round(+x) || 0)); c.imagen = { ancho: n(m.ancho), cuadros: n(m.cuadros) }; return; }
+    if (m.tipo === 'imagen') { const n = x => Math.min(4000, Math.max(0, Math.round(+x) || 0)); c.imagen = { ancho: n(m.ancho), cuadros: n(m.cuadros) }; if (!CELULAR) emitir({ tipo: 'imagenPC', ...c.imagen, ventana: n(m.ventana), quiere: config.anchoVentana || 0 }); return; }
     if (m.tipo === 'conectar' && typeof m.usuario === 'string') {
       ajustes.usuario = m.usuario.trim().replace(/^@/, '');
       writeFileSync(AJUSTES, JSON.stringify(ajustes));
       tiktok.conectar(ajustes.usuario);
     } else if (m.tipo === 'desconectar') tiktok.desconectar();
+    else if (m.tipo === 'agrandar') { if (c.nivel === 'pc' && process.platform === 'win32' && config.anchoVentana) spawn('powershell', agrandar(config.anchoVentana), { stdio: 'ignore', windowsHide: true }).once('error', () => {}); }
     else if (m.tipo === 'volumenes') { const v = volumenes(m.valores); ajustes.volumenes = { ...ajustes.volumenes, ...v }; writeFileSync(AJUSTES, JSON.stringify(ajustes)); emitir({ tipo: 'volumenes', valores: v }); }
     else if (m.tipo === 'elegir' && Array.isArray(m.mensajes)) {
       const mensajes = m.mensajes.slice(0, 15).filter(x => typeof x?.id === 'string' && typeof x.texto === 'string').map(x => ({ id: x.id, texto: x.texto.slice(0, 120) }));
@@ -144,7 +146,7 @@ servidor.on('error', e => {
 });
 servidor.listen(PUERTO, CELULAR ? '0.0.0.0' : '127.0.0.1', () => {
   console.log(`\n  Juego:  http://localhost:${PUERTO}\n  Panel:  http://localhost:${PUERTO}/panel\n`);
-  if (CELULAR && process.platform === 'win32') spawn('powershell', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', path.join(RAIZ, 'servidor', 'despierto.ps1'), '-Juego', String(process.pid)], { stdio: 'ignore', windowsHide: true }).once('error', () => {});
+  if (process.platform === 'win32') spawn('powershell', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', path.join(RAIZ, 'servidor', 'despierto.ps1'), '-Juego', String(process.pid), '-Pantalla', CELULAR ? '0' : '1'], { stdio: 'ignore', windowsHide: true }).once('error', () => {});
   if (CELULAR) console.log(`  En tu celular, con el mismo Wi-Fi, abre en Chrome:  ${direcciones().map(ip => `http://${ip}:${PUERTO}`).join('  o  ') || '(esta PC no está conectada a una red)'}\n`);
   if (config.mostrarPanelRegalos) tiktok.verRegalos();
   const usuario = config.usuarioTikTok || ajustes.usuario;

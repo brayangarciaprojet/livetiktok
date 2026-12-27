@@ -31,9 +31,9 @@ const sol = new THREE.DirectionalLight('#fff1d6', 2.7); sol.position.set(-16, 30
 Object.assign(sol.shadow.camera, { left: -26, right: 26, top: 26, bottom: -30, near: 1, far: 90 }); sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.04; sol.shadow.radius = 2.6; escena.add(sol, sol.target);
 { const contra = new THREE.DirectionalLight('#cfe6ff', 1.25); contra.position.set(12, 14, -22); escena.add(contra); } // contraluz: dibuja el borde de los personajes
 const CELULAR = !['localhost', '127.0.0.1'].includes(location.hostname) || new URLSearchParams(location.search).has('celular'); // abierto desde iniciar-celular.bat (o con ?celular, para probar)
-// Desde el celular, TikTok comprime mucho la imagen: si todo el cuadro se mueve siempre, sale borroso. Ahí las tomas se quedan firmes y se pasa de una a otra con corte,
+// TikTok comprime mucho la imagen del live, desde el celular y desde la PC: si todo el cuadro se mueve siempre, sale borroso. Ahí las tomas se quedan firmes y se pasa de una a otra con corte,
 // y el piso va liso; los vuelos de cámara quedan para el baile, los regalos y las escenas. Se apaga con "camaraFirme": false
-const FIRME = { si: CELULAR && config.camaraFirme !== false };
+const FIRME = { si: config.camaraFirme !== false };
 const ciudad = crearCiudad(escena, config, FIRME.si), efectos = new Efectos(escena), audio = new Audio3(config, CELULAR);
 const jefe = crearJefe(config.oficial, config.nombreOficial), perro = crearPerro(); perro.position.set(4.78, 1.54, 4.95); perro.rotation.y = -0.3; perro.scale.setScalar(0.74); escena.add(perro); const PUESTO = V(3.4, 0.34, 3.5); jefe.grupo.position.copy(PUESTO);
 const pipo = crearPipo(config.nombreAyudante), CASA = V(0.85, 0.34, 4.4); pipo.position.copy(CASA); pipo.scale.setScalar(1.18); const tarima = crearTarima(CASA.y); tarima.position.set(CASA.x, 0, CASA.z); escena.add(pipo, tarima);
@@ -41,15 +41,15 @@ const pipo = crearPipo(config.nombreAyudante), CASA = V(0.85, 0.34, 4.4); pipo.p
 const equipo = (n, t, seg) => { perro.userData.sentir(n, t, seg); hace(n === 'ladra' ? 'susto' : 'festeja', seg); };
 const carcel = crearCarcel(escena), banos = crearBanos(escena); escena.add(jefe.grupo);
 
-// calidad: 0 toda la nitidez, 1 nitidez del live (720p), 2 sin nitidez extra, 3 sin sombras. En "auto" baja sola si la PC va lenta un buen rato, y vuelve a subir si se recupera
-// En el celular son 30 cuadros por segundo, así que alcanza para empezar nítido; si se traba baja sola y ya no vuelve a probar más de una vez. Ahí las sombras se quitan antes que los 720p: en el live se nota más lo borroso
+// calidad: 0 toda la nitidez, 1 nitidez del live (720p), 2 lo mismo sin sombras, 3 sin nitidez extra. En "auto" baja sola si la PC va lenta un buen rato, y vuelve a subir si se recupera
+// En el celular son 30 cuadros por segundo, así que alcanza para empezar nítido; si se traba baja sola y ya no vuelve a probar más de una vez. Las sombras se quitan antes que los 720p: en el live se nota más lo borroso
 let calidad = config.calidad === 'baja' ? 3 : 0, cuadros = 0, desde = 0, lentos = 0, buenos = 0, subidas = 0;
-const nitidez = () => { const r = Math.max(1, Math.min(innerWidth / 540, innerHeight / 960) * devicePixelRatio); return [Math.min(CELULAR ? 1.75 : 2, r), Math.min(1.34, r), CELULAR ? Math.min(1.34, r) : 1, 1][calidad]; }, sombras = () => calidad < (CELULAR ? 2 : 3), nivelDe = () => nitidez() + (sombras() ? 9 : 0);
+const nitidez = () => { const r = Math.max(1, Math.min(innerWidth / 540, innerHeight / 960) * devicePixelRatio); return [Math.min(CELULAR ? 1.75 : 2, r), Math.min(1.34, r), Math.min(1.34, r), 1][calidad]; }, sombras = () => calidad < 2, nivelDe = () => nitidez() + (sombras() ? 9 : 0);
 function cambiarCalidad(d) { const era = nivelDe(); do calidad += d; while (calidad > 0 && calidad < 3 && nivelDe() === era); lentos = buenos = 0; ajustar(); }
 function medir(ts) {
   if (document.hidden || !desde || ts - desde > 8000) { desde = ts; cuadros = 0; return; }
   if (!++cuadros || ts - desde <= 5000) return; const fps = cuadros / (ts - desde) * 1000; desde = ts; cuadros = 0; if (reloj < 8) return;
-  if (CELULAR && conexion?.readyState === 1) conexion.send(JSON.stringify({ tipo: 'imagen', ancho: Math.round(540 * nitidez()), cuadros: Math.round(fps) })); // el panel dice cómo va la imagen
+  if (conexion?.readyState === 1) conexion.send(JSON.stringify({ tipo: 'imagen', ancho: Math.round(540 * nitidez()), cuadros: Math.round(fps), ventana: Math.round(innerWidth * devicePixelRatio) })); // el panel dice cómo va la imagen
   if (config.calidad !== 'auto') return;
   lentos = fps < (CELULAR ? 24 : 27) ? lentos + 1 : 0; buenos = fps > (CELULAR ? 28 : 45) ? buenos + 1 : 0;
   if (lentos > 1 && calidad < 3) cambiarCalidad(1); else if (buenos > 11 && calidad && subidas < (CELULAR ? 1 : 3)) { subidas++; cambiarCalidad(-1); }
@@ -67,8 +67,11 @@ function ajustar() {
   render.setPixelRatio(nitidez()); render.setSize(540, alto, false);
 }
 addEventListener('resize', ajustar); ajustar();
-// En su propia ventana (servidor/abrir.js) toma justo la forma del live, lo más grande que quepa. En Windows, servidor/ventana.ps1 la agranda después a 720×1280: si ya está así, no se toca
-if (new URLSearchParams(location.search).has('ventana') && innerWidth * devicePixelRatio < (config.anchoVentana || 720) - 4) { const dx = outerWidth - innerWidth, dy = outerHeight - innerHeight, alto = screen.availHeight - dy; resizeTo(Math.round(alto * 9 / 16) + dx, alto + dy); moveTo(screen.availLeft || 0, screen.availTop || 0); }
+// En su propia ventana (servidor/abrir.js) toma justo la forma del live, lo más grande que quepa. En Windows la agranda servidor/ventana.ps1 a la medida de "anchoVentana": aquí solo se ajusta si después de un rato no pudo, para no achicársela
+if (new URLSearchParams(location.search).has('ventana')) setTimeout(() => {
+  if (innerWidth * devicePixelRatio >= (config.anchoVentana || 720) - 4) return;
+  const dx = outerWidth - innerWidth, dy = outerHeight - innerHeight, alto = screen.availHeight - dy; resizeTo(Math.round(alto * 9 / 16) + dx, alto + dy); moveTo(screen.availLeft || 0, screen.availTop || 0);
+}, config.anchoVentana && /Windows/.test(navigator.userAgent) ? 25000 : 0);
 
 /* ---------- cámaras ---------- */
 // Cada plano tiene varios ángulos [cámara, mira, inclinación]: nunca sale dos veces seguidas el mismo
@@ -121,7 +124,7 @@ fila.personas = guardado.fila || [];
 let van = guardado.van || 0, nivel = guardado.nivel || 0, meta = guardado.meta || config.likesPorPremio || 0, tops = guardado.tops || {}, humor = guardado.humor ?? 55;
 // lo que dura un live: vecinos nuevos, me gusta y quién es VIP (hasta cuándo)
 const HOY = new Date().toDateString(), hoy = guardado.hoy?.dia === HOY ? guardado.hoy : { dia: HOY, vecinos: 0, likes: 0 }, vips = Object.fromEntries(Object.entries(guardado.vips || {}).filter(([, t]) => t > Date.now())), esVip = id => vips[id] > Date.now();
-const guardar = () => localStorage.setItem('migraciones', JSON.stringify({ ...cuenta, hoy, vips, poder: poder && { u: poder.u, n: poder.n, hasta: poder.hasta }, humor, placa: fila.placa, fila: fila.personas, van, nivel, meta, tops, estatuas: estatuas.map(({ u, i, dia }) => ({ u, i, dia })) }));
+const guardar = () => localStorage.setItem('migraciones', JSON.stringify({ sinLista: guardado.sinLista, ...cuenta, hoy, vips, poder: poder && { u: poder.u, n: poder.n, hasta: poder.hasta }, humor, placa: fila.placa, fila: fila.personas, van, nivel, meta, tops, estatuas: estatuas.map(({ u, i, dia }) => ({ u, i, dia })) }));
 setInterval(guardar, 5000);
 /* Barra de me gusta: cada "likesPorPremio" llega el siguiente premio de "premiosPorLikes", en orden y dando la vuelta */
 const PREMIOS = { baile: { icono: '🕺', texto: '¡TODOS BAILAN!' }, lluvia: { icono: '🍕', texto: '¡LLUVIA SORPRESA!' }, libres: { icono: '🎟️', texto: `¡PASAN ${config.pasesLibres} GRATIS!` }, feliz: { icono: '🥳', texto: '¡HORA FELIZ!' }, fuegos: { icono: '🎆', texto: '¡FUEGOS Y 5 PASES!' } };
@@ -161,7 +164,8 @@ const filas = new Map(), POR_HOJA = 5, precio = n => n < 10000 ? String(n) : `${
 if (config.mostrarPanelRegalos) [...config.regalos].sort((a, b) => a.desdeMonedas - b.desdeMonedas).forEach((r, k) => {
   const d = document.createElement('div'), i = document.createElement('span'), m = document.createElement('small'), b = document.createElement('b'), s = document.createElement('s');
   s.textContent = r.icono; m.textContent = precio(r.desdeMonedas); b.textContent = r.texto; i.append(s, m); d.append(i, b); d.dataset.hoja = Math.floor(k / POR_HOJA); d.dataset.desde = r.desdeMonedas; d.className = `h${d.dataset.hoja}`; $('#regalos').append(d); filas.set(r.texto, d);
-}); else $('#regalos').hidden = true;
+});
+const verLista = () => { $('#regalos').hidden = !config.mostrarPanelRegalos || !!guardado.sinLista; }; verLista(); // desde el panel se quita y se pone, para cuando se use la de TikTok
 // los dibujos y precios de verdad llegan de TikTok (servidor/regalos.js); mientras tanto, o si no llegan, se ven los del juego
 function catalogo(lista) {
   for (const g of Array.isArray(lista) ? lista : []) {
@@ -349,6 +353,7 @@ function recibir(m) {
   else if (m.tipo === 'orden' && m.nombre === 'recargar') { if (CELULAR) { [...rebases].forEach(sinEscena); guardar(); location.reload(); } }
   else if (m.tipo === 'orden') {
     const [orden, dato] = String(m.nombre).split(':'), min = Math.min(60, Math.max(0, +dato || 0));
+    if (orden === 'lista') { guardado.sinLista = !guardado.sinLista; guardar(); verLista(); }
     if (orden === 'pausa') { pausa = !pausa; if (!pausa && poder) poder.hasta += Date.now() - pausada; pausada = Date.now(); }
     if (orden === 'inicio') { previa = min ? Date.now() + min * 60000 : 0; if (!min) situaciones.unshift({ tipo: 'abrir' }); cierre = 0; terminado = false; $('#fin').className = ''; ponerTitulo(); }
     if (orden === 'final') { cierre = min ? Date.now() + min * 60000 : Date.now(); avisos = min > 1 ? 0 : 1; previa = 0; terminado = false; ponerTitulo(); }
@@ -421,10 +426,15 @@ async function pedirLikes() {
 // Antes de rechazar, a veces decide el público: si llegan los me gusta a tiempo, la persona pasa
 let pedirSalvar = false;
 async function votar(p, u, c) {
-  const s = $('#salvar'), t = config.segundosParaSalvar || 14, piden = Math.round(Math.min(300, Math.max(15, likesPorSegundo() * t * 1.4)) / 5) * 5; plano('duo', true); jefe.mirar(-0.2); jefe.animo('orgulloso'); jefe.pose('dedo'); u.gesto = 'ruega'; c.expresion('triste');
+  const s = $('#salvar'), t = config.segundosParaSalvar || 14, tarda = config.segundosDeRetraso ?? 8, piden = Math.round(Math.min(300, Math.max(15, likesPorSegundo() * t * 1.4)) / 5) * 5; plano('duo', true); jefe.mirar(-0.2); jefe.animo('orgulloso'); jefe.pose('dedo'); u.gesto = 'ruega'; c.expresion('triste');
   s.querySelector('b').textContent = `¡SALVA A ${p.nombre.toUpperCase()}!`; const pinta = k => { s.style.setProperty('--k', `${Math.min(100, salvando.van / piden * 100)}%`); s.querySelector('u').textContent = `${Math.min(piden, salvando.van)}/${piden} ❤️`; s.querySelector('i').textContent = Math.ceil(t * (1 - k)); };
   salvando = { van: 0 }; pinta(0); s.className = 'ver'; $('#mano').className = 'ver chica'; audio.efecto('drama', 0.8); let voz = decir('jefe', azar(frases.salvar)), seg = -1, toma = 0, pidio = false;
   await animar(t, k => { pinta(k); const q = Math.floor(k * t); if (q !== seg) { seg = q; audio.efecto('tic'); if (q === 3 || q === t - 2) plano(toma++ ? 'duo' : 'conductor', true); if (q >= t - 3) jefe.pose('reloj'); } if (!pidio && k * t > 4.5 && k * t < t - 3 && !hablando) { pidio = true; voz = opina('ayudanteSalvar'); } return salvando.van >= piden; });
+  // lo que se ve en TikTok va unos segundos atrasado, y los corazones también tardan en volver: antes de decidir se espera a los que ya venían en camino
+  if (salvando.van < piden && tarda > 0) {
+    s.className = 'ver cuenta'; $('#mano').className = ''; s.querySelector('b').textContent = '¡CONTANDO CORAZONES!'; s.querySelector('i').textContent = '⏳'; plano('duo', true); jefe.pose('hablar'); jefe.mirar(-0.15, 0.1); let s0 = -1, antes = salvando.van, quietos = 0;
+    await animar(tarda, k => { s.style.setProperty('--k', `${Math.min(100, salvando.van / piden * 100)}%`); s.querySelector('u').textContent = `${Math.min(piden, salvando.van)}/${piden} ❤️`; const q = Math.floor(k * tarda * 2); if (q !== s0) { s0 = q; audio.efecto('tic', 0.7); quietos = salvando.van === antes ? quietos + 1 : 0; antes = salvando.van; } return salvando.van >= piden || quietos >= 8; }); // si ya no llega ninguno, no se hace esperar a nadie
+  }
   const bien = salvando.van >= piden; salvando = null; await voz; s.className = bien ? 'ver bien' : 'ver mal'; audio.efecto(bien ? 'tachan' : 'trombon'); publico(bien ? 'ovacion' : 'abucheo', 250); if (bien) { efectos.confeti(V(0, 5, 3)); c.expresion('risa'); u.gesto = 'festeja'; } $('#mano').className = ''; await esperar(700); s.className = ''; return bien;
 }
 const grandes = []; let mostrando = false;
@@ -1038,7 +1048,7 @@ listo = true; $('#carga').classList.add('fuera'); setTimeout(() => $('#carga').r
 const cronometro = new THREE.Timer(); cronometro.connect(document);
 let anterior = 0;
 render.setAnimationLoop(ts => {
-  if (CELULAR && ts - anterior < 29) return; anterior = ts; // el live sale a 30 cuadros: dibujar más solo calienta el celular y le quita fuerza a TikTok
+  if (ts - anterior < (CELULAR ? 29 : 12.5)) return; anterior = ts; // el live sale a 30 cuadros: dibujar más solo calienta el celular y le quita fuerza a TikTok. En la PC, hasta 60 (hay pantallas de 144)
   medir(ts); cronometro.update(ts); const dt = Math.min(0.1, cronometro.getDelta()); reloj += dt; const t = reloj;
   for (const a of animaciones) { a.e += dt; if (a.paso(Math.min(1, a.e / a.seg), dt) === true || a.e >= a.seg) { animaciones.delete(a); a.fin(); } }
   llevarRitmo(t); ciudad.actualizar(dt, t); moverAutos(dt, t); moverAyudante(dt, t); moverAnimales(dt, t); moverLeon(dt, t); moverPoder(dt, t); efectos.actualizar(dt); perro.userData.actualizar(t); moverPipo(dt, t);

@@ -9,4 +9,4 @@ C=($(python3 -c "
 import json;d=json.load(open('$O/v.json'));T=[a for a,b in d['tomas']];D=d['dura'];print(*[repr(round(x,5)) for x in [0,*[min(T,key=lambda x:abs(x-D*i/4)) for i in (1,2,3)],D]])"))
 H=(); for i in 0 1 2 3; do node graba.cjs $P "$O/v-$i" $E ${C[$i]} ${C[$((i+1))]} & H+=($!); done; for h in "${H[@]}"; do wait $h; done
 for i in 0 1 2 3; do echo "file '$O/v-$i.mp4'"; done > "$O/v.txt"; python3 mezcla.py "$VIDEO" "$O/v.json" "$O/v.wav"
-ffmpeg -v error -y -f concat -safe 0 -i "$O/v.txt" -i "$O/v.wav" -c:v libx264 -preset fast -crf 20 -maxrate 12M -bufsize 24M -pix_fmt yuv420p -af "loudnorm=I=-13:TP=-2:LRA=9" -ar 48000 -c:a aac -b:a 192k -shortest -movflags +faststart "$O/video-$1.mp4"; echo "Listo: $O/video-$1.mp4"
+ffmpeg -v error -y -f concat -safe 0 -i "$O/v.txt" -i "$O/v.wav" -c:v libx264 -preset fast -crf 20 -maxrate 12M -bufsize 24M -pix_fmt yuv420p -af "loudnorm=I=-13:TP=-2:LRA=9,aresample=48000,alimiter=limit=0.75:level=disabled:attack=2:release=60" -ar 48000 -c:a aac -b:a 192k -shortest -movflags +faststart "$O/video-$1.mp4"; echo "Listo: $O/video-$1.mp4"

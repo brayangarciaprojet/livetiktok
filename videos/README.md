@@ -10,6 +10,10 @@ Se hacen con la misma ciudad y los mismos personajes del juego, movidos cuadro a
 - `5/`: «Un día en la vida de Pipo». Solo quiere comerse su pan y no lo dejan.
 - `6/`: «Si te ríes, pierdes». Todos quieren hacer reír a Don Rigo: una abeja, una señora que se infla y un pollito igualito a él.
 - `7/`: «¿Quién se robó el sello?». El detective Pipo persigue a una gallina… y Don Rigo tuvo el sello pegado en la espalda desde el principio.
+- `8/`: «¿Pasa o no pasa?». Tres casos y tres segundos para adivinar; el último nadie lo acierta.
+- `9/`: «POV: te toca pasar por Migraciones». Todo visto desde tu carro, con un GPS que opina.
+- `10/`: «3:00 AM en Migraciones». Don Rigo en pijama y un fantasma con el pasaporte vencido desde 1820.
+- `11/`: «¿Por qué Don Rigo siempre está enojado?». Tres teorías falsas y una piedrita que lleva veinte años en su zapato.
 - Para grabar uno: `bash videos/motor/todo.sh 1` (agrega `0.6667` para una prueba rápida). Sale en `videos/1/salida/`, que no se sube.
 
 Usan tus audios de `mis-sonidos` (`fondo`, `cambio` y `baile`), que tampoco se suben. La música de fondo es *Monkeys Spinning Monkeys* de Kevin MacLeod (CC BY 4.0): pon el crédito en la descripción de TikTok.

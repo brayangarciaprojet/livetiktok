@@ -47,7 +47,10 @@ if not D1: e[c:]=np.maximum(.42,1-np.arange(len(e)-c)/(SR*.25))
 x*=e; x[:,-500:]*=np.linspace(1,0,500); pon(mus,x,D0)
 voz=np.zeros((2,N))
 for v in I['linea']:
-    sr,y=wavfile.read(P+'voz/'+v['n']+'.wav'); y=y.astype(np.float32)/32768; g={'rigo':1.12,'pipo':1.0,'hombre':1.0,'mujer':1.05}[v['rol']]*v.get('v',1); pon(voz,np.stack([y,y]),v['t'],g)
+    sr,y=wavfile.read(P+'voz/'+v['n']+'.wav'); y=y.astype(np.float32)/32768
+    if v['rol']=='fantasma': # voz de ultratumba: tiembla un poco y deja eco
+        k=np.arange(len(y))/SR; y=y*(1+.16*np.sin(2*np.pi*5.5*k)); q=int(.9*SR); w=np.concatenate([y,np.zeros(q)]); eco=np.random.default_rng(5).normal(0,1,q)*np.exp(-np.arange(q)/SR*5); eco/=np.sqrt((eco**2).sum()); e2=fftconvolve(w,eco)[:len(w)]; y=(w+e2*.34).astype(np.float32); y[-SR//50:]*=np.linspace(1,0,SR//50)
+    g={'rigo':1.12,'mujer':1.05,'gps':1.05}.get(v['rol'],1.0)*v.get('v',1); pon(voz,np.stack([y,y]),v['t'],g)
 # un cuarto pequeño para que la voz no suene seca
 ir=rng.normal(0,1,(2,int(.22*SR)))*np.exp(-np.arange(int(.22*SR))/SR*26); ir/=np.sqrt((ir**2).sum(1,keepdims=True)); voz+=np.stack([fftconvolve(voz[c],ir[c])[:N] for c in (0,1)])*.055
 fx=np.zeros((2,N)); hus=np.zeros((2,N)); C={}
@@ -89,6 +92,13 @@ def hecho(n):
     elif n=='crujido': # cascarón que se rompe
         x=np.zeros(int(.42*SR))
         for i in range(15): g=T(.02); j=int((.4*(i/15)**.8)*SR); y=rng.normal(0,1,len(g))*np.exp(-g*330)*(.35+.5*rng.random()); x[j:j+len(y)]+=y[:len(x)-j]
+    elif n=='viento': # viento frío de madrugada
+        a=T(4.5); y=rng.normal(0,1,len(a)); q=(1+np.sin(2*np.pi*.31*a-1))/2; x=sosfilt(butter(2,[300,620],'band',fs=SR,output='sos'),y)*(1-q)+sosfilt(butter(2,[620,1150],'band',fs=SR,output='sos'),y)*q; x=x*(.5+.5*q)*.9*np.minimum(1,a/.5)*np.minimum(1,(4.5-a)/.8)
+    elif n=='buho': # uh, uuuh
+        x=np.zeros(int(1.0*SR))
+        for i,d in ((0,.2),(.34,.6)): g=T(d); y=np.sin(2*np.pi*np.cumsum(395-45*g/d+5*np.sin(2*np.pi*7*g))/SR)*np.sin(np.pi*g/d)**.7*.6; j=int(i*SR); x[j:j+len(y)]+=y[:len(x)-j]
+    elif n=='teremin': # el lamento de las películas de fantasmas
+        a=T(3.2); f=np.interp(a,[0,.5,.9,1.5,2.0,3.2],[440,660,622,880,830,415])*(1+.022*np.sin(2*np.pi*6.2*a)); c=2*np.pi*np.cumsum(f)/SR; x=(np.sin(c)+.25*np.sin(2*c)+.08*np.sin(3*c))*.42*np.minimum(1,a/.15)*np.minimum(1,(3.2-a)/.6)
     elif n=='noir': # saxofón de película de detectives
         x=np.zeros(int(3.0*SR))
         for i,d,q in ((0,.3,293.7),(.3,.3,349.2),(.6,.42,440),(1.02,1.7,415.3)):

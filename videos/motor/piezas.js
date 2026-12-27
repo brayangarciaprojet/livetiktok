@@ -29,3 +29,9 @@ export function crearMeta(texto = 'META', yCinta = 5.4) {
   const piso = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 1.8), lz(960, 180, x => cuadros(x, 960, 180, 60))); piso.rotation.x = -Math.PI / 2; piso.position.set(-2.35, 0.04, 0); piso.receiveShadow = true; g.add(piso); g.userData = { cinta }; return g;
 }
 export { mat, CROMO, tramo };
+// gorro largo que cae a un lado, con borde y borla de lana: de dormir o de Navidad. Va en jefe.cabeza
+export function gorroLargo(material) {
+  const g = new THREE.Group(), c = new THREE.CatmullRomCurve3([[0, 1.5, -0.05], [0, 2.1, -0.1], [0.3, 2.72, -0.12], [0.95, 2.8, 0], [1.42, 2.25, 0.12], [1.5, 1.7, 0.16]].map(p => V(...p))), t = new THREE.TubeGeometry(c, 40, 1, 30), p = t.attributes.position, q = V(0, 0, 0), o = V(0, 0, 0);
+  for (let i = 0; i <= 40; i++) { c.getPointAt(i / 40, o); const r = mez(1.1, 0.13, (i / 40) ** 0.85); for (let j = 0; j <= 30; j++) { const k = i * 31 + j; q.fromBufferAttribute(p, k).sub(o).multiplyScalar(r); p.setXYZ(k, o.x + q.x, o.y + q.y, o.z + q.z); } }
+  t.computeVertexNormals(); const m = new THREE.Mesh(t, material), b = new THREE.Mesh(new THREE.TorusGeometry(1.04, 0.17, 16, 40), mat('#ffffff', { roughness: 1 })); m.castShadow = true; b.rotation.x = Math.PI / 2; b.position.set(0, 1.5, -0.05); g.add(m, b); esfera(0.26, '#ffffff', g, 1.52, 1.52, 0.17); return g;
+}

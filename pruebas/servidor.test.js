@@ -121,6 +121,7 @@ test('el muro de leyendas recuerda a quien regaló en grande, pero no las prueba
 });
 test('la ventana se agranda a la medida del live con el archivo que viene en el juego', () => {
   const a = agrandar(720), f = a[a.indexOf('-File') + 1]; assert.ok(readFileSync(f, 'utf8').includes('Migraciones LIVE')); assert.deepEqual(a.slice(-2), ['-Ancho', '720']);
+  const ancho = x => agrandar(x).at(-1); assert.equal(ancho(1080), '1080'); assert.equal(ancho(undefined), '720'); assert.equal(ancho(4000), '1080'); assert.equal(ancho(100), '540');
 });
 
 test('el panel muestra regalos de verdad: el conocido si está en la bandeja, y si no, uno parecido', async () => {

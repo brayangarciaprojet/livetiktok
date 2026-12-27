@@ -25,7 +25,9 @@ En Mac o Linux: `npm install`, `npm run voces` y `npm start`.
 
 Puedes poner otras ventanas encima del juego, pero no lo minimices: la imagen se corta. Abre el juego una sola vez.
 
-**Nitidez**: la ventana del juego mide 720×1280, la medida del live, y por eso puede ser más alta que tu pantalla. Es a propósito: LIVE Studio la captura completa aunque no veas la parte de abajo. Si la achicas, el live sale borroso. Con una PC potente puedes subir `anchoVentana` a `1080` en `config.json`; con `0` queda del tamaño de la pantalla.
+**Nitidez**: la ventana del juego mide 1080×1920, la medida más alta que acepta el live, y por eso es más alta que tu pantalla. Es a propósito: LIVE Studio la captura completa aunque no veas la parte de abajo. Si se achica, el live sale borroso: el panel lo avisa con 🟠 y un botón que la devuelve a su tamaño; con 🟢 está bien. En una PC lenta pon `anchoVentana` en `720` en `config.json`; con `0` queda del tamaño de la pantalla.
+
+**Los corazones llegan tarde**: el live va unos segundos atrasado, así que cuando acaba la cuenta de un reto el juego espera los que faltan («¡CONTANDO CORAZONES!»). Son `segundosDeRetraso` en `config.json`. Si usas la barra de regalos de LIVE Studio, quita la lista del juego con el botón del panel para no repetirla.
 
 ## Salir en vivo desde el celular
 

@@ -29,8 +29,9 @@ jobs:
             Start-Sleep 5
             $v = [W]::FindWindowW('Chrome_WidgetWin_1', 'Migraciones LIVE'); $p = [W]::FindWindowExW($v, [IntPtr]::Zero, 'Chrome_RenderWidgetHostHWND', [NullString]::Value)
             [void][W]::GetWindowRect($p, [ref]$c)
-            Write-Output "RESULTADO $($n * 5)s seve=$([W]::IsWindowVisible($v)) pagina=$($c.D - $c.I)x$($c.B - $c.A)"
-            if ($n -eq 4) { [void][W]::SetWindowPos($v, [IntPtr]::Zero, 0, 0, 574, 1030, 0x0414); Write-Output 'RESULTADO la achico a 558 a proposito' }
+            Write-Output "RESULTADO $($n * 5)s guardias=$(@(Get-CimInstance Win32_Process | ? { $_.CommandLine -like '*ventana.ps1*' }).Count) seve=$([W]::IsWindowVisible($v)) pagina=$($c.D - $c.I)x$($c.B - $c.A)"
+            if ($n -eq 5) { Write-Output 'RESULTADO aprieto el boton del panel'; Write-Output ('RESULTADO ' + (powershell -NoProfile -ExecutionPolicy Bypass -File servidor/ventana.ps1 -Ancho 1080 -Cuida 6)) }
+            if ($n -eq 1 -or $n -eq 4) { [void][W]::SetWindowPos($v, [IntPtr]::Zero, 0, 0, 574, 1030, 0x0414); Write-Output 'RESULTADO la achico a 558 a proposito' }
           }
           [void][W]::GetWindowRect($v, [ref]$c); $i = New-Object System.Drawing.Bitmap ($c.D - $c.I), ($c.B - $c.A); $g = [System.Drawing.Graphics]::FromImage($i); $dc = $g.GetHdc(); $r = [W]::PrintWindow($v, $dc, 2); $g.ReleaseHdc($dc); $i.Save("$PWD\foto.png")
           Write-Output "RESULTADO foto=$r $($i.Width)x$($i.Height) pantalla=$([System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Size)"

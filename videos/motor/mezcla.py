@@ -92,6 +92,22 @@ def hecho(n):
     elif n=='crujido': # cascarón que se rompe
         x=np.zeros(int(.42*SR))
         for i in range(15): g=T(.02); j=int((.4*(i/15)**.8)*SR); y=rng.normal(0,1,len(g))*np.exp(-g*330)*(.35+.5*rng.random()); x[j:j+len(y)]+=y[:len(x)-j]
+    elif n=='mordida': # crac: algo crocante que se muerde
+        x=np.zeros(int(.34*SR))
+        for i in range(26): g=T(.018); j=int((.26*(i/26)**.75)*SR); y=rng.normal(0,1,len(g))*np.exp(-g*(260+rng.random()*200))*(1.15-i/30)*(.5+.5*rng.random()); x[j:j+len(y)]+=y
+        x=sosfilt(butter(2,[900,7500],'band',fs=SR,output='sos'),x)*1.6
+    elif n=='lata': # una gaseosa que se abre: tac, psssss
+        a=T(.8); x=sosfilt(butter(2,[3800,11000],'band',fs=SR,output='sos'),rng.normal(0,1,len(a)))*np.exp(-a*5)*.9*np.minimum(1,a/.03); k=T(.04); x[:len(k)]+=np.sin(2*np.pi*1900*k)*np.exp(-k*110)*1.1+rng.normal(0,.5,len(k))*np.exp(-k*150)
+    elif n=='sorbo': # glu, glu, glu
+        x=np.zeros(int(.8*SR))
+        for i in range(3): g=T(.17); y=np.sin(2*np.pi*np.cumsum(np.interp(g/.17,[0,.35,1],[210,520,260]))/SR)*np.sin(np.pi*g/.17)**.8*.8; j=int(i*.25*SR); x[j:j+len(y)]+=y
+    elif n=='ronquido': # jjjjjrrr… fiuuu
+        a=T(.95); f=np.cumsum(78+10*np.sin(2*np.pi*3*a)+rng.normal(0,20,len(a)))/SR; y=(2*(f%1)-1)*(.55+.45*np.sign(np.sin(2*np.pi*24*a)))+rng.normal(0,.35,len(a)); y=(sosfilt(butter(2,[180,520],'band',fs=SR,output='sos'),y)*1.5+sosfilt(butter(2,[1000,1700],'band',fs=SR,output='sos'),y)*.5)*np.sin(np.pi*np.minimum(1,a/.95))**.7
+        b=T(.6); z=(np.sin(2*np.pi*np.cumsum(1350-600*b/.6)/SR)*.22+sosfilt(butter(2,[900,2200],'band',fs=SR,output='sos'),rng.normal(0,1,len(b)))*.18)*np.sin(np.pi*b/.6); x=np.concatenate([y,np.zeros(int(.12*SR)),z])
+    elif n=='tripa': # una barriga que ruge de hambre
+        a=T(1.7); f=np.interp(a,[0,.25,.6,.9,1.25,1.7],[70,125,82,150,96,58])*(1+.09*np.sin(2*np.pi*9*a)); y=(2*(np.cumsum(f)/SR%1)-1)*(.5+.5*np.sin(2*np.pi*np.cumsum(17+9*np.sin(2*np.pi*1.7*a))/SR)); q=np.interp(a,[0,.3,.7,1.1,1.7],[260,620,330,760,240]); x=np.zeros(len(a))
+        for c in (240,420,640,880): x+=sosfilt(butter(2,[c*.8,c*1.2],'band',fs=SR,output='sos'),y)*np.exp(-((q-c)/170)**2)
+        x=np.tanh((x*2.4+sosfilt(butter(2,150,fs=SR,output='sos'),y)*.7)*1.5)*.8*np.minimum(1,a/.06)*np.minimum(1,(1.7-a)/.3)
     elif n=='viento': # viento frío de madrugada
         a=T(4.5); y=rng.normal(0,1,len(a)); q=(1+np.sin(2*np.pi*.31*a-1))/2; x=sosfilt(butter(2,[300,620],'band',fs=SR,output='sos'),y)*(1-q)+sosfilt(butter(2,[620,1150],'band',fs=SR,output='sos'),y)*q; x=x*(.5+.5*q)*.9*np.minimum(1,a/.5)*np.minimum(1,(4.5-a)/.8)
     elif n=='buho': # uh, uuuh

@@ -20,6 +20,10 @@ Se hacen con la misma ciudad y los mismos personajes del juego, movidos cuadro a
 - `15/`: «¿Quién es el impostor?». Tres rondas y una pregunta trampa: ¿cuántas gallinas pasaron? (son seis).
 - `16/`: «En esta ciudad nadie trabaja». Todos duermen, suena el HUS y trabajan como locos… un minuto.
 - `17/`: «Intentó colarse 999 veces… y era gratis». Contado como un videojuego.
+- `18/`: «Lo que NO entra al 2027». Una aduana de Año Nuevo: la ex, las deudas y el gimnasio se quedan; la pizza y la siesta pasan.
+- `19/`: «Propósitos de Año Nuevo: día 1 vs. día 3». El calendario salta y ningún propósito sobrevive.
+- `20/`: «Reto: comer sin despertar al jefe». Pantalla partida, medidor de ruido y una barriga traicionera.
+- `21/`: «Amor sin visa», capítulo 2: la prueba de ADN y un papá que nadie esperaba.
 - Para grabar uno: `bash videos/motor/todo.sh 1` (agrega `0.6667` para una prueba rápida). Sale en `videos/1/salida/`, que no se sube.
 
 Usan tus audios de `mis-sonidos` (`fondo`, `cambio` y `baile`), que tampoco se suben. La música de fondo es *Monkeys Spinning Monkeys* de Kevin MacLeod (CC BY 4.0): pon el crédito en la descripción de TikTok.
@@ -33,7 +37,9 @@ Usan tus audios de `mis-sonidos` (`fondo`, `cambio` y `baile`), que tampoco se s
 - `comun.js`: calle despejada, gente a pie, mensajes del chat, la barra de arriba (`barraDe`) y la coreografía del baile (`baile`).
 - `estudio.js` (videos 12 en adelante): tomas contadas en pulsos (`toma`), cuartos de estudio (`cuarto`, `en`), el baile completo en cuatro cortes (`danza`), la cuenta regresiva (`reto`) y la caja de "escribe en el live" (`escribe`).
 - `frutas.js`: frutas con cara, brazos y piernas para las frutinovelas (`crearFruta`).
+- `cosas.js` (videos 18 en adelante): objetos con cara (pizza, hamburguesa, pesa, recibo vencido, almohada, los números 2, 0, 6 y 7) y utilería (mesas, comida, portal, cama, despertador, rejas…).
+- `novela.js`: el elenco y la mansión de «Amor sin visa», para los capítulos que sigan.
 - Sonido (`mezcla.py`): el guion puede bajar la música por ratos con `calla: [[desde, hasta, volumen]]`.
-- Si el baile no es el final, el guion da `D1` (se corta la canción) y `D2` (vuelve la música de fondo). Hay sonidos hechos aquí (`hecho` en `mezcla.py`): `tension`, `goteo`, `eructo`, `chillido`, `despertador`, `mugido`, `globo`, `zumbido`, `chicharra`, `cacareo`, `pio`, `crujido`, `noir`…
+- Si el baile no es el final, el guion da `D1` (se corta la canción) y `D2` (vuelve la música de fondo). Hay sonidos hechos aquí (`hecho` en `mezcla.py`): `tension`, `goteo`, `eructo`, `chillido`, `despertador`, `mugido`, `globo`, `zumbido`, `chicharra`, `cacareo`, `pio`, `crujido`, `noir`, `mordida`, `lata`, `sorbo`, `ronquido`, `tripa`…
 - En `frases.py`, `ARCHIVO` sirve para sacar dos personajes de una misma grabación.
 - `PUERTO=3481 bash videos/motor/todo.sh 2` usa otro puerto si el normal está ocupado.

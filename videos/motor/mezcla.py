@@ -19,7 +19,7 @@ rng=np.random.default_rng(3); T=lambda s: np.arange(int(s*SR))/SR
 k=T(.26); bombo=np.sin(2*np.pi*(48*k+ (150-48)/38*(1-np.exp(-38*k))))*np.exp(-k*13); bombo[:120]+=rng.normal(0,.25,120)*np.linspace(1,0,120)
 p=T(.2); hp=butter(2,[900,5200],'band',fs=SR,output='sos'); palma=sosfilt(hp,rng.normal(0,1,len(p)))*(np.exp(-p*26)+.6*np.exp(-np.abs(p-.012)*300)); h=T(.05); hh=sosfilt(butter(2,8000,'high',fs=SR,output='sos'),rng.normal(0,1,len(h)))*np.exp(-h*90)
 bat=np.zeros((2,N)); est=lambda m,p=0: np.stack([m*(1-max(0,p)),m*(1+min(0,p))])
-CALLA=[(a-.05,b,*v) for a,b,*v in I.get('calla') or [I['leon']]]; suena=lambda t: not any(a<=t<b for a,b,*_ in CALLA) # tramos sin batería y con la música bajita: [desde, hasta, volumen]
+CALLA=[(a-.05,b,*v) for a,b,*v in I.get('calla') or ([I['leon']] if 'leon' in I else [])]; suena=lambda t: not any(a<=t<b for a,b,*_ in CALLA) # tramos sin batería y con la música bajita: [desde, hasta, volumen]
 i=0
 while i*B/2<D0-.05:
     t=i*B/2
